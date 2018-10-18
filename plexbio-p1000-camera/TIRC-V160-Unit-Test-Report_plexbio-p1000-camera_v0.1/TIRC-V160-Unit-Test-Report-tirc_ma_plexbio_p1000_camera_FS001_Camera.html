@@ -1,0 +1,213 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Unit Test Report</DIV>
+<DIV id='SubTitle'>tirc.ma.plexbio.p1000.camera.Camera</DIV>
+<DIV id='Properties'>super</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_181&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.ma.plexbio.p1000.camera</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS001_Camera</div>
+            <div class='td'>6</div>
+            <div class='td'>0</div>
+            <div class='td'>4.763</div>
+            <div class='td'>2018-08-24 15:37:51</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001_SetSinglaFeatureValueTest</div>
+            <div class='td' style='text-align:right'>0.035</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td' style='text-align:left'>TC002_SetFeatureValueTest</div>
+            <div class='td' style='text-align:right'>0.044</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>3</div>
+            <div class='td' style='text-align:left'>TC003_ShootTest</div>
+            <div class='td' style='text-align:right'>0.575</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>4</div>
+            <div class='td' style='text-align:left'>TC004_AutoFocusTest</div>
+            <div class='td' style='text-align:right'>1.507</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>5</div>
+            <div class='td' style='text-align:left'>TC005_BetterIdTest</div>
+            <div class='td' style='text-align:right'>0.411</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>6</div>
+            <div class='td' style='text-align:left'>TC006_WellCenterDetTest</div>
+            <div class='td' style='text-align:right'>2.19</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC001_SetSinglaFeatureValueTest() {
+    int ret = camera.setSingleFeatureValue(&quot;ExposureTimeAbs&quot;, &quot;500000&quot;, BlockMode.Block);
+    assertEquals(ret, Camera.SUCCESS);
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC002_SetFeatureValueTest() {
+    int ret = camera.prepareToSetFeatureValue(BlockMode.Block);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.setFeatureValue(&quot;ExposureTimeAbs&quot;, &quot;500000&quot;, BlockMode.Block);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.afterSetFeatureValueDone(BlockMode.Block);
+    assertEquals(ret, Camera.SUCCESS);
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>3</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC003_ShootTest() {
+    int ret = camera.shoot();
+    assertEquals(ret, Camera.SUCCESS);
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>4</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC004_AutoFocusTest() {
+    int ret = camera.initAutoFocus(Camera.RESOLUTION_WIDTH, Camera.RESOLUTION_HEIGHT, 8, 5000, 4500, 5500, 10);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.doAutoFocus(5000);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.exitAutoFocus();
+    assertEquals(ret, Camera.SUCCESS);
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>5</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC005_BetterIdTest() {
+    int ret = camera.initBetterId(Camera.RESOLUTION_WIDTH, Camera.RESOLUTION_HEIGHT);
+    assertEquals(ret, Camera.SUCCESS);
+    ClassLoader classLoader = getClass().getClassLoader();
+    File whiteFile = new File(classLoader.getResource(&quot;18.jpg&quot;).getFile());
+    File flu1File = new File(classLoader.getResource(&quot;18_1_FL.jpg&quot;).getFile());
+    File flu2File = new File(classLoader.getResource(&quot;18_2_FL.jpg&quot;).getFile());
+    System.out.println(whiteFile.getAbsolutePath());
+    ret = camera.setBetterIdMode(6);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.doWhiteRecog(0, 1, 1, 27, 0.95f, 8, whiteFile.getAbsolutePath());
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.doFluRecog(0, 8, flu1File.getAbsolutePath());
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.doFluRecog(1, 8, flu2File.getAbsolutePath());
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.queryBetterIdResult();
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.exitBetterId();
+    assertEquals(ret, Camera.SUCCESS);
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>6</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC006_WellCenterDetTest() {
+    int ret = camera.initWellCenterDet(Camera.RESOLUTION_WIDTH, Camera.RESOLUTION_HEIGHT, 8, 6000, 1.058820f, 0.312500f);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.setInitialCenterPos(0, 0);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.setSequenceInput(0, 0, 0, false);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.setSequenceInput(1, 0, 0, false);
+    assertEquals(ret, Camera.SUCCESS);
+    ret = camera.outputWellCenterOffset();
+    assertTrue(ret == Camera.SUCCESS || ret == -20304);
+    System.out.println(camera.getiCenterMotorOffsetX() + &quot;,&quot; + camera.getiCenterMotorOffsetY());
+    ret = camera.exitWellCenterDet();
+    assertEquals(ret, Camera.SUCCESS);
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

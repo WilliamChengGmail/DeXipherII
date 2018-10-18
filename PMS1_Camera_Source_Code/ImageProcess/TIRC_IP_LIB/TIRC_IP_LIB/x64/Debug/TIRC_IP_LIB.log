@@ -1,0 +1,46 @@
+﻿Build started 2018/8/22 下午 03:50:47.
+     1>Project "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\TIRC_IP_LIB\TIRC_IP_LIB.vcxproj" on node 2 (Build target(s)).
+     1>ClCompile:
+         C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\bin\x86_amd64\CL.exe /c /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\LineAlgo /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\OpenCV /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ExtremumSearch /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher\zmq /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher\command /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\zmqlib\inc /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\log4cplus\include /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\opencv3\include /Zi /nologo /W3 /WX- /sdl /Od /D _CRT_SECURE_NO_WARNINGS /D _MBCS /Gm /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Fo"x64\Debug\\" /Fd"x64\Debug\vc120.pdb" /Gd /TP /errorReport:prompt /D CONFIG_LOG_DEBUG ..\..\ImageProcessBasic\CheckTimer.cpp
+         CheckTimer.cpp
+       Lib:
+         C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\bin\x86_amd64\Lib.exe /OUT:"D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\x64\Debug\TIRC_IP_LIB_0.6.10_debug.lib" /NOLOGO /MACHINE:X64 x64\Debug\CmdExecutor.obj
+         x64\Debug\Command.obj
+         x64\Debug\KeepAliveSender.obj
+         x64\Debug\ZMQClient.obj
+         x64\Debug\AlgorithmFactory.obj
+         x64\Debug\BranchReceiver.obj
+         x64\Debug\BufferedReceiver.obj
+         x64\Debug\ImageCapturerTimerX64.obj
+         x64\Debug\ImageCapturerX64.obj
+         x64\Debug\CheckTimer.obj
+         x64\Debug\CommandBuilder.obj
+         x64\Debug\ConfigManager.obj
+         x64\Debug\StructureDumper.obj
+         x64\Debug\FileReader.obj
+         x64\Debug\FileReadUtils.obj
+         x64\Debug\FindRectEndPoint.obj
+         x64\Debug\FlowControlConfig.obj
+         x64\Debug\FlowController.obj
+         x64\Debug\FrameRateCounter.obj
+         x64\Debug\GeneralCamController.obj
+         x64\Debug\ICapturerFactory.obj
+         x64\Debug\ImagePreviewer.obj
+         x64\Debug\ImageSaver.obj
+         x64\Debug\SystemBroadcaster.obj
+         x64\Debug\TimeCounter.obj
+         x64\Debug\TimeUtils.obj
+         x64\Debug\UIManager.obj
+         x64\Debug\WindowPowerMonitor.obj
+         TIRC_IP_LIB.vcxproj -> D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\x64\Debug\TIRC_IP_LIB_0.6.10_debug.lib
+       PostBuildEvent:
+         XCOPY "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\zmqlib"\bin\x64\debug\*.DLL "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\x64\Debug\" /D /K /Y & XCOPY "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\log4cplus\lib\debug"\*.dll "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\x64\Debug\" /D /K /Y  & XCOPY "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\opencv3"\bin\*.dll "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\x64\Debug\" /D /K /Y
+         :VCEnd
+         已複製 0 個檔案
+         已複製 0 個檔案
+         已複製 0 個檔案
+     1>Done Building Project "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\TIRC_IP_LIB\TIRC_IP_LIB.vcxproj" (Build target(s)).
+
+Build succeeded.
+
+Time Elapsed 00:00:04.35

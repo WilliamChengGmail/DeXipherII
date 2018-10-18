@@ -1,0 +1,31 @@
+{
+	"test_plan":{
+		"plan_id":"TP001",
+		"plan_version":"",
+		"plan_desc":"",
+		"test_type":"",
+		"target_model":"",
+		"target_code":"",
+		"target_version":"",
+		"test_features":[
+			{
+				"feature_id":"",
+				"feature_desc":"",
+				"objective":"",
+				"description":"",
+				"approach":"",
+				"traceability":"",
+				"test_cases":[
+					{
+						"case_id":"",
+						"case_desc":"",
+						"purpose":"",
+						"preconditions":"",
+						"input":"",
+						"expected_result":""
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,32 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	http://www.springframework.org/schema/beans/spring-beans-4.3.xsd">
+
+    <bean id="dataSource" primary="true" class="org.apache.tomcat.jdbc.pool.DataSource" destroy-method="close">
+        <property name="driverClassName" value="com.microsoft.sqlserver.jdbc.SQLServerDriver" />
+        <property name="url" value="jdbc:sqlserver://192.168.1.58" />
+        <property name="username" value="DeXipher2" />
+        <property name="password" value="DeXipher2" />
+    </bean>
+    <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <property name="dataSource" ref="dataSource" />
+    </bean>
+    <!--
+        如果使用二個以上datasource, 在@Transactional("txManager")
+        如不指定，預設用transactionManager
+    <bean id="txManager" primary="false" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"/>
+    </bean>
+-->
+
+    <bean id="transactionManager" primary="true" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"/>
+    </bean>
+
+    <bean id="rdbasstTestDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+        <property name="jdbcTemplate" ref="jdbcTemplate"/>
+        <property name="tableName" value="rdbasst_test"/>
+    </bean>
+
+</beans>

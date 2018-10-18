@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>tirc.ma</groupId>
+	<artifactId>reader-core</artifactId>
+	<version>0.1</version>
+	<packaging>jar</packaging>
+
+	<name>reader-core</name>
+	<description>reader core implementation</description>
+
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>1.5.4.RELEASE</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<java.version>1.8</java.version>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		
+		<dependency>
+		    <groupId>io.reactivex</groupId>
+		    <artifactId>rxjavafx</artifactId>
+		    <version>2.0.2</version>
+		</dependency>		
+
+		<dependency>
+			<groupId>tirc.ma</groupId>
+			<artifactId>module-repository</artifactId>
+			<version>0.1</version>
+		</dependency>
+
+		<!-- opencv modules here -->
+		<!-- mvn install:install-file -DgroupId=opencv.com -DartifactId=opencv -Dversion=3.3 -Dfile=opencv-330.jar -Dpackaging=jar -DgeneratePom=true
+        mvn install:install-file -Dfile=opencv_java330.dll -DgroupId=opencv.com -DartifactId=opencv64  -Dversion=3.3 -Dpackaging=dll -DgeneratePom=true  -->
+		<dependency>
+			<groupId>opencv.com</groupId>
+			<artifactId>opencv</artifactId>
+			<version>3.3</version>
+		</dependency>
+
+		<!-- https://mvnrepository.com/artifact/com.graphhopper/jsprit-core -->
+		<dependency>
+		    <groupId>com.graphhopper</groupId>
+		    <artifactId>jsprit-core</artifactId>
+		    <version>1.7.2</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/com.graphhopper/jsprit-analysis -->
+		<dependency>
+		    <groupId>com.graphhopper</groupId>
+		    <artifactId>jsprit-analysis</artifactId>
+		    <version>1.7.2</version>
+		</dependency>
+		
+
+
+		<!-- testing modules here -->
+		<dependency>
+			<groupId>tirc.ma</groupId>
+			<artifactId>plexbio-p1000-camera</artifactId>
+			<version>0.1</version>
+		</dependency>
+		<dependency>
+			<groupId>tirc.ma</groupId>
+			<artifactId>plexbio-p1000-bmb</artifactId>
+			<version>0.1</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>2.12</version>
+				<configuration>
+					<skipTests>true</skipTests>
+				</configuration>
+			</plugin>
+			<!-- Copy project dependency -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>2.10</version>
+				<executions>
+					<execution>
+						<id>copy-dependencies</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<!-- exclude junit, we need runtime dependency only -->
+							<includeScope>runtime</includeScope>
+							<outputDirectory>${project.build.directory}/dependency-jars/</outputDirectory>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+
+</project>

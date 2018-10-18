@@ -1,0 +1,13 @@
+{
+	"plan_id":"TP001",
+	"procedure_id":"",
+	"objective":"",
+	"start_up":"",
+	"steps":[
+		{
+			"case_id":"",
+			"activity":"",
+			"expect_result":""
+		}
+	]
+}

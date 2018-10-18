@@ -1,0 +1,44 @@
+/**
+TRIC LOGGER
+
+Ver: 1.2
+Data: 2015.03.24
+Feature: support printf-like message
+
+Ver: 1.1
+Data: 2015.03.23
+Feature: add log4cxx library based on 2013 
+
+Ver: 1.0
+Data: 2015.03.20
+Feature:
+1. support log4cxx library based on 2010
+2. support boost log based on boost_1_55_0(vs2013)
+
+*/
+
+/*boost include file and lib放置路徑*/
+將stage/lib中所有的lib複制至TIRC_LOGGER\lib\boost下
+將boost中所有的header子目錄複制至TIRC_LOGGER\includ\boost
+
+/* 相容性問題
+CLR與boost較複雜的function會在衝突存在(網路上已知問題)
+*/
+
+/*Visual Studio 設定*/
+
+Include目錄中增加
+$(SolutionDir)\TIRC_LOGGER\include;
+
+其他程式庫目錄中增加
+$(SolutionDir)\TIRC_LOGGER\lib\boost
+$(SolutionDir)\TIRC_LOGGER\lib\log4cxx\2010debug(依照vs版本做修改)
+
+程式庫相依性增加
+log4cxx.lib
+
+
+建置事件/建置後事件中增加
+XCOPY "$(SolutionDir)"\TIRC_LOGGER\lib\log4cxx\2010release\*.DLL "$(TargetDir)" /D /K /Y
+XCOPY "$(SolutionDir)"\TIRC_LOGGER\log4cxx.properties "$(ProjectDir)" /D /K /Y
+XCOPY "$(SolutionDir)"\TIRC_LOGGER\log4cxx.properties "$(TargetDir)" /D /K /Y

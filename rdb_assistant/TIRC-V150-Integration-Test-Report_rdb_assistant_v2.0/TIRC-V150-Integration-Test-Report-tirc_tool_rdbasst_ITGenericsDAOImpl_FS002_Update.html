@@ -1,0 +1,117 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Integration Test Report</DIV>
+<DIV id='SubTitle'>tirc.tool.rdbasst.GenericsDAOImpl</DIV>
+<DIV id='Properties'>Befoo</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_171&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.tool.rdbasst</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS002_Update</div>
+            <div class='td'>1</div>
+            <div class='td'>0</div>
+            <div class='td'>0.027</div>
+            <div class='td'>2018-08-09 16:58:54</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.027</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC001() {
+    RdbasstTestVO rt = new RdbasstTestVO();
+    rt.setId(&quot;abc&quot;);
+    rt.setTypeBegint(3L);
+    rt.setTypeDate(&quot;1973-03-01&quot;);
+    rt.setTypeDatetime(&quot;1973-03-01 16:12:00&quot;);
+    rt.setTypeDatetime2(&quot;1973-03-01 16:12:00&quot;);
+    rt.setTypeDecimal(BigDecimal.valueOf(5L));
+    rt.setTypeInt(1);
+    rt.setTypeText(&quot;dsf&quot;);
+    rt.setTypeTime(&quot;16:12:00&quot;);
+    rt.setTypeVarchar(&quot;cde&quot;);
+    rt.setCreatedTS(&quot;1973-03-01 16:12:00&quot;);
+    rt.setUpdatedTS(&quot;1973-03-01&quot;);
+    rdbasstTestDAO.create(rt);
+    RdbasstTestVO rt2 = new RdbasstTestVO();
+    rt2.setId(&quot;abc&quot;);
+    rt2.setTypeBegint(4L);
+    rt2.setTypeDate(&quot;1988-03-01&quot;);
+    rt2.setTypeDatetime(&quot;1988-03-01 16:12:00&quot;);
+    rt2.setTypeDatetime2(&quot;1988-03-01 16:12:00&quot;);
+    rt2.setTypeDecimal(BigDecimal.valueOf(6L));
+    rt2.setTypeInt(2);
+    rt2.setTypeText(&quot;bbc&quot;);
+    rt2.setTypeTime(&quot;17:12:00&quot;);
+    rt2.setTypeVarchar(&quot;bbc&quot;);
+    rt2.setCreatedTS(&quot;1988-03-01 16:12:00&quot;);
+    rt2.setUpdatedTS(&quot;1988-03-01&quot;);
+    rdbasstTestDAO.update(rt2);
+    RdbasstTestVO rt3 = rdbasstTestDAO.findByPK(RdbasstTestVO.class, &quot;abc&quot;);
+    assertThat(rt3.getId(), is(&quot;abc&quot;));
+    assertThat(rt3.getTypeBegint(), is(4L));
+    assertThat(rt3.getTypeDate().substring(0, 10), is(&quot;1988-03-01&quot;));
+    assertThat(rt3.getTypeDatetime(), is(&quot;1988-03-01 16:12:00&quot;));
+    assertThat(rt3.getTypeDatetime2(), is(&quot;1988-03-01 16:12:00&quot;));
+    assertThat(rt3.getTypeDecimal().longValue(), is(6L));
+    assertThat(rt3.getTypeInt(), is(2));
+    assertThat(rt3.getTypeText(), is(&quot;bbc&quot;));
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

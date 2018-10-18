@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Implementation-Title: reader-core
+Implementation-Version: 0.1
+Built-By: DeXipher
+Implementation-Vendor-Id: tirc.ma
+Build-Jdk: 1.8.0_181
+Implementation-URL: http://projects.spring.io/spring-boot/reader-core/
+Created-By: Maven Integration for Eclipse
+Implementation-Vendor: Pivotal Software, Inc.
+

@@ -1,0 +1,163 @@
+﻿Build started 2018/6/19 上午 10:44:17.
+     1>Project "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\TIRC_IP_LIB\TIRC_IP_LIB.vcxproj" on node 2 (Build target(s)).
+     1>ClCompile:
+         C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\bin\CL.exe /c /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\LineAlgo /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\OpenCV /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ExtremumSearch /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher\zmq /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher\command /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\zmqlib\inc /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\log4cplus\include /ID:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\opencvlib\include /Zi /nologo /W3 /WX- /sdl /O2 /Oi /Oy- /GL /D _CRT_SECURE_NO_WARNINGS /D _MBCS /Gm- /EHsc /MD /GS /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Fo"Release\\" /Fd"Release\vc120.pdb" /Gd /TP /analyze- /errorReport:prompt /D CONFIG_LOG_DEBUG ..\..\CommDispatcher\CmdExecutor.cpp ..\..\CommDispatcher\command\Command.cpp ..\..\CommDispatcher\KeepAliveSender.cpp ..\..\CommDispatcher\zmq\ZMQClient.cpp ..\..\ImageProcessBasic\AlgorithmFactory.cpp ..\..\ImageProcessBasic\BranchReceiver.cpp ..\..\ImageProcessBasic\BufferedReceiver.cpp ..\..\ImageProcessBasic\Camera\OpenCV\ImageCapturerTimerX64.cpp ..\..\ImageProcessBasic\Camera\OpenCV\ImageCapturerX64.cpp ..\..\ImageProcessBasic\CommandBuilder.cpp ..\..\ImageProcessBasic\ConfigManager.cpp ..\..\ImageProcessBasic\console\StructureDumper.cpp ..\..\ImageProcessBasic\FileReader.cpp ..\..\ImageProcessBasic\FileReadUtils.cpp ..\..\ImageProcessBasic\FindRectEndPoint.cpp ..\..\ImageProcessBasic\FlowControlConfig.cpp ..\..\ImageProcessBasic\FlowController.cpp ..\..\ImageProcessBasic\FrameRateCounter.cpp ..\..\ImageProcessBasic\GeneralCamController.cpp ..\..\ImageProcessBasic\ICapturerFactory.cpp ..\..\ImageProcessBasic\ImagePreviewer.cpp ..\..\ImageProcessBasic\ImageSaver.cpp ..\..\ImageProcessBasic\SystemBroadcaster.cpp ..\..\ImageProcessBasic\TimeCounter.cpp ..\..\ImageProcessBasic\TimeUtils.cpp ..\..\ImageProcessBasic\UIManager.cpp ..\..\ImageProcessBasic\WindowPowerMonitor.cpp
+         CmdExecutor.cpp
+         Command.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         KeepAliveSender.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\commdispatcher\ICommDispatcher.h(4): warning C4067: unexpected tokens following preprocessor directive - expected a newline
+         ZMQClient.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\tirc_ip\tirc_ip_header\CommDispatcher\ICommDispatcher.h(4): warning C4067: unexpected tokens following preprocessor directive - expected a newline
+     1>D:\sync\VSworkspace\ImageProcess\lib\tirc_ip\tirc_ip_header\CommDispatcher\zmq\ZMQClient.h(52): warning C4800: 'boolean' : forcing value to bool 'true' or 'false' (performance warning)
+         AlgorithmFactory.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         BranchReceiver.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         BufferedReceiver.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(134): warning C4018: '>=' : signed/unsigned mismatch
+                 d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(114) : while compiling class template member function 'void BlockQueue<std::shared_ptr<ImgParcel>>::push(T &)'
+                 with
+                 [
+                     T=std::shared_ptr<ImgParcel>
+                 ]
+                 ..\..\ImageProcessBasic\BufferedReceiver.cpp(40) : see reference to function template instantiation 'void BlockQueue<std::shared_ptr<ImgParcel>>::push(T &)' being compiled
+                 with
+                 [
+                     T=std::shared_ptr<ImgParcel>
+                 ]
+                 ..\..\ImageProcessBasic\BufferedReceiver.cpp(7) : see reference to class template instantiation 'BlockQueue<std::shared_ptr<ImgParcel>>' being compiled
+         ImageCapturerTimerX64.cpp
+         ImageCapturerX64.cpp
+         CommandBuilder.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         ConfigManager.cpp
+         StructureDumper.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         FileReader.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         FileReadUtils.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         FindRectEndPoint.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         FlowControlConfig.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         FlowController.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         FrameRateCounter.cpp
+         GeneralCamController.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         ICapturerFactory.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         Compiling...
+         ImagePreviewer.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(134): warning C4018: '>=' : signed/unsigned mismatch
+                 d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(114) : while compiling class template member function 'void BlockQueue<cv::Mat>::push(T &)'
+                 with
+                 [
+                     T=cv::Mat
+                 ]
+                 ..\..\ImageProcessBasic\ImagePreviewer.cpp(38) : see reference to function template instantiation 'void BlockQueue<cv::Mat>::push(T &)' being compiled
+                 with
+                 [
+                     T=cv::Mat
+                 ]
+                 ..\..\ImageProcessBasic\ImagePreviewer.cpp(7) : see reference to class template instantiation 'BlockQueue<cv::Mat>' being compiled
+         ImageSaver.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+         SystemBroadcaster.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(134): warning C4018: '>=' : signed/unsigned mismatch
+                 d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(114) : while compiling class template member function 'void BlockQueue<std::shared_ptr<DataParcel>>::push(T &)'
+                 with
+                 [
+                     T=std::shared_ptr<DataParcel>
+                 ]
+                 ..\..\ImageProcessBasic\SystemBroadcaster.cpp(71) : see reference to function template instantiation 'void BlockQueue<std::shared_ptr<DataParcel>>::push(T &)' being compiled
+                 with
+                 [
+                     T=std::shared_ptr<DataParcel>
+                 ]
+                 ..\..\ImageProcessBasic\SystemBroadcaster.cpp(10) : see reference to class template instantiation 'BlockQueue<std::shared_ptr<DataParcel>>' being compiled
+         TimeCounter.cpp
+     1>..\..\ImageProcessBasic\TimeCounter.cpp(69): warning C4244: 'initializing' : conversion from '__int64' to 'int', possible loss of data
+         TimeUtils.cpp
+         UIManager.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(134): warning C4018: '>=' : signed/unsigned mismatch
+                 d:\sync\vsworkspace\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\BlockQueue.h(114) : while compiling class template member function 'void BlockQueue<std::shared_ptr<tirc::UIMsg>>::push(T &)'
+                 with
+                 [
+                     T=std::shared_ptr<tirc::UIMsg>
+                 ]
+                 ..\..\ImageProcessBasic\UIManager.cpp(45) : see reference to function template instantiation 'void BlockQueue<std::shared_ptr<tirc::UIMsg>>::push(T &)' being compiled
+                 with
+                 [
+                     T=std::shared_ptr<tirc::UIMsg>
+                 ]
+                 ..\..\ImageProcessBasic\UIManager.cpp(10) : see reference to class template instantiation 'BlockQueue<std::shared_ptr<tirc::UIMsg>>' being compiled
+         WindowPowerMonitor.cpp
+     1>d:\sync\vsworkspace\imageprocess\lib\opencvlib\include\opencv2\flann\dist.h : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\opencvlib\include\opencv2/legacy/compat.hpp : warning C4819: The file contains a character that cannot be represented in the current code page (950). Save the file in Unicode format to prevent data loss
+     1>D:\sync\VSworkspace\ImageProcess\lib\tirc_ip\tirc_ip_header\CommDispatcher\ICommDispatcher.h(4): warning C4067: unexpected tokens following preprocessor directive - expected a newline
+       Lib:
+         C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\bin\Lib.exe /OUT:"D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\Release\TIRC_IP_LIBx86_0.6.15.lib" /NOLOGO /LTCG Release\CmdExecutor.obj
+         Release\Command.obj
+         Release\KeepAliveSender.obj
+         Release\ZMQClient.obj
+         Release\AlgorithmFactory.obj
+         Release\BranchReceiver.obj
+         Release\BufferedReceiver.obj
+         Release\ImageCapturerTimerX64.obj
+         Release\ImageCapturerX64.obj
+         Release\CommandBuilder.obj
+         Release\ConfigManager.obj
+         Release\StructureDumper.obj
+         Release\FileReader.obj
+         Release\FileReadUtils.obj
+         Release\FindRectEndPoint.obj
+         Release\FlowControlConfig.obj
+         Release\FlowController.obj
+         Release\FrameRateCounter.obj
+         Release\GeneralCamController.obj
+         Release\ICapturerFactory.obj
+         Release\ImagePreviewer.obj
+         Release\ImageSaver.obj
+         Release\SystemBroadcaster.obj
+         Release\TimeCounter.obj
+         Release\TimeUtils.obj
+         Release\UIManager.obj
+         Release\WindowPowerMonitor.obj
+         TIRC_IP_LIB.vcxproj -> D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\Release\TIRC_IP_LIBx86_0.6.15.lib
+       PostBuildEvent:
+         XCOPY "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\zmqlib"\bin\x86\release\*.DLL "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\Release\" /D /K /Y & XCOPY "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\log4cplus\x86_lib\release"\*.dll "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\Release\" /D /K /Y & XCOPY "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\..\lib\opencvlib"\dll\bin\*.dll "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\Release\" /D /K /Y
+         :VCEnd
+         已複製 0 個檔案
+         已複製 0 個檔案
+         已複製 0 個檔案
+     1>Done Building Project "D:\sync\VSworkspace\ImageProcess\TIRC_IP_LIB\TIRC_IP_LIB\TIRC_IP_LIB.vcxproj" (Build target(s)).
+
+Build succeeded.
+
+Time Elapsed 00:00:32.04

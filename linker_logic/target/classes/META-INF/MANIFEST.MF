@@ -1,0 +1,11 @@
+Manifest-Version: 1.0
+Implementation-Title: linker_logic
+Implementation-Version: 3.0
+Built-By: DeXipher
+Implementation-Vendor-Id: tirc.tool
+Build-Jdk: 1.8.0_181
+Implementation-URL: http://projects.spring.io/spring-boot/linker_logic
+ /
+Created-By: Maven Integration for Eclipse
+Implementation-Vendor: Pivotal Software, Inc.
+

@@ -1,0 +1,82 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Integration Test Report</DIV>
+<DIV id='SubTitle'>tirc.tool.linker.MeshLinker</DIV>
+<DIV id='Properties'>Befoo</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_171&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.tool.linker</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS017_FindLinks</div>
+            <div class='td'>1</div>
+            <div class='td'>0</div>
+            <div class='td'>0.05</div>
+            <div class='td'>2018-08-09 17:09:46</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.05</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+//@TestCaseInfo(input = &quot;&quot;, expected=&quot;all link objects of DataAuthorityLink.class&quot;)
+@Test
+public void TC001() {
+    assertThat(meshLinker.findLinks(DataAuthorityLink.class).size(), is(6));
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

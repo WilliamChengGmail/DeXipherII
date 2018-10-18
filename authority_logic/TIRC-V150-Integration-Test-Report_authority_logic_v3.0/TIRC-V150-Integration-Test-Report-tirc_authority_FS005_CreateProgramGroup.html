@@ -1,0 +1,147 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Integration Test Report</DIV>
+<DIV id='SubTitle'>tirc.authority.AuthorityModelImpl</DIV>
+<DIV id='Properties'>Befoo</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_171&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.authority</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS005_CreateProgramGroup</div>
+            <div class='td'>4</div>
+            <div class='td'>0</div>
+            <div class='td'>0.032</div>
+            <div class='td'>2018-08-07 17:52:23</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.006</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td' style='text-align:left'>TC002</div>
+            <div class='td' style='text-align:right'>0.006</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>3</div>
+            <div class='td' style='text-align:left'>TC003</div>
+            <div class='td' style='text-align:right'>0.008</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>4</div>
+            <div class='td' style='text-align:left'>TC004</div>
+            <div class='td' style='text-align:right'>0.007</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+@TestCaseInfo(input = "null object", expected = "create fail and get NullPointerException")
+@Test(expected = NullPointerException.class)
+public void TC001() {
+    ProgramGroup pg = null;
+    authModel.create(pg);
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td'>
+<PRE class='Code'>
+@TestCaseInfo(input = "empty program group", expected = "create fail and get RuntimeException")
+@Test(expected = RuntimeException.class)
+public void TC002() {
+    authModel.create(new ProgramGroup());
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>3</div>
+            <div class='td'>
+<PRE class='Code'>
+@TestCaseInfo(input = "an program group", expected = "create a program group")
+@Test
+public void TC003() {
+    ProgramGroup pg = new ProgramGroup();
+    pg.setName("行政管理");
+    authModel.create(pg);
+    ProgramGroup foundPg = authModel.findNodeByID(pg.getID(), ProgramGroup.class);
+    assertThat(foundPg, is(notNullValue()));
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>4</div>
+            <div class='td'>
+<PRE class='Code'>
+@TestCaseInfo(input = "an program group", expected = "create fail and get DuplicateException")
+@Test(expected = DuplicateException.class)
+public void TC004() {
+    ProgramGroup pg = new ProgramGroup();
+    pg.setName("行政管理");
+    authModel.create(pg);
+    authModel.create(pg);
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

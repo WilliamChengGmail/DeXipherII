@@ -1,0 +1,196 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="原始程式檔">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="標頭檔">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="資源檔">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Camera">
+      <UniqueIdentifier>{31d3d079-eb1e-463e-9d6d-018483f33060}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Camera\Vimba">
+      <UniqueIdentifier>{796239eb-0825-4e18-9cae-3147dde64287}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_Camera_no_window.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_AutoFocus.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_BetterId.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_CommController.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_Controller.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_WellCenterDet.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_MainExecutor.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_Codec.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_ZMQ_Codec.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="SingleFileReader.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="BetterIDController.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_CameraPreviewer.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_Reporter.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_ImageSaveReporter.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="version.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\CameraPlugObserver.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\ApiController.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\FrameObserver.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_PropertyReader.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\lib\BetterId.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\lib\Picode7.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="IVimbaCameraListenerHolder.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="PMS1_CmdExecutor.h">
+      <Filter>原始程式檔</Filter>
+    </ClInclude>
+    <ClInclude Include="AlgorithmNameDefine.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="MyAlgorithm.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="log_config.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_Camera_no_window.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_AutoFocus.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_BetterId.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_CommController.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_Controller.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_WellCenterDet.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="SingleFileReader.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="BetterIDController.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_Reporter.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_ImageSaveReporter.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\ApiController.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\FrameObserver.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="PMS1_CmdExecutor.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="MyAlgorithm.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\FileReader.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="log_init.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="PMS1_Camera_no_window.rc">
+      <Filter>資源檔</Filter>
+    </ResourceCompile>
+    <ResourceCompile Include="version.rc">
+      <Filter>資源檔</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="small.ico">
+      <Filter>資源檔</Filter>
+    </Image>
+    <Image Include="PMS1_Camera_no_window.ico">
+      <Filter>資源檔</Filter>
+    </Image>
+  </ItemGroup>
+</Project>

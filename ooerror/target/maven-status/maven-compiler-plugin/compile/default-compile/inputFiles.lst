@@ -1,0 +1,9 @@
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\BaseErr.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\BaseErrInterpreter.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\ret\Result.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\ui\IntOutOfRangeError.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\ErrCreator.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\ui\ParseFailedError.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\CommonError.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\CreateErrorFailError.java
+C:\dexipher2_source\ooerror\src\main\java\tirc\lib\err\ui\FloatOutOfRangeError.java

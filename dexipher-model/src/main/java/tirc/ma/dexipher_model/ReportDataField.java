@@ -1,0 +1,120 @@
+package tirc.ma.dexipher_model;
+
+import tirc.tool.rdbasst.ValueObject;
+
+public class ReportDataField extends ValueObject {
+	private Boolean wellType = true ;
+	private Boolean piCodeNo = true ;
+	private Boolean well = true ;
+	private Boolean sampleDesc = true ;
+	private Boolean microDiscCount = true ;
+	private Boolean mfi = true ;
+	private Boolean microDiscType = true ;
+	private Boolean microDiscDesc = true ;
+	private Boolean mfi_sd = true ;
+	private Boolean mfi_cv = true ;
+	private Boolean frameID = true ;
+	private Boolean frameSeq = true ;
+	private Boolean specimenID = true ;
+	private Boolean cancerType = true ;
+	private Boolean patientName = true ;
+	private Boolean patientDOB = true ;
+	
+	public Boolean getWellType() {
+		return wellType;
+	}
+	public void setWellType(Boolean wellType) {
+		this.wellType = wellType;
+	}
+	public Boolean getPiCodeNo() {
+		return piCodeNo;
+	}
+	public void setPiCodeNo(Boolean piCodeNo) {
+		this.piCodeNo = piCodeNo;
+	}
+	public Boolean getWell() {
+		return well;
+	}
+	public void setWell(Boolean well) {
+		this.well = well;
+	}
+	public Boolean getSampleDesc() {
+		return sampleDesc;
+	}
+	public void setSampleDesc(Boolean sampleDesc) {
+		this.sampleDesc = sampleDesc;
+	}
+	public Boolean getMicroDiscCount() {
+		return microDiscCount;
+	}
+	public void setMicroDiscCount(Boolean microDiscCount) {
+		this.microDiscCount = microDiscCount;
+	}
+	public Boolean getMfi() {
+		return mfi;
+	}
+	public void setMfi(Boolean mfi) {
+		this.mfi = mfi;
+	}
+	public Boolean getMfi_sd() {
+		return mfi_sd;
+	}
+	public void setMfi_sd(Boolean mfi_sd) {
+		this.mfi_sd = mfi_sd;
+	}
+	public Boolean getMfi_cv() {
+		return mfi_cv;
+	}
+	public void setMfi_cv(Boolean mfi_cv) {
+		this.mfi_cv = mfi_cv;
+	}
+	public Boolean getMicroDiscType() {
+		return microDiscType;
+	}
+	public void setMicroDiscType(Boolean microDiscType) {
+		this.microDiscType = microDiscType;
+	}
+	public Boolean getMicroDiscDesc() {
+		return microDiscDesc;
+	}
+	public void setMicroDiscDesc(Boolean microDiscDesc) {
+		this.microDiscDesc = microDiscDesc;
+	}
+	public Boolean getFrameID() {
+		return frameID;
+	}
+	public void setFrameID(Boolean frameID) {
+		this.frameID = frameID;
+	}
+	public Boolean getFrameSeq() {
+		return frameSeq;
+	}
+	public void setFrameSeq(Boolean frameSeq) {
+		this.frameSeq = frameSeq;
+	}
+	public Boolean getSpecimenID() {
+		return specimenID;
+	}
+	public void setSpecimenID(Boolean specimenID) {
+		this.specimenID = specimenID;
+	}
+	public Boolean getCancerType() {
+		return cancerType;
+	}
+	public void setCancerType(Boolean cancerType) {
+		this.cancerType = cancerType;
+	}
+	public Boolean getPatientName() {
+		return patientName;
+	}
+	public void setPatientName(Boolean patientName) {
+		this.patientName = patientName;
+	}
+	public Boolean getPatientDOB() {
+		return patientDOB;
+	}
+	public void setPatientDOB(Boolean patientDOB) {
+		this.patientDOB = patientDOB;
+	}
+	
+}

@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros">
+    <PMS1_LIB_ROOT>$(SolutionDir)\lib</PMS1_LIB_ROOT>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(PMS1_LIB_ROOT)\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(PMS1_LIB_ROOT)\x86\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>AutoFocusProc_x86.lib;BetterId_x86.lib;WellCenterDet_x86.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>XCOPY "$(PMS1_LIB_ROOT)\x86"\*.DLL "$(TargetDir)" /D /K /Y &amp; %(Command)</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <BuildMacro Include="PMS1_LIB_ROOT">
+      <Value>$(PMS1_LIB_ROOT)</Value>
+    </BuildMacro>
+  </ItemGroup>
+</Project>

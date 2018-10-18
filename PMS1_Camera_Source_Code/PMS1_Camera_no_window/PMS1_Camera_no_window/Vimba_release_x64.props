@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros">
+    <VIMBA_DIR>$(SolutionDir)\..\Allied Vision\Vimba_2.1</VIMBA_DIR>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(VIMBA_DIR)\;$(VIMBA_DIR)\VimbaImageTransform\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(VIMBA_DIR)\VimbaImageTransform\Lib\Win64;$(VIMBA_DIR)\VimbaCPP\Lib\Win64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>VimbaCPP.lib;VimbaImageTransform.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>XCOPY "$(VIMBA_DIR)"\VimbaCPP\Bin\Win64\*.DLL "$(TargetDir)" /D /K /Y &amp; XCOPY "$(VIMBA_DIR)"\VimbaImageTransform\Bin\Win64\OpenMP\*.DLL "$(TargetDir)" /D /K /Y &amp; %(Command)</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <BuildMacro Include="VIMBA_DIR">
+      <Value>$(VIMBA_DIR)</Value>
+    </BuildMacro>
+  </ItemGroup>
+</Project>

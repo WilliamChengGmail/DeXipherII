@@ -1,0 +1,123 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Unit Test Report</DIV>
+<DIV id='SubTitle'>tirc.lib.json.ConfigManager</DIV>
+<DIV id='Properties'>super</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_181&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.lib.json</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS002_ConfigManager</div>
+            <div class='td'>2</div>
+            <div class='td'>0</div>
+            <div class='td'>0.214</div>
+            <div class='td'>2018-08-08 11:21:21</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.212</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td' style='text-align:left'>TC002</div>
+            <div class='td' style='text-align:right'>0.001</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC001() {
+    // test save
+    Config config = ConfigManager.getConfig("DefaultConfig");
+    if (config == null) {
+        System.out.println("No config! create new config file!");
+        config.set("myData", 87);
+        config.set("myData2", 88);
+        config.set("myData3", "abd");
+        config.set("floatArr", new float[] { 0, 0 });
+        ConfigManager.save("DefaultConfig");
+    }
+    File f = new File(ConfigManager.getInfo("DefaultConfig").getFile_name_with_path());
+    assertTrue(f.exists());
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td'>
+<PRE class='Code'>
+@Test
+public void TC002() {
+    // test load
+    Config config = ConfigManager.getConfig("DefaultConfig");
+    int myData = config.get("myData", int.class);
+    int myData2 = config.get("myData2", int.class);
+    String myData3 = config.get("myData3", String.class);
+    float[] floatArr = config.get("floatArr", float[].class);
+    System.out.println(myData);
+    System.out.println(myData2);
+    System.out.println(myData3);
+    System.out.println(Arrays.toString(floatArr));
+    assertEquals(87, myData);
+    assertEquals(88, myData2);
+    assertEquals("abd", myData3);
+    assertTrue(Arrays.equals(new float[] { 0, 0 }, floatArr));
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

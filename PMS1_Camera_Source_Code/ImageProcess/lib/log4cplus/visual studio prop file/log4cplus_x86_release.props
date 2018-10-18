@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros">
+    <LOG4CPLUS_DIR>$(SolutionDir)\..\ImageProcess\lib\log4cplus</LOG4CPLUS_DIR>
+    <LOG4CPLUS_LIB_DIR>$(SolutionDir)\..\ImageProcess\lib\log4cplus\x86_lib\release</LOG4CPLUS_LIB_DIR>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalDependencies>log4cplus.lib;log4cplusS.lib;log4cplus-CLFSAppender.lib;log4cplus-MSTTSAppender.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(LOG4CPLUS_LIB_DIR);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(LOG4CPLUS_DIR)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <PostBuildEvent>
+      <Command>XCOPY "$(LOG4CPLUS_LIB_DIR)"\*.dll "$(TargetDir)" /D /K /Y &amp; %(Command)</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <BuildMacro Include="LOG4CPLUS_DIR">
+      <Value>$(LOG4CPLUS_DIR)</Value>
+    </BuildMacro>
+    <BuildMacro Include="LOG4CPLUS_LIB_DIR">
+      <Value>$(LOG4CPLUS_LIB_DIR)</Value>
+    </BuildMacro>
+  </ItemGroup>
+</Project>

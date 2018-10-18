@@ -1,0 +1,121 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Integration Test Report</DIV>
+<DIV id='SubTitle'>tirc.tool.linker.MeshLinker</DIV>
+<DIV id='Properties'>Befoo</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_171&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.tool.linker</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS003_UpdateNode</div>
+            <div class='td'>2</div>
+            <div class='td'>0</div>
+            <div class='td'>0.108</div>
+            <div class='td'>2018-08-09 17:09:47</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.044</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td' style='text-align:left'>TC002</div>
+            <div class='td' style='text-align:right'>0.063</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+//@TestCaseInfo(input = &quot;an existing object&quot;, expected=&quot;the object is updated&quot;)
+@Test
+public void TC001() {
+    User2 user = (User2) meshLinker.findNodeByID(&quot;u1&quot;);
+    user.setName(&quot;Befoo Lin&quot;);
+    user.setEmail(&quot;befoo_lin@tirc.com.tw&quot;);
+    user.setEmpCode(&quot;00003&quot;);
+    user.setAccount(&quot;befoo&quot;);
+    user.getGrantedDataRoles().add(&quot;user&quot;);
+    user.getGrantedDataRoles().add(&quot;manager&quot;);
+    meshLinker.updateNode(user);
+    User2 user2 = (User2) meshLinker.findNodeByID(user.getID());
+    Gson gson = new Gson();
+    String json = gson.toJson(user);
+    String json2 = gson.toJson(user2);
+    System.out.println(json);
+    System.out.println(json2);
+    assertThat(json, is(json2));
+    assertThat(user2.getID(), is(user.getID()));
+    assertThat(user2.getName(), is(user.getName()));
+    assertThat(user2.getAccount(), is(user.getAccount()));
+    assertThat(user2.getEmail(), is(user.getEmail()));
+    assertThat(user2.getEmpCode(), is(user.getEmpCode()));
+}
+</PRE>
+            </div>
+        </div>
+        <div class='tr'>
+            <div class='td'>2</div>
+            <div class='td'>
+<PRE class='Code'>
+//@TestCaseInfo(input = &quot;a non-existent object&quot;, expected=&quot;NotFoundException&quot;)
+@Test(expected = NotFoundException.class)
+public void TC002() {
+    User user = new User(UUID.randomUUID().toString());
+    meshLinker.updateNode(user);
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

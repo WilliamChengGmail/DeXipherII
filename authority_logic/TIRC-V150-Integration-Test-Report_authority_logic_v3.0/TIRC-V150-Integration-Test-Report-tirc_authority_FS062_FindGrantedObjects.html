@@ -1,0 +1,149 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Integration Test Report</DIV>
+<DIV id='SubTitle'>tirc.authority.AuthorityModelImpl</DIV>
+<DIV id='Properties'>Befoo</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_171&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.authority</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS062_FindGrantedObjects</div>
+            <div class='td'>1</div>
+            <div class='td'>0</div>
+            <div class='td'>0.028</div>
+            <div class='td'>2018-08-07 17:52:25</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.028</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+@TestCaseInfo(input = "user, objectType and objectId", expected = "find object permission successfully")
+@Test
+public void TC001() {
+    DataObject do1 = new DataObject();
+    do1.setGroupName("manager");
+    do1.setAccount("u1");
+    do1.setType("type");
+    do1.setId("001");
+    do1.setUserPermission(0, false);
+    do1.setGroupPermission(0, false);
+    do1.setOtherPermission(0, false);
+    authModel.create(do1);
+    do1.setId("002");
+    do1.setUserPermission(0, false);
+    do1.setGroupPermission(0, false);
+    do1.setOtherPermission(0, true);
+    authModel.create(do1);
+    do1.setId("003");
+    do1.setUserPermission(0, false);
+    do1.setGroupPermission(0, true);
+    do1.setOtherPermission(0, false);
+    authModel.create(do1);
+    do1.setId("004");
+    do1.setUserPermission(0, false);
+    do1.setGroupPermission(0, true);
+    do1.setOtherPermission(0, true);
+    authModel.create(do1);
+    do1.setId("005");
+    do1.setUserPermission(0, true);
+    do1.setGroupPermission(0, false);
+    do1.setOtherPermission(0, false);
+    authModel.create(do1);
+    do1.setId("006");
+    do1.setUserPermission(0, true);
+    do1.setGroupPermission(0, false);
+    do1.setOtherPermission(0, true);
+    authModel.create(do1);
+    do1.setId("007");
+    do1.setUserPermission(0, true);
+    do1.setGroupPermission(0, true);
+    do1.setOtherPermission(0, false);
+    authModel.create(do1);
+    do1.setId("008");
+    do1.setUserPermission(0, true);
+    do1.setGroupPermission(0, true);
+    do1.setOtherPermission(0, true);
+    authModel.create(do1);
+    User u1 = new User();
+    u1.setAccount("u1");
+    u1.setDefaultDataRole("");
+    u1.getGrantedDataRoles().add("manager");
+    authModel.create(u1);
+    User u2 = new User();
+    u2.setAccount("u2");
+    u2.setDefaultDataRole("");
+    u2.getGrantedDataRoles().add("manager");
+    authModel.create(u2);
+    Collection<String> ids1 = authModel.findGrantedObjects("type", u1.getAccount(), u1.getGrantedDataRoles(), 0);
+    Collection<String> ids2 = authModel.findGrantedObjects("type", u2.getAccount(), u2.getGrantedDataRoles(), 0);
+    assertThat(ids1, hasItems("003", "004", "005", "006", "007", "008"));
+    assertThat(ids2, hasItems("003", "004", "007", "008"));
+    u1.getGrantedDataRoles().clear();
+    u1.getGrantedDataRoles().add("user");
+    authModel.update(u1);
+    u2.getGrantedDataRoles().clear();
+    u2.getGrantedDataRoles().add("user");
+    authModel.update(u2);
+    ids1 = authModel.findGrantedObjects("type", u1.getAccount(), u1.getGrantedDataRoles(), 0);
+    ids2 = authModel.findGrantedObjects("type", u2.getAccount(), u2.getGrantedDataRoles(), 0);
+    assertThat(ids1, hasItems("005", "006", "007", "008"));
+    assertThat(ids2, hasItems("002", "004", "006", "008"));
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>

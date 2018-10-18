@@ -1,0 +1,144 @@
+<HTML lang='zh-Hant-TW'><HEAD>
+<META http-equiv='Content-Type' content='text/html' charset='UTF-8'/>
+<LINK rel='stylesheet' href='report.css'/>
+</HEAD><BODY>
+<DIV id='Container'>
+<DIV id='CompanyC'>台灣智能機器人科技股份有限公司</DIV>
+<DIV id='CompanyE'>Taiwan Intelligent Robotics Company, Ltd.</DIV>
+<BR/>
+<DIV id='Title'>Integration Test Report</DIV>
+<DIV id='SubTitle'>tirc.authority.AuthorityModelImpl</DIV>
+<DIV id='Properties'>Befoo</DIV>
+<DIV id='Properties'>Windows 10</DIV>
+<DIV id='Properties'>JRE &nbsp;1.8.0_171&nbsp;&nbsp;64&nbsp;bits</DIV>
+<HR/>
+<div id='TargetPackage'>tirc.authority</div>
+<div id='SummaryTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>Test Class</div>
+            <div class='th'>Tests</div>
+            <div class='th'>Errors</div>
+            <div class='th'>Time(s)</div>
+            <div class='th'>Timestamp</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td' style='text-align:left'>FS063_UpdatePermissionByRole</div>
+            <div class='td'>1</div>
+            <div class='td'>0</div>
+            <div class='td'>0.029</div>
+            <div class='td'>2018-08-07 17:52:23</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Tests</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th' style='width:5%'>No.</div>
+            <div class='th' style='width:=35%'>Test Case</div>
+            <div class='th' style='width:10%'>Time(s)</div>
+            <div class='th' style='width:40%'>Log</div>
+            <div class='th' style='width:10%'>Status</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td' style='text-align:left'>TC001</div>
+            <div class='td' style='text-align:right'>0.029</div>
+            <div class='td' style='text-align:left'></div>
+            <div class='td'>Success</div>
+        </div>
+    </div>
+</div>
+<BR/>
+<div id='Tests'>Reference</div>
+<div id='DetailTable'>
+    <div class='thead'>
+        <div class='tr'>
+            <div class='th'>No.</div>
+            <div class='th'>Test Code</div>
+        </div>
+    </div>
+    <div class='tbody'>
+        <div class='tr'>
+            <div class='td'>1</div>
+            <div class='td'>
+<PRE class='Code'>
+@TestCaseInfo(input = "user, objectType and objectId", expected = "find object permission successfully")
+@Test
+public void TC001() {
+    Application app = new Application("app");
+    ProgramGroup pg1 = new ProgramGroup("pg1");
+    ProgramGroup pg2 = new ProgramGroup("pg2");
+    Program pm1 = new Program("pm1");
+    Program pm2 = new Program("pm2");
+    Program pm3 = new Program("pm3");
+    Privilege p1 = new Privilege("p1");
+    Privilege p2 = new Privilege("p2");
+    Privilege p3 = new Privilege("p3");
+    Privilege p4 = new Privilege("p4");
+    Role role = new Role("role");
+    authModel.create(app);
+    authModel.create(pg1);
+    authModel.create(pg2);
+    authModel.create(pm1);
+    authModel.create(pm2);
+    authModel.create(pm3);
+    authModel.create(p1);
+    authModel.create(p2);
+    authModel.create(p3);
+    authModel.create(p4);
+    authModel.create(role);
+    authModel.addLink(app, pg1);
+    authModel.addLink(app, pg2);
+    authModel.addLink(pg1, pm1);
+    authModel.addLink(pg1, pm2);
+    authModel.addLink(pg2, pm3);
+    authModel.addLink(pm1, p1);
+    authModel.addLink(pm1, p2);
+    authModel.addLink(pm2, p3);
+    authModel.addLink(pm3, p4);
+    authModel.addLink(p1, role);
+    authModel.addLink(p2, role);
+    authModel.addLink(p3, role);
+    List<Menu> menus = authModel.findMenusByRole("app", role);
+    assertThat(menus, hasItems(hasProperty("privilege", is("p1")), hasProperty("privilege", is("p2")), hasProperty("privilege", is("p3")), hasProperty("privilege", is("p4"))));
+    for (Menu m : menus) {
+        switch(m.getPrivilege()) {
+            case "p1":
+            case "p2":
+            case "p3":
+                assertThat(m.isEnabled(), is(true));
+                m.setEnabled(false);
+                break;
+            case "p4":
+                assertThat(m.isEnabled(), is(false));
+                m.setEnabled(true);
+        }
+    }
+    authModel.updatePermissionByRole(role, menus);
+    List<Menu> menus2 = authModel.findMenusByRole("app", role);
+    assertThat(menus2, hasItems(hasProperty("privilege", is("p1")), hasProperty("privilege", is("p2")), hasProperty("privilege", is("p3")), hasProperty("privilege", is("p4"))));
+    for (Menu m : menus2) {
+        switch(m.getPrivilege()) {
+            case "p1":
+            case "p2":
+            case "p3":
+                assertThat(m.isEnabled(), is(false));
+                break;
+            case "p4":
+                assertThat(m.isEnabled(), is(true));
+        }
+    }
+}
+</PRE>
+            </div>
+        </div>
+    </div>
+</div>
+</DIV></BODY></HTML>
