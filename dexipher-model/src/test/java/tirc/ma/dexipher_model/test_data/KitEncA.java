@@ -18,6 +18,7 @@ import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.EBeadType;
+import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.EAssayStatus;
 import tirc.ma.dexipher_model.KitEnc;
 import tirc.ma.dexipher_model.KitEncModel;
@@ -47,6 +48,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setLotId1( 18 );
 		kitEnc.setLotId2( 23 );
 		kitEnc.setExpirationDate( "2017-12-22" );
+		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);
 		
 		//Kit A
@@ -63,6 +65,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setLotId2(1001);
 		kitEnc.setLotIdV2("1");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
+		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);
 		
 		//Kit A-2
@@ -79,6 +82,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setLotId2(1001);
 		kitEnc.setLotIdV2("1");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
+		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);
 		
 		//Kit B
@@ -95,6 +99,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setLotId2(209);
 		kitEnc.setLotIdV2("1");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
+		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);		
 		
 		//Kit C
@@ -111,6 +116,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setLotId2(367);
 		kitEnc.setLotIdV2("1");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
+		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);			
 	}
 }

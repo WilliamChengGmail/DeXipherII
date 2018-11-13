@@ -30,17 +30,28 @@ public class CameraWithResetFunction extends Camera {
 //		if(checkError(ret)) return ret;
 		
 		ret = doResetVimba();
-		if(checkError(ret)) return ret;
+		if(checkError(ret)) { 
+			logger.error("doResetVimba fail %d", ret);
+			return ret;		
+		}
 		
 		ret = reloadConfig(configs);
-		if(checkError(ret)) return ret;
+		if(checkError(ret)) { 
+			logger.error("reloadConfig fail %d", ret);
+			return ret;}
 		
 		ret = super.setCameraShootFolder(last_camera_shooting_folder);
-		if(checkError(ret)) return ret;
+		if(checkError(ret)) {
+			logger.error("setCameraShootFolder fail %d", ret);
+			return ret;
+		}
 		
 		if(b_previewing) {
 			ret = super.startPreview();
-			if(checkError(ret)) return ret;
+			if(checkError(ret)) {
+				logger.error("startPreview fail %d", ret);
+				return ret;
+			}
 		}
 		
 		b_doing_reset = false;

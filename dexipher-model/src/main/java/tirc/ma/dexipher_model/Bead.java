@@ -14,6 +14,7 @@ public class Bead extends ValueObject {
 	private int fl2;
 	private boolean front;
 	private int distance;
+	private ERecognitionVersion version;
 	
 	public Bead() {
 	}
@@ -27,6 +28,7 @@ public class Bead extends ValueObject {
 		this.x = x ;
 		this.y = y ;
 		this.distance = 0;
+		this.version = ERecognitionVersion.NONE;
 	}
 	
 	public Bead( int frameIdx, int beadIdx, String beadCode, int fl1, int fl2, int x, int y, int distance) {
@@ -38,6 +40,19 @@ public class Bead extends ValueObject {
 		this.x = x ;
 		this.y = y ;
 		this.distance = distance;
+		this.version = ERecognitionVersion.NONE;
+	}
+
+	public Bead( int frameIdx, int beadIdx, String beadCode, int fl1, int fl2, int x, int y, int distance, ERecognitionVersion version) {
+		this.frameIdx = frameIdx ;
+		this.beadIdx = beadIdx ;
+		this.beadCode = beadCode ;
+		this.fl1 = fl1 ;
+		this.fl2 = fl2 ;
+		this.x = x ;
+		this.y = y ;
+		this.distance = distance;
+		this.version = version;
 	}
 	
 	public String getRawAssayId() {
@@ -105,6 +120,14 @@ public class Bead extends ValueObject {
 	}
 	public void setDistance(int distance) {
 		this.distance = distance;
+	}
+
+	public ERecognitionVersion getVersion() {
+		return version;
+	}
+
+	public void setVersion(ERecognitionVersion version) {
+		this.version = version;
 	}
 
 }

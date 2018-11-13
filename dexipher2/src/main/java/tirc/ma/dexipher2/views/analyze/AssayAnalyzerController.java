@@ -292,6 +292,7 @@ public class AssayAnalyzerController  {
 				else {
 					sample.setPatientDOB(null);
 				}
+				sample.setDilution(item.dilutionProperty().get());	//#360 -  dilution for RUO/MD quantitative			
 				server.updateAssaySampleDesc(sample);
 				item.commit(); //確認變更
 			} catch (Exception ex) {
@@ -1087,6 +1088,11 @@ public class AssayAnalyzerController  {
 		setting.setJpgQuality(jpgQuality);
 		setting.setDeleteRawImage(deleteRawImage);
 		
+		//#364 - v6/v7 coexistence
+		if (EAnalyzerType.RAW_ASSAY_MIX==this.curAssay.getAnalyzerType()) {
+			setting.setBeadVersion(BeadVersionEnum.MIXED);
+		}
+		
 		return setting;
 	}
 	
@@ -1436,6 +1442,10 @@ public class AssayAnalyzerController  {
 					case V7:
 						recogVersion = ERecognitionVersion.V7;
 						break;
+					//#364 - v6/v7 coexistence
+					case MIXED:
+						recogVersion = ERecognitionVersion.MIXED;
+						break;
 					default:
 						recogVersion = ERecognitionVersion.NONE;
 						break;
@@ -1611,6 +1621,22 @@ public class AssayAnalyzerController  {
 		
     	//啟動檢查更新事件    	
 		check_sample_update_event = true;
+		
+		//#360 -  dilution for RUO/MD quantitative
+		ECreateType createType = assay.getRawAssay().getCreateType();
+		if (null==createType) createType = ECreateType.QUICK_READ;
+		switch(createType) {
+		case QUICK_READ:
+		case MD_QUANTITATIVE:
+		case RUO_QUANTITATIVE:
+			this.sampleMemoTableController.setDilutionColumnVisible(true);
+			break;
+		default:
+			this.sampleMemoTableController.setDilutionColumnVisible(false);
+			break;
+		
+		}
+		
     }
     
     public boolean showScanningWarning() {

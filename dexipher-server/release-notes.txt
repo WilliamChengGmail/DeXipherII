@@ -1,8 +1,36 @@
-=====================================================
+﻿=====================================================
 DEXIPHER2-SERVER
 =====================================================
 
 HISTORY
+-----------------------------------------------------
+Release v1.7.10.13  
+-----------------------------------------------------
+DATE: 2018-11-01  
+CHANGES: 
+* N/A
+
+-----------------------------------------------------
+Release v1.7.10.12  
+-----------------------------------------------------
+DATE: 2018-10-26  
+CHANGES:
+* #360: [CR] add the dilution field of sample for quantitative protocol
+* #362: [CR] add the radius field of protocol
+* #363: [CR] implement new prelicense handle flow
+* #364: [CR] the coexistence for bead different versions (v6/v7)
+* #365: support V7 KitEnc file 
+* #369: modify cancer name(non small cell lungcaner 改成 Lung)
+
+-----------------------------------------------------
+Release v1.6.9.11  
+-----------------------------------------------------
+DATE: 2018-10-02  
+CHANGES:   
+* fix #354: 多個client，執行掃描操作，出現DB Deadlock Exception
+* fix #355: 多個client，執行掃描操作, server有時會hang住一分鐘，導致現有connection被closed
+
+
 -----------------------------------------------------
 Release v1.6.9.10  
 -----------------------------------------------------

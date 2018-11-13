@@ -1,9 +1,6 @@
 package tirc.ma.service.model;
 
 import java.time.LocalDateTime;
-
-import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
-
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -13,93 +10,107 @@ import javafx.beans.property.StringProperty;
 
 public class License {
 
-	private StringProperty LicenseName;
-	private StringProperty ID;
-	private StringProperty SW_name;
-	private StringProperty SW_version;
-	private IntegerProperty Number;
-	private StringProperty Type;
-	private ObjectProperty<LocalDateTime> Date;
+	public static String[] LICENSE_TYPES = { 
+			"MD",
+			"RUO"
+			};
+	public static String[] SOFTWARE_NAMES = {
+ 			"DeXipherII"
+	};
 	
-	public License(String L_name,String ID_tmp) {
-		this.LicenseName = new SimpleStringProperty(L_name);
-		this.ID = new SimpleStringProperty(ID_tmp);
+	private StringProperty swName;
+	private StringProperty swVersion;
+
+	private StringProperty type;
+	private ObjectProperty<LocalDateTime> date;
+	
+	private StringProperty creator;
+	private StringProperty company;
+	private IntegerProperty number;
+	
+	public License(String creator,String company) {
+		this.creator  = new SimpleStringProperty(creator);
+		this.company = new SimpleStringProperty(company);
 		
-		this.SW_name = new SimpleStringProperty("DeXipher");
-		this.SW_version = new SimpleStringProperty("1.*.*.*");
-		this.Type = new SimpleStringProperty("MD");
-		this.Number = new SimpleIntegerProperty(1);
-		this.Date = new SimpleObjectProperty<LocalDateTime>(LocalDateTime.of(2018, 1, 1, 0, 0, 0));
+		this.swName = new SimpleStringProperty(SOFTWARE_NAMES[0]);
+		this.type = new SimpleStringProperty(LICENSE_TYPES[0]);
+
+		this.swVersion = new SimpleStringProperty("1.*.*.*");
+		this.date = new SimpleObjectProperty<LocalDateTime>(LocalDateTime.now());
+		
+		this.number = new SimpleIntegerProperty(1);
 	}
 	
-	public String getLicenseName() {
-		return LicenseName.get();
+	public String getSwName() {
+		return swName.get();
 	}
-	public void setLicenseName(String name) {
-		this.LicenseName.set(name);
+	public void setSwName(String name) {
+		swName.set(name);
 	}
-	public StringProperty LicenseNameProperty() {
-		return LicenseName;
-	}
-	
-	public String getID() {
-		return ID.get();
-	}
-	public void setID(String ID_tmp) {
-		ID.set(ID_tmp);
-	}
-	public StringProperty IDProperty() {
-		return ID;
-	}
-	
-	public String getSWName() {
-		return SW_name.get();
-	}
-	public void setSWName(String name) {
-		SW_name.set(name);
-	}
-	public StringProperty SwNameProperty() {
-		return SW_name;
+	public StringProperty swNameProperty() {
+		return swName;
 	}
 	
 	public String getSwVersion() {
-		return SW_version.get();
+		return swVersion.get();
 	}
 	public void setSwVersion(String ver) {
-		SW_version.set(ver);
+		swVersion.set(ver);
 	}
-	public StringProperty SwVersionProperty() {
-		return SW_version;
+	public StringProperty swVersionProperty() {
+		return swVersion;
 	}
 	
 	public int getNumber() {
-		return Number.get();
+		return number.get();
 	}
 	public void setNumber(int num) {
-		Number.set(num);
+		this.number.set(num);
 	}
-	public IntegerProperty NumberProperty() {
-		return Number;
+	public IntegerProperty numberProperty() {
+		return this.number;
 	}
 	
 	public String getType() {
-		return Type.get();
+		return type.get();
 	}
 	public void setType(String type) {
-		Type.set(type);
+		this.type.set(type);
 	}
-	public StringProperty TypeProperty() {
-		return Type;
+	public StringProperty typeProperty() {
+		return type;
 	}
 	
-	@XmlJavaTypeAdapter(LocalDateTimeAdapter.class)
 	public LocalDateTime getDate() {
-		return Date.get();
+		return date.get();
 	}
 	public void setDate(LocalDateTime localDateTime) {
-		Date.set(localDateTime);
+		date.set(localDateTime);
 	}
-	public ObjectProperty<LocalDateTime> DateProperty() {
-		return Date;
+	public ObjectProperty<LocalDateTime> dateProperty() {
+		return date;
 	}
+	
+	public String getCreator() {
+		return creator.get();
+	}
+	public void setCreator(String creator) {
+		this.creator.set(creator);
+	}
+	public StringProperty creatorProperty() {
+		return this.creator;
+	}
+
+	public String getCompany() {
+		return company.get();
+	}
+	public void setCompany(String company) {
+		this.company.set(company);
+	}
+	public StringProperty companyProperty() {
+		return this.company;
+	}
+	
+	
+	
  }

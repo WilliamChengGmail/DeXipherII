@@ -532,6 +532,9 @@ public class ServerManager {
 	}
 
 	public String bead2PiCode(String beadCode, ERecognitionVersion ver) {
+		
+		if (null==ver) return beadCode;
+		
 		HashMap<String, String> mapping = null;
 		switch (ver) {
 		case V6:
@@ -592,6 +595,20 @@ public class ServerManager {
 		this.licenseType = licenseType;
 
 		return true;
+	}
+	
+	//#363 - new pre-license flow
+	public boolean login(String account, String password, ELicense licenseType ,String sn, String licId, String hwSn) {
+		Session session = accountModel.createSession( account, password, licenseType , sn, licId, hwSn);
+		if (null==session) return false;
+		User user = accountModel.findUserByAccount(session, account );
+		if (null==user) return false;
+
+		loginUser = user;
+		loginUserSession = session;
+		this.licenseType = licenseType;
+
+		return true;		
 	}
 	
 	public boolean loadOperPrivilege() {

@@ -6,6 +6,7 @@ tirc\ma\dexipher_model\ELicense.class
 tirc\ma\dexipher_model\EPanelStatus.class
 tirc\ma\dexipher_model\Assay.class
 tirc\ma\dexipher_model\EWeight.class
+tirc\ma\dexipher_model\License.class
 tirc\ma\dexipher_model\EProtocolType.class
 tirc\ma\dexipher_model\ProtocolModelImpl$2.class
 tirc\ma\dexipher_model\KitEncModel.class
@@ -59,6 +60,7 @@ tirc\ma\dexipher_model\PiMaskModelImpl.class
 tirc\ma\dexipher_model\EPrivilege.class
 tirc\ma\dexipher_model\ProtocolModelImpl$1.class
 tirc\ma\dexipher_model\PanelBead.class
+tirc\ma\dexipher_model\EWellScope.class
 tirc\ma\dexipher_model\AssayModelImpl$2.class
 tirc\ma\dexipher_model\RawAssay.class
 tirc\ma\dexipher_model\PiMask.class

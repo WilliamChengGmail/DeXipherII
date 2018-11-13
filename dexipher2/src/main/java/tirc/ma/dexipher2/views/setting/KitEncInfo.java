@@ -9,6 +9,7 @@ public class KitEncInfo {
 	private StringProperty 	ExpirationDate;
 	private StringProperty 	KitName;
 	private StringProperty 	LotNo;
+	private StringProperty  version;  //#365 - support v7 kitEnc
 	
 	public KitEncInfo() {
 		
@@ -16,6 +17,8 @@ public class KitEncInfo {
 		ExpirationDate = new SimpleStringProperty();
 		KitName = new SimpleStringProperty("");
 		LotNo = new SimpleStringProperty("");
+		version = new SimpleStringProperty(""); //#365 - support v7 kitEnc
+		
 	}
 	
 	public String getImportTime() {
@@ -56,5 +59,9 @@ public class KitEncInfo {
 	}
 	public StringProperty LotNoProperty() {
 		return LotNo;
+	}
+	 //#365 - support v7 kitEnc
+	public StringProperty versionProperty() {
+		return this.version;
 	}
 }

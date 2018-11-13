@@ -11,6 +11,7 @@ import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.KitEnc;
 import tirc.ma.dexipher_model.KitEncCandidate;
 import tirc.ma.reader.Plate96Info;
@@ -19,6 +20,7 @@ public class KitEncChoiceItem {
 	private StringProperty name = new SimpleStringProperty();
 	private StringProperty wells = new SimpleStringProperty();
 	private IntegerProperty index = new SimpleIntegerProperty(0);
+	private StringProperty version = new SimpleStringProperty();  //#364 - v6/v7 coexistence
 
 	private List<String> options = new ArrayList<>();	
 	private List<KitEnc> kitEncList = new ArrayList<>();
@@ -36,7 +38,10 @@ public class KitEncChoiceItem {
 	public IntegerProperty indexProperty() {
 		return index;
 	}
-
+	//#364 - v6/v7 coexistence
+	public StringProperty versionProperty() {
+		return version;
+	}
 	public List<String> getOptions() {
 		return options;
 	}
@@ -91,6 +96,13 @@ public class KitEncChoiceItem {
 			sb.append(Plate96Info.Index2Name(idx));
 		});
 		wells.set(sb.toString());
+		
+		 //#364 - v6/v7 coexistence
+		if (null==data.getVersion() || ERecognitionVersion.V7 != data.getVersion()) {
+			version.set("V6");
+		} else {
+			version.set("V7");
+		}
 	}
 
 	public String toString() {

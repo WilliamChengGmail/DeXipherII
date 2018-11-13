@@ -17,11 +17,8 @@ public class BeadDist {
 	private HashMap<Integer, Integer> frameCountMap = new HashMap<>();
 	private boolean summary = false;
 	private double mfi;
-	/*
-	private int frame_ID;
-	private int frame_Seq;
-	private int well_Idx;
-	*/
+	private String version = "";  //#364 - v6/v7 coexistence
+
 	public BeadDist() {			
 	}
 	
@@ -58,26 +55,7 @@ public class BeadDist {
 	public void setCount(int count) {
 		this.count = count;
 	}
-	/*
-	public int getFrameID() {
-		return frame_ID;
-	}
-	public void setFrameID(int ID) {
-		this.frame_ID = ID;
-	}
-	public int getFrameSeq() {
-		return frame_Seq;
-	}	
-	public void setFrameSeq(int seq) {
-		this.frame_Seq = seq;
-	}
-	public int getWellIdx() {
-		return well_Idx;
-	}
-	public void setWellIdx(int idx) {
-		this.well_Idx = idx;
-	}
-	*/	
+	
 	public HashMap<Integer, Integer> getFrameCountMap() {
 		return frameCountMap;
 	}	
@@ -98,5 +76,12 @@ public class BeadDist {
 
 	public void setPiMaskId(String piMaskId) {
 		this.piMaskId = piMaskId;
+	}
+	 //#364 - v6/v7 coexistence
+	public String getVersion() {
+		return version;
+	}
+	public void setVersion(String version) {
+		this.version = version;
 	}
 }

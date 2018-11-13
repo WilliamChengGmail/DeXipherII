@@ -12,6 +12,7 @@ public class ServerSettings extends ValueObject{
 	private int mdExpiredHours;
 	private boolean allowRUOSuspend;
 	private int ruoExpiredHours;
+	private boolean allowMixedScan;
 	
 	public int getStorageWarningSize() {
 		return storageWarningSize;
@@ -60,5 +61,11 @@ public class ServerSettings extends ValueObject{
 	}
 	public void setAllowRUOSuspend(boolean allowRUOSuspend) {
 		this.allowRUOSuspend = allowRUOSuspend;
+	}
+	public boolean isAllowMixedScan() {
+		return allowMixedScan;
+	}
+	public void setAllowMixedScan(boolean allowMixedScan) {
+		this.allowMixedScan = allowMixedScan;
 	}
 }

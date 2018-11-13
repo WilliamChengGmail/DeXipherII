@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
 import tirc.authority.Session;
@@ -47,6 +48,7 @@ public class AuthorityFilter implements Filter{
 					String sessionID = request.getParameter("session") ;
 //					System.out.println("sessionID : "+sessionID);
 					if (!full_url.contains("log") && (sessionID == null || sessionID.equals("null")) ) {
+						response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 						response.setContentType( "application/json" );
 						String str = "{\"errorCode\":\"DexipherModelException\","
 								+ "\"errorMsg\":\"sessionID not found\",\"reason\":\"SESSION_ERROR\",\"params\":\"\"}";
@@ -56,6 +58,7 @@ public class AuthorityFilter implements Filter{
 						Session session = accountModel.findSessionByID(sessionID);
 						
 						if (session == null && !full_url.contains("log") ) {
+							response.setStatus(HttpServletResponse.SC_NOT_FOUND);
 							response.setContentType( "application/json" );
 							String str = "{\"errorCode\":\"DexipherModelException\","
 									+ "\"errorMsg\":\"session not found\",\"reason\":\"SESSION_ERROR\",\"params\":\"\"}";

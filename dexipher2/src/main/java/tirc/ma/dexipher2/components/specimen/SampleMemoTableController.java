@@ -17,7 +17,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.Pane;
+import javafx.util.converter.DoubleStringConverter;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
 import tirc.ma.dexipher2.components.table.ComboxCell;
@@ -53,7 +55,9 @@ public class SampleMemoTableController {
 	    			item.patientnameProperty(),
 	    			item.dayofbirthProperty(),
 	    			item.cancertypeProperty(),
-	    			item.specimenProperty()}
+	    			item.specimenProperty(),
+	    			item.dilutionProperty()   //#360 -  dilution for RUO/MD quantitative
+	    			}
 	    );
 	    
 	private Pane rootPane = null;
@@ -81,6 +85,10 @@ public class SampleMemoTableController {
     
     @FXML
     private TableColumn<SampleMemoTableItem, String> tbcolSpecimenType;
+    
+    //#360 -  dilution for RUO/MD quantitative
+    @FXML
+    private TableColumn<SampleMemoTableItem, Double> dilutionTableColumn;
     
     @FXML
 	private void initialize() {
@@ -129,13 +137,14 @@ public class SampleMemoTableController {
 		tbcolPatName.setCellValueFactory(v->v.getValue().patientnameProperty());
 		tbcolPatName.setCellFactory(column-> EditCell.createStringEditCell());
 		tbcolDOB.setCellValueFactory(v->v.getValue().dayofbirthProperty());
-		//tbcolDOB.setCellFactory(column-> EditCell.createStringEditCell());
 		tbcolDOB.setCellFactory(column-> DatePickerCell.createDatePickerCell());
 		tbcolCancerType.setCellValueFactory(v->v.getValue().cancertypeProperty());
 		tbcolCancerType.setCellFactory(column-> ComboxCell.createStringComboxCell(cancerItems));
 		tbcolSpecimenType.setCellValueFactory(v->v.getValue().specimenProperty());
 		tbcolSpecimenType.setCellFactory(column-> EditCell.createStringEditCell());
-		//tbcolSpecimenType.setCellFactory(column-> ComboxCell.createStringComboxCell(specimenitems));
+		//#360 -  dilution for RUO/MD quantitative
+		dilutionTableColumn.setCellValueFactory(v->v.getValue().dilutionProperty().asObject());
+		dilutionTableColumn.setCellFactory(column->EditCell.createDoubleEditCell(0,1));
 		
 		tbSample.getSelectionModel().setCellSelectionEnabled(true);
 		tbSample.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
@@ -146,7 +155,9 @@ public class SampleMemoTableController {
 		tbcolDOB.setMaxWidth(30000);
 		tbcolCancerType.setMaxWidth(60000);
 		tbcolSpecimenType.setMaxWidth(45000);
-				
+		//#360 -  dilution for RUO/MD quantitative
+		dilutionTableColumn.setMaxWidth(50000);		
+		
 		TableUtils.installKeyEventHandler(tbSample);
 	}
 	
@@ -237,6 +248,8 @@ public class SampleMemoTableController {
 		sampleMemo.setCancerType(Objects.toString(sample.getCancerType(),""));
 		sampleMemo.setParientName(Objects.toString(sample.getPatientName(),""));
 		sampleMemo.setPatientDOB(Objects.toString(sample.getPatientDOB(),""));
+		//#360 -  dilution for RUO/MD quantitative
+		sampleMemo.setDilution(sample.getDilution());
 		
 		for (AssayWell well:sample.getAssayWells()) {
 			int wellIdx = well.getWellIdx();
@@ -347,6 +360,9 @@ public class SampleMemoTableController {
 	public void clear() {
 		sampleMemoItems.clear();		
 	}
-	
-	
+		
+	//#360 -  dilution for RUO/MD quantitative
+	public void setDilutionColumnVisible(boolean visible) {
+		this.dilutionTableColumn.setVisible(visible);
+	}
 }

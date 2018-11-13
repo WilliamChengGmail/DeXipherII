@@ -15,6 +15,7 @@
             <TableColumn fx:id="tbcolPatName" minWidth="80.0" text="Name" />
             <TableColumn fx:id="tbcolDOB" minWidth="80.0" text="DOB" />
             <TableColumn fx:id="tbcolDesc" minWidth="120.0" prefWidth="120.0" text="Desc" />
+            <TableColumn fx:id="dilutionTableColumn" prefWidth="75.0" text="Dilution" />
         </columns>
       </TableView>
    </children>

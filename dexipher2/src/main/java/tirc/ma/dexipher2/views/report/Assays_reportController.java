@@ -3,15 +3,17 @@ package tirc.ma.dexipher2.views.report;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -27,6 +29,8 @@ import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -50,7 +54,7 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
-import javafx.stage.DirectoryChooser;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import tirc.ma.dexipher2.DeXipherPrefs;
 import tirc.ma.dexipher2.DeXipherUtil;
@@ -63,7 +67,6 @@ import tirc.ma.dexipher2.tools.AssayReportExcel;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
 import tirc.ma.dexipher2.views.PictureDetailController;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.quickread.QuickRead_SameAsController;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
@@ -73,9 +76,11 @@ import tirc.ma.dexipher_model.Assay;
 import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
 import tirc.ma.dexipher_model.Bead;
+import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EFrameType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.EViewType;
+import tirc.ma.dexipher_model.EWellScope;
 import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.ProtocolBeadDef;
 import tirc.ma.dexipher_model.ReportDataField;
@@ -166,6 +171,14 @@ public class Assays_reportController implements IChildWindowContent{
     @FXML
     private TableColumn<ReportTableItem, String> tc_patDOB;
     
+    //#360 -  dilution for RUO/MD quantitative
+    @FXML
+    private TableColumn<ReportTableItem, Double> dilutionTableColumn;
+    
+    //#364 - v6/v7 coexistence
+    @FXML
+    private TableColumn<ReportTableItem, String> scanTypeTableColumn;
+    
     @FXML
     private Button btn_export;
 
@@ -253,6 +266,9 @@ public class Assays_reportController implements IChildWindowContent{
     @FXML 
     private ToggleGroup radiusGroup;
     
+    @FXML
+    private VBox wellScopeVBox;
+    
     private Label titleLabel;
     
     private JFXPopup settingPopup;
@@ -300,11 +316,7 @@ public class Assays_reportController implements IChildWindowContent{
     	init_settingPopup();
 		init_wellPhoto();
 				
-    	//btn_export.setDisable(true);
-		
     	registExportBtn();
-    	//registRawDataCb();
-    	//registSummaryCb();
     	
     	registerAction_minMDCountTF();
     	registerAction_maxReplicateTF();
@@ -424,6 +436,14 @@ public class Assays_reportController implements IChildWindowContent{
 		}
 		return result;
 	}
+	//#362 - scope setting for protocol 
+	private int getSimpleRadius(EWellScope viewType, int radius) {
+		int result = -1;
+		if (EWellScope.RADIUS==viewType) { 
+			result = radius; 
+		}
+		return result;
+	}
 	
 	/**
 	 * 按下apply按鈕後，需要執行的工作
@@ -441,16 +461,21 @@ public class Assays_reportController implements IChildWindowContent{
 			user.setMinBeadCount(minBeadCount);
 			user.setMaxRepMfiCv(maxRepMfiCv);
 			
-			EViewType newViewType = (rbAllFrames.isSelected())?EViewType.TWENTY_ONE_FRAME:EViewType.RADIUS;
-			int newRadius = 0;
-			try { newRadius = Integer.parseInt(tfRadius.getText()); } catch (Exception ex) {}			
-			// 檢查使用者半徑設定是否變更
-			boolean userRadiusChanged = isUserRadiusChanged(newViewType, newRadius);			
+			boolean userRadiusChanged = false;
 			
-			if (userRadiusChanged) {
-				user.setViewType(newViewType);
-				user.setRadius(newRadius);				
-			}	
+	    	//#362 - scope setting for protocol 
+	    	if (null == this.protocol) {
+				EViewType newViewType = (rbAllFrames.isSelected())?EViewType.TWENTY_ONE_FRAME:EViewType.RADIUS;
+				int newRadius = 0;
+				try { newRadius = Integer.parseInt(tfRadius.getText()); } catch (Exception ex) {}			
+				// 檢查使用者半徑設定是否變更
+				userRadiusChanged = isUserRadiusChanged(newViewType, newRadius);			
+				
+				if (userRadiusChanged) {
+					user.setViewType(newViewType);
+					user.setRadius(newRadius);				
+				}	
+	    	}
 			// 上傳使用者設定
 			server.updateUser(user);
 			
@@ -502,7 +527,11 @@ public class Assays_reportController implements IChildWindowContent{
     	tc_mfi.textProperty().bind(I18N.createStringBinding("assays.report.mfi_tablecolumn"));
     	tc_mfisd.textProperty().bind(I18N.createStringBinding("assays.report.mfi_sd_tablecolumn"));
     	tc_mficv.textProperty().bind(I18N.createStringBinding("assays.report.mfi_cv_tablecolumn"));
-
+    	//#360 -  dilution for RUO/MD quantitative
+    	dilutionTableColumn.textProperty().bind(I18N.createStringBinding("assays.report.dilution_tablecolumn"));
+    	//#364 - v6/v7 coexistence  
+    	scanTypeTableColumn.textProperty().bind(I18N.createStringBinding("assays.report.scan_type_tablecolumn")); 
+    	
         lb_minmdcount.textProperty().bind(I18N.createStringBinding("assays.report.min_microdisc_count_per_n_code_label"));
         lb_maxreplicate.textProperty().bind(I18N.createStringBinding("assays.report.maxreplicate_mfi_cv_label"));
         
@@ -520,14 +549,13 @@ public class Assays_reportController implements IChildWindowContent{
     	loadDefaultSetting();
     	
 	}
-
-    private void loadDefaultSetting() {
-    	    	
-    	User user = server.getLoginUser();
-    	tf_minmdcount.setText(String.valueOf(user.getMinBeadCount()));
-    	tf_maxreplicate.setText(String.valueOf(user.getMaxRepMfiCv()));    	
-    	tfRadius.setText(String.valueOf(user.getRadius()));
+    
+    //#362 - scope setting for protocol 
+    private void loadWellScopeSetting(User user) {
     	
+    	wellScopeVBox.setDisable(false);
+    	
+    	tfRadius.setText(String.valueOf(user.getRadius()));	
     	switch(user.getViewType()) {
 		case TWENTY_ONE_FRAME:
 			rbAllFrames.setSelected(true);
@@ -537,12 +565,49 @@ public class Assays_reportController implements IChildWindowContent{
 			rbRadius.setSelected(true);
 			tfRadius.setDisable(false);
 			break;
+    	}  	
+    }
+    //#362 - scope setting for protocol 
+    private void loadWellScopeSetting(Protocol protocol) {
+    	
+    	wellScopeVBox.setDisable(true);
+    	
+    	tfRadius.setText(String.valueOf(protocol.getRadius()));
+    	
+    	EWellScope wellScope = protocol.getWellScope();
+    	if (null==wellScope) wellScope = EWellScope.TWENTY_ONE_FRAME;
+    	
+    	switch(wellScope) {
+		case TWENTY_ONE_FRAME:
+			rbAllFrames.setSelected(true);
+			tfRadius.setDisable(true);
+			break;
+		case RADIUS:
+			rbRadius.setSelected(true);
+			tfRadius.setDisable(false);
+			break;
+    	}    	
+    	
+    }
+    
+    private void loadDefaultSetting() {	    	
+    	User user = server.getLoginUser();
+    	tf_minmdcount.setText(String.valueOf(user.getMinBeadCount()));
+    	tf_maxreplicate.setText(String.valueOf(user.getMaxRepMfiCv()));    	
+    	
+    	//#362 - scope setting for protocol 
+    	if ( null == this.protocol ) {
+			loadWellScopeSetting(user);    		
+    	} else {
+			loadWellScopeSetting(protocol);    		
     	}
     }
     
 	private void registerAction_btnSetting() {
 		JavaFxObservable.actionEventsOf(btnSetting)
 		.subscribe(ae->{
+			//#362 - scope setting for protocol 
+			loadDefaultSetting();
 			settingPopup.show(btnSetting,PopupVPosition.BOTTOM, PopupHPosition.RIGHT, -30, -15);
 		});
 	}
@@ -636,6 +701,14 @@ public class Assays_reportController implements IChildWindowContent{
 		tc_patname.setCellValueFactory(cellData -> cellData.getValue().PatientNameProperty());
 		tc_patDOB.setCellValueFactory(cellData -> cellData.getValue().PatientDOBProperty());
 		
+		//#360 -  dilution for RUO/MD quantitative
+		this.dilutionTableColumn.setCellValueFactory(cellData -> (new SimpleDoubleProperty(cellData.getValue().getSample().getDilution()).asObject()));
+		//#364 - v6/v7 coexistence 
+		this.scanTypeTableColumn.setCellValueFactory(cellData -> {
+			Bead bead = cellData.getValue().getBeads().get(0);
+			return new SimpleStringProperty(Objects.toString(bead.getVersion(), ""));
+		});
+		
 		// detail table
 		tb_detail.setPlaceholder(new Label(""));
 		tb_detail.setItems(detailRecords);
@@ -712,7 +785,15 @@ public class Assays_reportController implements IChildWindowContent{
     	.doOnNext(file->UICoordinator.getInstance().showWaitingMasker(null, -1))
     	.observeOn(Schedulers.io())
     	.doOnNext(file->{
-			AssayReportExcel obj_report = new AssayReportExcel(file.get());
+    		//#362 - scope setting for protocol 
+    		int radius = -1;
+    		if (null==this.protocol) {
+    			User user = server.getLoginUser();
+    			radius = this.getSimpleRadius(user.getViewType(), user.getRadius());
+    		} else {
+    			radius = this.getSimpleRadius(this.protocol.getWellScope(), this.protocol.getRadius());
+    		}			
+    		AssayReportExcel obj_report = new AssayReportExcel(file.get(), radius);
 			obj_report.Report_Create(assay, reportRecords, 
 					Integer.parseInt(tf_minmdcount.getText().isEmpty()?"0":tf_minmdcount.getText()), 
 					Float.parseFloat(tf_maxreplicate.getText().isEmpty()?"0":tf_maxreplicate.getText()));
@@ -836,16 +917,21 @@ public class Assays_reportController implements IChildWindowContent{
 		if (null==titleLabel) return;
 		if (null==assay) return;
 		
-		User user = server.getLoginUser();
+		//#362 - scope setting for protocol 
 		String msg = "";
-		switch(user.getViewType()) {
-		case TWENTY_ONE_FRAME:
-			msg = MessageFormat.format("Report - {0}", assay.getRawAssay().getAssayName());
-			break;
-		case RADIUS:
-			msg = MessageFormat.format("Report - {0} ({1} um)", assay.getRawAssay().getAssayName(), String.valueOf(user.getRadius()));
-			break;
+		int radius = -1;
+		if (null==this.protocol) {
+			User user = server.getLoginUser();
+			radius = this.getSimpleRadius(user.getViewType(), user.getRadius());
+		} else {
+			radius = this.getSimpleRadius(this.protocol.getWellScope(), this.protocol.getRadius());
 		}
+		if (radius<0) {
+			msg = MessageFormat.format("Report - {0} (Radius: 21 Frames)", assay.getRawAssay().getAssayName());
+		} else {
+			msg = MessageFormat.format("Report - {0} (Raidus: {1} um)", assay.getRawAssay().getAssayName(), String.valueOf(radius));
+		}
+
 		titleLabel.setText(msg);		
 	}
 	
@@ -876,8 +962,14 @@ public class Assays_reportController implements IChildWindowContent{
     	.doOnNext(this::updateSamplesOnPlateUI)
     	.observeOn(Schedulers.io())
     	.flatMap(assay->{    		
-    		User user = server.getLoginUser();
-    		int radius = getSimpleRadius(user.getViewType(), user.getRadius());
+        	//#362 - scope setting for protocol 
+    		int radius = 0;
+    		if (null==this.protocol) {
+    			User user = server.getLoginUser();
+    			radius = getSimpleRadius(user.getViewType(), user.getRadius());
+    		} else {
+    			radius = getSimpleRadius(protocol.getWellScope(), protocol.getRadius());
+    		}
     		return buildAssayReportItems(assay, radius);
     	})
     	.observeOn(JavaFxScheduler.platform())
@@ -890,6 +982,8 @@ public class Assays_reportController implements IChildWindowContent{
     		}
     		
     		updateTitleMessage();
+    		//#360 -  dilution for RUO/MD quantitative
+    		showReportTableColumn();
     		UICoordinator.getInstance().hideWaitingMasker();
     	})
     	.subscribe(reportRecords::add); 			
@@ -937,7 +1031,7 @@ public class Assays_reportController implements IChildWindowContent{
     	.flatMap(sample->buildSampleReportItems(sample, radius)
     			.subscribeOn(Schedulers.io()));
     }
-    
+	
     /**
      * 建立sample的報告項目
      * <br>
@@ -961,22 +1055,32 @@ public class Assays_reportController implements IChildWindowContent{
     			
     			if (null==well.getBeads()) return;
     			
+    			//#364 - v6/v7 coexistence 
+    			//well中記錄的辨識版本
+    			ERecognitionVersion wellVersion = well.getVersion();
+    			
     			well.getBeads().forEach((beadCode, beads)->{    				
     				// 以距離,個數過濾well中的beads
-    				//List<Bead> filteredBeads = filterBeads(beads,filterDistance, SystemSettings.BEAD_VALID_COUNT);
-    				List<Bead> filteredBeads = filterBeads(beads,radius,DeXipherSettings.BEAD_VALID_COUNT);
+    				//#364 - v6/v7 coexistence 
+    				Map<ERecognitionVersion, List<Bead>> filteredBeads = filterBeads(beads,radius,DeXipherSettings.BEAD_VALID_COUNT, wellVersion);
     				
-    				if (!filteredBeads.isEmpty()) {
+    				//#364 - v6/v7 coexistence, 以版本區分bead
+    				filteredBeads.entrySet().forEach(entry->{
+    					ERecognitionVersion ver = entry.getKey();
+    					List<Bead> list = entry.getValue();
+    					
+    					//#364 - v6/v7 coexistence, 用bead和version建立key
+    					String key = AssayConvUtil.buildBeadVersionKey(beadCode, ver);
     					//檢查此bead號碼的項目，是否已經存在
-		    			ReportTableItem record = records.get(beadCode);
+		    			ReportTableItem record = records.get(key); //#364 - v6/v7 coexistence
 		    			//若此項目不存在，建立一個主報告項目，並加入查詢表中
 		    			if (null==record) {
 		    				record = new ReportTableItem();
-		    				records.put(beadCode, record); //加入查詢表中
+		    				records.put(key, record); //加入查詢表中  //#364 - v6/v7 coexistence
 		    				record.setSample(sample);
 		    				record.setSampleDesc(sample.getSampleDesc());
 		    				record.setBeadCode(beadCode);
-		    				record.setPiCode(server.bead2PiCode(beadCode, well.getVersion()));
+		    				record.setPiCode(server.bead2PiCode(beadCode, ver)); //#364 - v6/v7 coexistence
 		    				record.setWellType(sample.getWellType().name()+" "+sample.getWellSN());
 		    				record.SampleDescProperty().set(sample.getSampleDesc());
 		    				ProtocolBeadDef beadDef = beadDefMap.get(beadCode);
@@ -990,8 +1094,8 @@ public class Assays_reportController implements IChildWindowContent{
 		    				record.setPatientDOB(sample.getPatientDOB());
 		    			}
 		    			//將此bead號碼出現的well、beads的資訊，儲存至項目中，供子表顯示細節
-		    			record.addChildItem(well, filteredBeads);
-    				}
+		    			record.addChildItem(well, list); //#364 - v6/v7 coexistence    				
+    				});
     				
 	    		});
     		});
@@ -1013,9 +1117,10 @@ public class Assays_reportController implements IChildWindowContent{
      * @param beads 需檢查的bead
      * @param distance 有效距離
      * @param validCount 有效數目
+     * @param wellVersion well標註的辨識版本
      * @return
      */
-    public List<Bead> filterBeads(List<Bead> beads, int distance,  int validCount) {
+    public Map<ERecognitionVersion, List<Bead>> filterBeads(List<Bead> beads, int distance,  int validCount, ERecognitionVersion wellVersion) { 
     	
 		List<Bead> result = new ArrayList<>();
 		
@@ -1029,11 +1134,18 @@ public class Assays_reportController implements IChildWindowContent{
 		})
 		.forEach(result::add);
     	
-		if (result.size() < validCount) { 
-			result.clear();
-		}
+		//#364 - v6/v7 coexistence
+		//V6,V7 混合時，同一個beadcode可能對應到不同版本的bead，應分別處理
+		Map<ERecognitionVersion, List<Bead>> versionMap = AssayConvUtil.categorizeBeadByVersion(result, wellVersion);
 		
-		return result;
+		//移除個數不足的bead
+		versionMap.entrySet().removeIf(entry->{
+			List<Bead> list = entry.getValue();
+			if (list.size() < validCount) return true;
+			else return false;
+		});
+
+		return versionMap;
     }
     
     private Observable<ReportTableItem> calculateReportItem(ReportTableItem item) {
@@ -1080,7 +1192,6 @@ public class Assays_reportController implements IChildWindowContent{
 
 		ChildWindow childWindow = new ChildWindow(workspace);
 
-		// TODO: I18N
 		String title = MessageFormat.format("Frame #{0}", frameIdx);
 		childWindow.getTitleLabel().textProperty().set(title);
 
@@ -1091,25 +1202,7 @@ public class Assays_reportController implements IChildWindowContent{
 		workspace.addChildWindow(childWindow);
 
 	}
-       
-    private File selectDirectoryPath(String Title_Name) {
-    	
-    	DirectoryChooser chooser = new DirectoryChooser(); 
-    	
-    	chooser.setTitle(Title_Name);
-    	chooser.setInitialDirectory(new File("c:/"));
-    	
-    	File dir = chooser.showDialog(UICoordinator.getInstance().getMainStage());
-        if (dir != null) {
-        	 // Make sure it has the correct extension
-            System.out.println("Open Directory Name : " + dir.getName());
 
-            return dir;
-        } else {
-        	return null;
-        }
-    }
-    
     private File selectFilePath(String Title_Name, String DefaultName) {
     	FileChooser fileChooser = new FileChooser();
     	
@@ -1144,7 +1237,6 @@ public class Assays_reportController implements IChildWindowContent{
     	this.tb_reporttable.getSelectionModel().clearSelection();
     	this.detailRecords.clear();
     	
-    	//plate.setVisible(true);
 		wellPhoto.setVisible(false);
     	
 		logger.debug("well({}) selected", wellIdx);
@@ -1183,6 +1275,8 @@ public class Assays_reportController implements IChildWindowContent{
 	    	obj.setPatientDOB(true);
 	    	obj.setCancerType(true);
 	    	obj.setSpecimenID(true);
+	    	obj.setDilution(false); //#360 -  dilution for RUO/MD quantitative
+	    	obj.setScanType(true);  //#364 - v6/v7 coexistence 
     	}
 
     	// set table column visible
@@ -1195,6 +1289,22 @@ public class Assays_reportController implements IChildWindowContent{
     	tc_patDOB.setVisible(obj.getPatientDOB());
     	tc_specID.setVisible(obj.getSpecimenID());
     	tc_cancertype.setVisible(obj.getCancerType());
+    	dilutionTableColumn.setVisible(obj.getDilution()); //#360 -  dilution for RUO/MD quantitative
+    	scanTypeTableColumn.setVisible(obj.getScanType());  //#364 - v6/v7 coexistence 
+    	
+    	//#360 -  dilution for RUO/MD quantitative
+    	if (obj.getDilution() && null!=this.assay) {
+    		EAnalyzerType type = this.assay.getAnalyzerType();
+    		switch(type) {
+			case QUANTITATIVE_KIT:
+			case QUANTITATIVE_PROTOCOL:
+				break;
+			default:
+				dilutionTableColumn.setVisible(false);
+				break;
+    		
+    		}
+    	}
     }
     
 	//====================================================

@@ -28,6 +28,7 @@ C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\EAssayWe
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\KitEnc.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\RawAssayModelImpl.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\EProtocolType.java
+C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\License.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\Calibration.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\CalibrationEnc.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\EAction.java
@@ -73,6 +74,7 @@ C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\ServerSe
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\EAnalyzerType.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\AuthorityObjectUpdate.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\DataSourceBean.java
+C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\EWellScope.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\ObjectRightModelImpl.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\AuthorityObjectCreator.java
 C:\dexipher2_source\dexipher-model\src\main\java\tirc\ma\dexipher_model\BeadGroup.java

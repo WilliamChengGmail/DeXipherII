@@ -17,6 +17,8 @@ public class KitEnc extends ValueObject {
 	private String lotIdV2 ;
 	private String expirationDate ;
 	private String createdTs ;
+	private ERecognitionVersion version;
+	
 	public String getId() {
 		return id;
 	}
@@ -100,6 +102,12 @@ public class KitEnc extends ValueObject {
 	}
 	public void setCreatedTs(String createdTs) {
 		this.createdTs = createdTs;
+	}
+	public ERecognitionVersion getVersion() {
+		return version;
+	}
+	public void setVersion(ERecognitionVersion version) {
+		this.version = version;
 	}
 
 }

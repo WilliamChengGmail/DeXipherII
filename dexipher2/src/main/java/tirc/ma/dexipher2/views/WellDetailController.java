@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -43,6 +44,7 @@ import tirc.ma.dexipher2.DeXipherPrefs;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.PhotoGridPane;
+import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.AssayReportExcel;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
@@ -54,6 +56,8 @@ import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EFrameType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.EViewType;
+import tirc.ma.dexipher_model.EWellScope;
+import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.User;
 import tirc.ma.reader.CalibrationParameter;
 import tirc.ma.reader.FramePattern;
@@ -90,7 +94,10 @@ public class WellDetailController implements IChildWindowContent {
     
     @FXML
 	private TableColumn<BeadDist, String> mfiCol;
-    
+
+    @FXML
+	private TableColumn<BeadDist, String> versionTableColumn;  //#364 - v6/v7 coexistence
+
     @FXML 
     private RadioButton rbAllFrame;
     
@@ -124,6 +131,9 @@ public class WellDetailController implements IChildWindowContent {
     private boolean initialized = false;
 
 	private String assayName;
+	
+	//#362 - scope setting for protocol
+	private Protocol protocol;
     
 	@FXML
 	private void initialize() {
@@ -145,7 +155,20 @@ public class WellDetailController implements IChildWindowContent {
     	.doOnNext(file->UICoordinator.getInstance().showWaitingMasker(null, -1))
     	.observeOn(Schedulers.io())
     	.doOnNext(file->{
-		    AssayReportExcel obj = new AssayReportExcel(file.get());
+    		//#362 - scope setting for protocol 
+    		int distance = -1;
+    		if (null==this.protocol) {
+    			ServerManager server = UICoordinator.getInstance().getServerManager();	
+    			User user = server.getLoginUser();
+    			if (EViewType.RADIUS==user.getViewType()) {
+    				distance = user.getRadius();
+    			}
+    		} else {
+    			if (EWellScope.RADIUS==this.protocol.getWellScope()) {
+    				distance = protocol.getRadius();
+    			}
+    		}
+		    AssayReportExcel obj = new AssayReportExcel(file.get(), distance);
 		    obj.RawReport_SingleWell_Create(wellIdx, rawAssayId, beadDistList, filteredResult, beadVersion, calibParam);
 		})
     	.observeOn(JavaFxScheduler.platform())
@@ -261,14 +284,18 @@ public class WellDetailController implements IChildWindowContent {
 		});
 	}
 	
-	private BeadDist createBeadDist(String beadId, List<Bead> beads, BeadDist distAll) {
+	 //#364 - v6/v7 coexistence
+	private BeadDist createBeadDist(String beadId, List<Bead> beads, BeadDist distAll, ERecognitionVersion ver) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 		
-		String piMaskId = server.bead2PiCode(beadId, beadVersion);
+		
+		String piMaskId = server.bead2PiCode(beadId, ver); //#364 - v6/v7 coexistence
 		
 		BeadDist dist = new BeadDist();
 		dist.setBeadId(beadId);
 		dist.setPiMaskId(piMaskId);
+		//#364 - v6/v7 coexistence
+		dist.setVersion(ver.name());
 		
 		for (Bead bead: beads) { 
 			int frameIdx = bead.getFrameIdx();
@@ -307,6 +334,7 @@ public class WellDetailController implements IChildWindowContent {
 			
 		//以distance, validCount 過濾beads
 		beadData.forEach((beadId, beads)->{
+						
 			List<Bead> result = new ArrayList<>();
 			
 			beads.stream()
@@ -319,15 +347,27 @@ public class WellDetailController implements IChildWindowContent {
 			})
 			.forEach(result::add);
 			
-			//check count
-			if (result.size()>=validCount) {
-				this.filteredResult.put(beadId, result);
+			//#364 - v6/v7 coexistence
+			//V6,V7 混合時，同一個beadcode可能對應到不同版本的bead，應分別處理
+			Map<ERecognitionVersion, List<Bead>> versionMap = AssayConvUtil.categorizeBeadByVersion(result, this.beadVersion);
+			
+			versionMap.entrySet().forEach(entry->{
+				ERecognitionVersion ver = entry.getKey();
+				List<Bead> list = entry.getValue();
 				
-				// 建立beadId的分佈物件
-				BeadDist dist = this.createBeadDist(beadId, result, distAll);
-				this.beadDistList.add(dist);
-				
-			}
+				//check count
+				if (list.size()>=validCount) {
+					
+					String key = AssayConvUtil.buildBeadVersionKey(beadId, ver); //#364 - v6/v7 coexistence
+					this.filteredResult.put(key, list);
+					
+					// 建立beadId的分佈物件
+					BeadDist dist = this.createBeadDist(beadId, list, distAll, ver); //#364 - v6/v7 coexistence
+					this.beadDistList.add(dist);
+					
+				}
+			});
+
 		});
 		
 		// add the very first item to data model
@@ -335,8 +375,11 @@ public class WellDetailController implements IChildWindowContent {
 
 	}
 	
-	
 	public void setWellData(String assayName, String rawAssayId, int wellIdx, String frmPatternName, CalibrationParameter calibParam, ERecognitionVersion beadVersion, Map<String, List<Bead>> beadData) {
+		setWellData( assayName,  rawAssayId,  wellIdx,  frmPatternName,  calibParam,  beadVersion,  beadData, null);
+	}
+	//#362 - scope setting for protocol 
+	public void setWellData(String assayName, String rawAssayId, int wellIdx, String frmPatternName, CalibrationParameter calibParam, ERecognitionVersion beadVersion, Map<String, List<Bead>> beadData, Protocol protocol) {
 		this.initialized = false;
 		
 		this.assayName = assayName;
@@ -368,20 +411,34 @@ public class WellDetailController implements IChildWindowContent {
 			if (null != is)	photoGrid.setImage(frameIdx, new Image(is));
 			photoGrid.setLable(frameIdx, "");			
 		});
-					
+			
+		//#362 - scope setting for protocol 
+		this.protocol = protocol;
+		int distance = -1;			
+		if (null==protocol) {
+			ServerManager server = UICoordinator.getInstance().getServerManager();	
+			User user = server.getLoginUser();
+			tfRadius.setText(String.valueOf(user.getRadius()));
 		
-		ServerManager server = UICoordinator.getInstance().getServerManager();
-		User user = server.getLoginUser();
-		tfRadius.setText(String.valueOf(user.getRadius()));
-
-		int distance = -1;				
-		if (EViewType.RADIUS==user.getViewType()) {
-			distance = user.getRadius();
-			rbRadius.setSelected(true);
-			tfRadius.setDisable(false);
+			if (EViewType.RADIUS==user.getViewType()) {
+				distance = user.getRadius();
+				rbRadius.setSelected(true);
+				tfRadius.setDisable(false);
+			} else {
+				rbAllFrame.setSelected(true);
+				tfRadius.setDisable(true);
+			}
 		} else {
-			rbAllFrame.setSelected(true);
+			tfRadius.setText(String.valueOf(protocol.getRadius()));
+			if (EWellScope.RADIUS==protocol.getWellScope()) {
+				distance = protocol.getRadius();
+				rbRadius.setSelected(true);
+			} else {
+				rbAllFrame.setSelected(true);
+			}
 			tfRadius.setDisable(true);
+			rbRadius.setDisable(true);
+			rbAllFrame.setDisable(true);
 		}
 		
 		apply(distance, DeXipherSettings.BEAD_VALID_COUNT);
@@ -408,7 +465,10 @@ public class WellDetailController implements IChildWindowContent {
 
 		//mfiCol.textProperty().setValue("MFI");
 		mfiCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf((int)v.getValue().getMfi())));
-				
+		
+		//#364 - v6/v7 coexistence
+		versionTableColumn.setCellValueFactory(v->new SimpleStringProperty(v.getValue().getVersion()));
+		
 		beadDistList = FXCollections.observableArrayList(new ArrayList<BeadDist>());		
 		piCodeTable.setItems(beadDistList);
 		
@@ -481,11 +541,6 @@ public class WellDetailController implements IChildWindowContent {
     	photoGrid.setVgap(2.0);
     	photoGrid.setHgap(2.0);
     	
-    	//AnchorPane.setLeftAnchor(photoGrid, 5.0);
-    	//AnchorPane.setRightAnchor(photoGrid, 5.0);
-    	//AnchorPane.setTopAnchor(photoGrid, 5.0);
-    	//AnchorPane.setBottomAnchor(photoGrid, 5.0);
-    	
     	photoArea.getChildren().add(photoGrid);	
 
     	JavaFxObservable.valuesOf(photoArea.widthProperty())
@@ -498,15 +553,6 @@ public class WellDetailController implements IChildWindowContent {
     		.observeOn(JavaFxScheduler.platform())
     		.subscribe(i->{
     			showPictureDetailDialog(i);
-    			/*
-    			List<FrameScanResult> frameList = wellResult.getFrameList();
-    			for (FrameScanResult frame: frameList) {
-    				if (frame.getIdx()==i) {
-    	    			showPictureDetailDialog(frame);
-    	    			break;
-    				}
-    			}
-    			*/
     		});    	
 	}
 

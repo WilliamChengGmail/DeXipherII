@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.views.UICoordinator;
@@ -26,6 +27,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -76,13 +78,12 @@ public class PlateFuncBlockController {
 
     @FXML
     private Label lb_view;
-
+    
     @FXML
 	private void initialize() {
     	btn_left.getStyleClass().add("basic-button");
     	btn_right.getStyleClass().add("basic-button");
-    	
-    	//registerRightBtn();
+    	    	
 	}
 
     private void quickReadMode() {
@@ -92,7 +93,7 @@ public class PlateFuncBlockController {
     	btn_right.textProperty().bind(I18N.createStringBinding("quickread.run_btn"));
     	lb_assayname.textProperty().bind(I18N.createStringBinding("quickread.assayname_label"));
     	lb_protocol.setText("");
-    	
+    	    	
     	// item remove
     	deleteRow(gdpane_func, 3);		// cb_protocol
     	gdpane_func.getRowConstraints().remove(3);

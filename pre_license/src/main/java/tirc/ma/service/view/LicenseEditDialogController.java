@@ -1,34 +1,31 @@
 package tirc.ma.service.view;
 
+import java.time.LocalDateTime;
+
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Alert.AlertType;
 import javafx.stage.Stage;
-import tirc.ma.service.model.DateUtil;
 import tirc.ma.service.model.License;
 
 public class LicenseEditDialogController {
 
 	@FXML
-    private TextField tf_number;
+    private TextField creatorTextField;
 	
 	@FXML
-    private TextField tf_ID;
+    private TextField companyTextField;
 	
-	@FXML
-	private TextField tf_LicenseName;
+    @FXML
+    private ComboBox<String> softwareComboBox;
 
     @FXML
-    private ComboBox<String> cb_swname;
-
+    private ComboBox<String> typeComboBox;
+    
     @FXML
-    private ComboBox<String> cb_type;
+    private ComboBox<Integer> numberComboBox;
 
     @FXML
     private Button btn_ok;
@@ -52,21 +49,6 @@ public class LicenseEditDialogController {
     private boolean okClicked = false;
     private License license_context;
     
-    /*
-    ObservableList<String> Version_list = FXCollections.observableArrayList(
-    		"1.0",
-    		"2.0"
-    	);
-    */
-    
-    ObservableList<String> Type_list = FXCollections.observableArrayList(
-			"MD",
-			"RUO"
-		);
-    
-    ObservableList<String> Name_list = FXCollections.observableArrayList(
-			"DeXipher"
-		);
     
     /**
      * Initializes the controller class. This method is automatically called
@@ -74,15 +56,27 @@ public class LicenseEditDialogController {
      */
     @FXML
     private void initialize() {
-    	//cb_version.setItems(Version_list);
-    	cb_swname.setItems(Name_list);
-    	cb_type.setItems(Type_list);
+    	
+    	this.btn_ok.setDisable(true);
+    	
+    	softwareComboBox.setItems(FXCollections.observableArrayList(License.SOFTWARE_NAMES));
+    	typeComboBox.setItems(FXCollections.observableArrayList(License.LICENSE_TYPES));
     	
     	init_cb_ver(cb_ver0, false, false, "1");
     	init_cb_ver(cb_ver1, true, true, "*");
     	init_cb_ver(cb_ver2, true, true, "*");
     	init_cb_ver(cb_ver3, true, true, "*");
     	
+    	init_numberComboBox();	
+    	
+    	this.creatorTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+    		this.btn_ok.setDisable(!isInputValid()); 
+    	});
+    	this.companyTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+    		this.btn_ok.setDisable(!isInputValid()); 
+    	});
+    	
+    	isInputValid();
     }
     
     private void init_cb_ver(ComboBox<String> cb, boolean bUseWildcard, boolean bFromZero, String defaultValue) {
@@ -99,6 +93,16 @@ public class LicenseEditDialogController {
     	
     	cb.setVisibleRowCount(10);
     	
+    }
+    
+    private void init_numberComboBox() {
+    	
+    	for (int i=1; i<=100; i++) {
+    		numberComboBox.getItems().add(i);
+    	}
+    	
+    	numberComboBox.setValue(1);
+    	numberComboBox.setVisibleRowCount(10);
     }
     
     private String getVersion() {
@@ -133,21 +137,19 @@ public class LicenseEditDialogController {
     /**
      * Sets the person to be edited in the dialog.
      * 
-     * @param Context
+     * @param context
      */
-    public void setLicense(License Context) {
+    public void setLicense(License context) {
     	
-    	this.license_context = Context;
-
-    	tf_LicenseName.setText(Context.getLicenseName());
-    	tf_ID.setText(Context.getID());
-    	tf_number.setText(Integer.toString(Context.getNumber()));
-        
-    	//cb_version.setValue(Context.getSwVersion());
-    	cb_swname.setValue(Context.getSWName());
-    	cb_type.setValue(Context.getType());
+    	this.license_context = context;
+    	
+    	creatorTextField.setText(context.getCreator());
+    	companyTextField.setText(context.getCompany());
+    	numberComboBox.setValue(context.getNumber());
+    	softwareComboBox.setValue(context.getSwName());
+    	typeComboBox.setValue(context.getType());
     		
-    	String[] verList = Context.getSwVersion().split("\\.");
+    	String[] verList = context.getSwVersion().split("\\.");
     	cb_ver0.setValue(verList[0]);
     	cb_ver1.setValue(verList[1]);
     	cb_ver2.setValue(verList[2]);
@@ -161,14 +163,15 @@ public class LicenseEditDialogController {
     @FXML
     private void handleOk() {
         if (isInputValid()) {
-            
-            license_context.setLicenseName(tf_LicenseName.getText());
-            license_context.setID(tf_ID.getText());
-            license_context.setSWName(cb_swname.getValue());
+
+        	license_context.setCreator(creatorTextField.getText());
+        	license_context.setCompany(companyTextField.getText());
+            license_context.setNumber(numberComboBox.getValue());
+        	
+            license_context.setSwName(softwareComboBox.getValue());
             license_context.setSwVersion(getVersion());
-            license_context.setNumber(Integer.parseInt(tf_number.getText()));
-            license_context.setType(cb_type.getValue());
-            license_context.setDate(DateUtil.getLocalTime());
+            license_context.setType(typeComboBox.getValue());
+            license_context.setDate(LocalDateTime.now());
 
             okClicked = true;
             dialogStage.close();
@@ -188,45 +191,27 @@ public class LicenseEditDialogController {
      * 
      * @return true if the input is valid
      */
+    
     private boolean isInputValid() {
-        String errorMessage = "";
-
-        if (tf_LicenseName.getText() == null || tf_LicenseName.getText().length() == 0) {
-            errorMessage += "No valid License!\n"; 
-        }
-        if (tf_ID.getText() == null || tf_ID.getText().length() == 0) {
-            errorMessage += "No valid ID!\n"; 
-        }
-        if (tf_number.getText() == null || tf_number.getText().length() == 0) {
-            errorMessage += "No valid Number!\n"; 
-        }
-/*
-        if (postalCodeField.getText() == null || postalCodeField.getText().length() == 0) {
-            errorMessage += "No valid postal code!\n"; 
+        boolean valid = true;
+        
+        if ( (creatorTextField.getText() == null) 
+        		|| (creatorTextField.getText().trim().isEmpty())
+        		|| (!creatorTextField.getText().matches("^[^\\\\/:*?\"<>|]{1,32}")) )  {
+        	valid = false; 
+        	creatorTextField.setStyle("-fx-control-inner-background: lightcoral;");
         } else {
-            // try to parse the postal code into an int.
-            try {
-                Integer.parseInt(postalCodeField.getText());
-            } catch (NumberFormatException e) {
-                errorMessage += "No valid postal code (must be an integer)!\n"; 
-            }
+        	creatorTextField.setStyle("");
         }
-
-        if (cityField.getText() == null || cityField.getText().length() == 0) {
-            errorMessage += "No valid city!\n"; 
-        }
-*/
-        if (errorMessage.length() == 0) {
-            return true;
+        if ( (companyTextField.getText() == null) 
+        		|| (companyTextField.getText().trim().isEmpty())
+        		|| (!companyTextField.getText().matches("^[^\\\\/:*?\"<>|]{1,32}")) ) {
+            valid = false; 
+            companyTextField.setStyle("-fx-control-inner-background: lightcoral;");
         } else {
-            Alert alert = new Alert(AlertType.INFORMATION);
-        	alert.setTitle("Invalid Fields");
-        	alert.setHeaderText(null);
-        	alert.setContentText("Please correct invalid fields");
-
-        	alert.showAndWait();
-            
-            return false;
+        	companyTextField.setStyle("");
         }
+                
+        return valid;
     }
 }

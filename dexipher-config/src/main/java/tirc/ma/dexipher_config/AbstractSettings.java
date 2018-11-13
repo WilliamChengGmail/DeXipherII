@@ -80,11 +80,11 @@ public abstract class AbstractSettings extends BasicJsonConfig {
 				logger.debug("setting found: {}", cls.getName());
 				boolean bsave = false;
 				setting = (AbstractSettings)ret.getData();
-				if (null==setting.getData() || setting.getData().isEmpty()) {
-					logger.debug("no data item in setting, load default value");
-					setting.loadDefault();
+
+				if (setting.loadDefault()) {
 					bsave = true;
 				}
+
 				if (setting.revise()) {  // check the existed item whether need to revise
 					bsave = true;
 				}
@@ -153,5 +153,13 @@ public abstract class AbstractSettings extends BasicJsonConfig {
 		return false;
 	}
 	
-	public abstract void loadDefault() ;
+	public abstract boolean loadDefault() ;
+	
+	public <T>boolean loadDefault(String key, T defaultValue) {
+		if (null == get(key)) {
+			set(key, defaultValue);
+			return true;
+		}
+		return false;
+	}
 }

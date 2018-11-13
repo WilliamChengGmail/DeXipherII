@@ -210,7 +210,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		assay.setCreatorID(session.getAccount());
 		assay.setCreatorName(session.getUserName());
 
-		if (assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY) {
+		if (assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY || assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY_MIX) {
 			if (assay.getRawAssay() == null) {
 				throw new DexipherModelException(Reason.CREATE_ASSAY_ERROR, "RawAssay can't be null");
 			}
@@ -298,7 +298,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 	public void createAssay2(Session session, Assay assay) {
 		logger.debug("createAssay type:{} id:{} ", assay.getAnalyzerType(), assay.getId());
 
-		if (assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY) {
+		if (assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY || assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY_MIX) {
 			assay.setRawAssayId(assay.getRawAssay().getId());
 			assay.setSn(0);
 		} else {
@@ -338,7 +338,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		}
 		assaySampleDAO.create(assay.getAssaySamples());
 
-		if (assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY) {
+		if (assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY || assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY_MIX) {
 			rawAssayDAO.create(assay.getRawAssay());
 			List<RawAssayWell> rawAssayWells = new ArrayList<RawAssayWell>();
 			for (AssaySample assaySample : assay.getAssaySamples()) {
@@ -376,7 +376,6 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 	public Map<Integer, KitEncCandidate> submitKitAssay(Session session, String assayId) {
 		Assay assay = findAssayResult(session, assayId, -1, 0);
 
-		Map<String, Set<String>> lotMap = findAllLotMap();// find all kitEnc contain lotId
 		Map<Integer, KitEncCandidate> candidateMap = new HashMap<Integer, KitEncCandidate>();
 
 		for (int i = 0; i < assay.getAssaySamples().size(); i++) {
@@ -405,24 +404,28 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 							"Assay sample has different bead component.");
 				}
 
-				// check match ZQ series
-				Set<String> wellLotSet = new HashSet<String>();
-				for (PiMask piMask : getPiMaskList()) {
-					if (beadCodeSet.contains(piMask.getBeadCode())) {
-						wellLotSet.add(piMask.getBeadCode());
+				// check match ZQ series，僅需比對V6 version
+				if(aw.getVersion() == ERecognitionVersion.V6) {
+					Set<String> wellLotSet = new HashSet<String>();
+					for (PiMask piMask : getPiMaskList()) {
+						if (beadCodeSet.contains(piMask.getBeadCode())) {
+							wellLotSet.add(piMask.getBeadCode());
+						}
+					}
+					if (wellLotSet.size() != 2) {
+						updateAssayWell(session, assayId, aw.getWellIdx(), "ZQ count is not equal to two.", null,
+								EAssayWellStatus.ZQ_COUNT_ERROR, aw.getVersion());
+						throw new DexipherModelException(Reason.SUBMIT_KIT_ERROR,
+								"The lot number of Well with idx " + aw.getWellIdx() + " isn't equal to two! ");
 					}
 				}
-				if (wellLotSet.size() != 2) {
-					updateAssayWell(session, assayId, aw.getWellIdx(), "ZQ count is not equal to two.", null,
-							EAssayWellStatus.ZQ_COUNT_ERROR, aw.getVersion());
-					throw new DexipherModelException(Reason.SUBMIT_KIT_ERROR,
-							"The lot number of Well with idx " + aw.getWellIdx() + " isn't equal to two! ");
-				}
+				
 				boolean bMatchKit = false;
 				// 與資料庫kit_enc table進行比對
-				for (String kitId : lotMap.keySet()) {
+				Map<String, Set<String>> comparisonMap = findKitEncComparisonMap(aw.getVersion());
+				for (String kitId : comparisonMap.keySet()) {
 					// 有一筆kit_enc其 kit_id &lot_id1 & lot_id2 與該well的beads符合
-					if (beadCodeSet.containsAll(lotMap.get(kitId))) {
+					if (beadCodeSet.containsAll(comparisonMap.get(kitId))) {
 						bMatchKit = true;
 						// 此sample還沒指定candidate
 						if (candidateMap.get(i) == null) {
@@ -621,17 +624,19 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 
 	}
 
-	private Map<String, Set<String>> findAllLotMap() {
-		List<KitEnc> kitEncs = kitEncDAO.findAll(KitEnc.class);
-		Map<String, Set<String>> lotMap = new HashMap<String, Set<String>>();
+	private Map<String, Set<String>> findKitEncComparisonMap(ERecognitionVersion version) {
+		SQLWhere where = new SQLWhere();
+		where.and("version=?", version.getSN());
+		List<KitEnc> kitEncs = kitEncDAO.findByFilter(KitEnc.class, where);
+		Map<String, Set<String>> comparisonMap = new HashMap<String, Set<String>>();
 		for (KitEnc kitEnc : kitEncs) {
 			Set<String> set = new HashSet<String>();
 			set.add(String.valueOf(kitEnc.getKitId()));
 			set.add(String.valueOf(kitEnc.getLotId1()));
 			set.add(String.valueOf(kitEnc.getLotId2()));
-			lotMap.put(kitEnc.getId(), set);
+			comparisonMap.put(kitEnc.getId(), set);
 		}
-		return lotMap;
+		return comparisonMap;
 	}
 
 	@Override
@@ -689,7 +694,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		try {
 			Connection connection = jdbcTemplate.getDataSource().getConnection();
 			PreparedStatement ps = connection.prepareStatement("select raw_assay_id, well_idx, frame_idx,"
-					+ " bead_idx, bead_code, x, y, fl1, fl2, front, distance FROM bead WHERE raw_assay_id = ?");
+					+ " bead_idx, bead_code, x, y, fl1, fl2, front, distance, version FROM bead WHERE raw_assay_id = ?");
 			ps.setString( 1, assay.getRawAssayId() );
 			ResultSet rst = ps.executeQuery() ;
 			while( rst.next() ) {
@@ -705,6 +710,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				bead.setFl2( rst.getInt(9) );
 				bead.setFront( rst.getBoolean(10) );
 				bead.setDistance( rst.getInt(11));
+				bead.setVersion(ERecognitionVersion.parse(rst.getInt(12)));
 				beads.add(bead) ;
 			}
 			ps.close();
@@ -878,7 +884,8 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		// sampleId);
 
 		String sql = "UPDATE assay_sample "
-				+ "SET assay_sample.sample_desc = ?,assay_sample.patient_name = ?,assay_sample.patient_DOB = ?,assay_sample.cancer_type = ?,assay_sample.specimen_id = ? "
+				+ "SET assay_sample.sample_desc = ?,assay_sample.patient_name = ?,assay_sample.patient_DOB = ?,"
+				+ "assay_sample.cancer_type = ?, assay_sample.specimen_id = ?, assay_sample.dilution = ? "
 				+ "WHERE assay_sample.id IN " + "(SELECT asp.id " + "  FROM assay_sample as asp "
 				+ "  inner join assay as a on asp.assay_id = a.id "
 				+ "  inner join assay_well as aw on asp.id = aw.assay_sample_id " + "  WHERE a.raw_assay_id = ? "
@@ -886,7 +893,8 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				+ "  WHERE aw.assay_sample_id = ?) " + " )";
 
 		jdbcTemplate.update(sql, assaySample.getSampleDesc(), assaySample.getPatientName(), assaySample.getPatientDOB(),
-				assaySample.getCancerType(), assaySample.getSpecimenId(), assay.getRawAssayId(), assaySample.getId());
+				assaySample.getCancerType(), assaySample.getSpecimenId(), assaySample.getDilution(), 
+				assay.getRawAssayId(), assaySample.getId());
 	}
 
 	private List<Assay> getAssayList(Session session, String... ids) {
@@ -1325,7 +1333,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			cancerType.add("Lymphoma");
 			cancerType.add("Melanoma");
 			cancerType.add("Neuroendocrine");
-			cancerType.add("Non-small cell lung");
+			cancerType.add("Lung");
 			cancerType.add("Ovarian");
 			cancerType.add("Pancreatic");
 			cancerType.add("Prostate");

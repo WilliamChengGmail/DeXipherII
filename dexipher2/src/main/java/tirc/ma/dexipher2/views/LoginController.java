@@ -30,6 +30,7 @@ import tirc.ma.dexipher2.ErrorDefTable;
 import tirc.ma.dexipher2.ErrorMessage;
 import tirc.ma.dexipher2.SVGIcons;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.tools.CpuID;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.tools.LocalLicenseCheck;
 import tirc.ma.dexipher2.views.UICoordinator.LoginResult;
@@ -75,6 +76,8 @@ public class LoginController {
     @FXML
     private Label lb_version;
     
+    private LocalLicenseCheck license; //#363 - new pre-license flow
+     
 	@FXML
 	private void initialize() {
 		logger.debug("LoginController initialize");
@@ -172,6 +175,9 @@ public class LoginController {
 	}
 	
 	private ELicense loadLicense() {
+		
+		license = null;  //#363 - new pre-license flow
+		
 		ELicense licenseType = ELicense.BASE;		
 
 		String path = DeXipherSettings.HOME_PATH + licensePath;		
@@ -184,12 +190,12 @@ public class LoginController {
 		}
 		
 		if (file.exists())  {		
-			LocalLicenseCheck license = new LocalLicenseCheck();
+			license = new LocalLicenseCheck();  //#363 - new pre-license flow
 			try {
 				license.loadLocalLicense(file);				
 				boolean hwCheck = license.validateHardwareInfo();
 				logger.info("check license hw info: {}", hwCheck);
-				boolean swCheck = license.validateSoftwareInfo("DeXipher", VersionInfo.getInstance().getItem(Item.VERSION));
+				boolean swCheck = license.validateSoftwareInfo("DeXipherII", VersionInfo.getInstance().getItem(Item.VERSION));
 				logger.info("check license sw info: {}", swCheck);
 				if (hwCheck && swCheck) {
 					String type = license.getType();
@@ -232,8 +238,15 @@ public class LoginController {
 			accountImpl.setUrl(addr);
 			server.setServerAddress(addr);
 		}
-				
-		if (server.login(account, passwd, licenseType, settings.getDexipher_client_sn())) {
+		
+		//#363 - new pre-license flow
+		boolean result = false;
+		if (null!=this.license && ELicense.BASE!=licenseType) {  
+			result = server.login(account, passwd, licenseType, settings.getDexipher_client_sn(), this.license.getLicenseId(), CpuID.getCPU());
+		} else {
+			result = server.login(account, passwd, ELicense.BASE, settings.getDexipher_client_sn());
+		}
+		if (result) {
 			server.setNickname(settings.getDexipher_client_sn(), settings.getDexipher_client_name()); //link id to nickname
 			return LoginResult.NORMAL;
 		}

@@ -2,31 +2,20 @@ package tirc.ma.dexipher_adapter;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.lang.reflect.Constructor;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.security.KeyStore;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import javax.net.ssl.HandshakeCompletedEvent;
 import javax.net.ssl.HandshakeCompletedListener;
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
@@ -35,16 +24,12 @@ import javax.net.ssl.TrustManagerFactory;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DuplicateKeyException;
-
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import tirc.authority.Session;
-import tirc.ma.dexipher_model.AssayAbstract;
 import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.DexipherModelException.Reason;
-import tirc.tool.linker.DuplicateException;
 import tirc.ma.dexipher_model.User;
 
 public class Util {
@@ -56,6 +41,7 @@ public class Util {
 	//tclient keystore path
 	private static String tkeystoreFilePath = "/cert/tclient.keystore";
 	private static String tkeystroePassworld = "123456";
+	private static int httpReturnStatusCode = 0; 
 	
 	public static String sendRequest(Session session,String method,String url,Map<String,String> params,String json) throws Exception{
 		//handshake
@@ -77,7 +63,7 @@ public class Util {
 			int size = response.length();
 			if (size>128) size = 128;
 
-			logger.debug("RESPONSE: {}", response.substring(0,size));
+			logger.debug("RESPONSE1: {}", response.substring(0,size));
 		}
 		
 		//return response after analyzing
@@ -190,7 +176,7 @@ public class Util {
 			out.println(httpUrl);
 			out.println("Content-Type: application/json;charset=utf-8");
 			if(json != null)
-				out.println("Content-Length: " + json.length());
+				out.println("Content-Length: " + json.getBytes().length); //fix #361: fix utf-8 string length issue
 			out.println("");
 			if(json != null)
 				out.println(json);
@@ -220,6 +206,9 @@ public class Util {
 			if(bCapture && !inputLine.equals(""))
 				response.append(inputLine);
 			
+			if(inputLine.startsWith("HTTP/1.")) {
+				httpReturnStatusCode = Integer.valueOf(inputLine.substring(9, 12));
+			}
 			if(inputLine.endsWith("Connection: close"))
 				bCapture = true;
 		}
@@ -251,7 +240,7 @@ public class Util {
 	private static String processResponse(String response,Session session,String method,String url,Map<String,String> params,String json) 
 			throws Exception {
 		//ANALYSIS RESPONSE
-		if(response.contains("errorCode") && response.contains("errorMsg")) {
+		if(httpReturnStatusCode >= 400 && response.contains("errorCode") && response.contains("errorMsg") ) {
 			Map<String, Object> map = new Gson().fromJson(response, new TypeToken<Map<String, Object>>(){}.getType());		
 			
 			//Session not found caused by session expired, try creating new session to replace old
@@ -290,15 +279,19 @@ public class Util {
 			
 			return null;
 		}
-		else if(response.contains("status") && response.contains("error") && response.contains("message")) {
+		else if(httpReturnStatusCode >= 400 && response.contains("status") && response.contains("error") && response.contains("message")) {
 			Map<String, Object> map = new Gson().fromJson(response, new TypeToken<Map<String, Object>>(){}.getType());	
 			throw new DexipherModelException(Reason.SERVER_ERROR,
 					String.valueOf((Double)map.get("status")),
 					(String)map.get("error"),
 					(String)map.get("message"));
 		}
-		else 		
+		else if(httpReturnStatusCode >= 300 || httpReturnStatusCode == 0) {
+			throw new DexipherModelException(Reason.SERVER_ERROR,"-","-","statusCode="+httpReturnStatusCode);
+		}
+		else
 			return response ;
+			
 	}
 	private static void handleException(Map<String, Object> map) throws Exception{	
 		

@@ -178,12 +178,28 @@ public interface AccountModel {
 	 * @param account 使用者帳號
 	 * @param password 使用者密碼
 	 * @param license 授權物件
-	 * @param version 軟體版本
+	 * @param sn 軟體序號
 	 * @return 認證物件
 	 * @see Session
 	 * @see ELicense
 	 */
-	Session createSession( String account, String password, ELicense license, String version );
+	Session createSession( String account, String password, ELicense license, String sn );
+	
+	/**
+	 * 建立認證物件
+	 * @param account 使用者帳號
+	 * @param password 使用者密碼
+	 * @param license 授權物件
+	 * @param softwareSn 軟體序號
+	 * @param licenseKey 授權碼
+	 * @param hardwareSn 硬體序號
+	 * @return 認證物件
+	 * @see Session
+	 * @see ELicense
+	 */
+	Session createSession( String account, String password, ELicense licenseType,
+			String softwareSn, String licenseKey, String hardwareSn );
+	
 	/**
 	 * 查詢使用者所擁有的角色權限
 	 * @param user 指定的使用者

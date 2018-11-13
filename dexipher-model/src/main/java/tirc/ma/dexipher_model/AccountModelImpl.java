@@ -30,6 +30,8 @@ import tirc.authority.Privilege;
 import tirc.authority.Session;
 import tirc.authority.SessionModel;
 import tirc.ma.dexipher_model.DexipherModelException.Reason;
+import tirc.tool.linker.DuplicateException;
+import tirc.tool.rdbasst.GenericsDAO;
 import tirc.tool.rdbasst.ObjectConverter;
 import tirc.tool.rdbasst.SQLWhere;
 
@@ -43,6 +45,7 @@ public class AccountModelImpl implements AccountModel {
 	@Autowired private AssayModel assayModel ;
 	@Autowired private ProtocolModel protocolModel ;
 	@Autowired private LogModel logModel ;
+	@Autowired private GenericsDAO licenseDAO;
 	@Override
 	public void refresh() {
 		authModel.refresh();
@@ -356,10 +359,35 @@ public class AccountModelImpl implements AccountModel {
 
 
 	@Override
-	public Session createSession( String userID, String password, ELicense license, String version) {
-		return sessionModel.createSession(userID, password, license.name() , version) ;
+	public Session createSession( String account, String password, ELicense licenseType, String softwareSn) {
+		return sessionModel.createSession(account, password, licenseType.name() , softwareSn) ;
 	}
 
+
+	@Override
+	public Session createSession(String account, String password, ELicense licenseType, String softwareSn,
+			String licenseKey, String hardwareSn) {
+		
+		License license = new License();
+		license.setId(licenseKey);
+		license.setSn(hardwareSn);
+		
+		SQLWhere where = new SQLWhere() ;
+		where.and("id=?", licenseKey);
+		where.and("sn=?", hardwareSn);
+		List<String> ids = licenseDAO.findIDsByFilter(where);
+		
+		if(ids.size() == 0) //資料庫沒找到該licenseKey 與 sn 的組合 
+		{
+			try {			
+				licenseDAO.create(license);
+			}catch(org.springframework.dao.DuplicateKeyException ex) {
+				throw new DexipherModelException(Reason.SESSION_ERROR,"License key has already been used.");
+			}
+		}
+		return createSession(account,password,licenseType,softwareSn);
+	}
+	
 	@Override
 	public Session findSessionByID( String sessionID ) {
 		return sessionModel.findSession(sessionID) ;
@@ -502,6 +530,7 @@ public class AccountModelImpl implements AccountModel {
 		instance.setReminder_start_days(setting.getReminderStartDays());
 		instance.setRUO_expired_hours(setting.getRuoExpiredHours());
 		instance.setStorage_warning_size(setting.getStorageWarningSize());
+		instance.setAllow_mixed_scan(setting.isAllowMixedScan());
 		instance.save();
 		
 		//checkAssaySuspend when change setting
@@ -523,8 +552,8 @@ public class AccountModelImpl implements AccountModel {
 		setting.setReminderStartDays(instance.getReminder_start_days());
 		setting.setRuoExpiredHours(instance.getRUO_expired_hours());
 		setting.setStorageWarningSize(instance.getStorage_warning_size());
+		setting.setAllowMixedScan(instance.isAllow_mixed_scan());
 		return setting;
 	}
-	
 
 }

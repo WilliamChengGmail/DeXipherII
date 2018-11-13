@@ -27,8 +27,10 @@ import tirc.ma.dexipher_model.AccountModel;
 import tirc.ma.dexipher_model.DexipherModelConfig;
 import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.EBeadType;
+import tirc.ma.dexipher_model.ECurveFitting;
 import tirc.ma.dexipher_model.ELicense;
 import tirc.ma.dexipher_model.EProtocolType;
+import tirc.ma.dexipher_model.EWeight;
 import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.ProtocolBeadDef;
 import tirc.ma.dexipher_model.ProtocolModel;
@@ -62,16 +64,18 @@ public class FS001_CreateProtocol extends TestMethodCollector {
 		protocol.setId(id);
 		protocol.setProtocolName("My Protocol");
 		protocol.setPanelId("panelA1");
-		protocol.setProtocolType( EProtocolType.QUALITATIVE );
-		protocol.setProtocolDesc("Befoo's protocol");
+		protocol.setProtocolType( EProtocolType.QUANTITATIVE );
+		protocol.setProtocolDesc("Test's protocol");
 		protocol.setConditions( new String[] {"ZB_2 >= 0","ZB_3 <=1"} );
+		protocol.setCurveFitting(ECurveFitting.BEST);
+		protocol.setWeight(EWeight.BEST);
 		List<ProtocolBeadDef> beadDefs = new ArrayList<ProtocolBeadDef>() ;
 		protocol.setBeadDefs(beadDefs);
 
 		ProtocolBeadDef pbd1 = new ProtocolBeadDef() ;
 		beadDefs.add(pbd1) ;
-		pbd1.setMaskId("1015");
-		pbd1.setBeadType( EBeadType.CONTROL );
+		pbd1.setMaskId("ZP_24");
+		pbd1.setBeadType( EBeadType.ANALYTE );
 		pbd1.setStandardUnit("ml");
 		pbd1.setControlUnit("ul");
 		pbd1.setStandardConcentration( new float[] { 2.3f, 4f, 4.1f } );
@@ -79,7 +83,7 @@ public class FS001_CreateProtocol extends TestMethodCollector {
 
 		ProtocolBeadDef pbd2 = new ProtocolBeadDef() ;
 		beadDefs.add(pbd2) ;
-		pbd2.setMaskId("1015");
+		pbd2.setMaskId("ZH_30");
 		pbd2.setBeadType( EBeadType.CONTROL );
 		pbd2.setStandardUnit("ml");
 		pbd2.setControlUnit("ul");

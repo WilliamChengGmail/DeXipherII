@@ -7,7 +7,9 @@ public enum EAnalyzerType implements EnumCode {
 	QUANTITATIVE_PROTOCOL(1),
 	QUALITATIVE_PROTOCOL(2),
 	QUALITATIVE_KIT(3),
-	RAW_ASSAY(4);
+	RAW_ASSAY(4),
+	RAW_ASSAY_MIX(5)	
+	;
 
 	private final int sn ;
 	private EAnalyzerType( int sn ) {

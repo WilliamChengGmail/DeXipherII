@@ -30,6 +30,7 @@ import tirc.ma.dexipher_model.ELogType;
 import tirc.ma.dexipher_model.ESourceType;
 import tirc.ma.dexipher_model.Log;
 import tirc.ma.dexipher_model.LogModel;
+import tirc.ma.dexipher_model.Panel;
 import tirc.ma.dexipher_model.TestConfig;
 import tirc.tool.rdbasst.ObjectConverter;
 import tirc.tool.test_tool.TestCaseInfo;
@@ -59,14 +60,14 @@ public class FS001_Create extends TestMethodCollector {
 		String id = UUID.randomUUID().toString(); 
 		log.setId(id);
 		log.setAccount(session.getAccount());
-		log.setAction(EAction.LOGIN);
-		log.setDetail("create test log");
+		log.setPackageName("tirc.ma.dexipher_model");
+		log.setAction(EAction.CREATE);
+		log.setDetail("root create panel(panelA1)");
 		log.setDexipherSn("dexipherSn7814");
-		log.setInstrumentSn("Instrument_sn_78423");
+		log.setInstrumentSn("instrument_sn_78423");
 		log.setLogType(ELogType.OPERATION);
-		log.setSourceId(session.getId());
-		log.setSourceType(Session.class.getName());
-		log.setPackageName("tirc.ma.dexipher_adapter.log");
+		log.setSourceType(Panel.class.getSimpleName());
+		log.setSourceId("b9f24960-736b-44e8-9b52-1addbd7da0b3");
 		log.setCreatedTs(ObjectConverter.convert(LocalDateTime.now(), String.class));
 		log.setNickname("test_nickname");
 		

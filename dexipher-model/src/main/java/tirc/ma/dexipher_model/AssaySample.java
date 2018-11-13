@@ -16,6 +16,7 @@ public class AssaySample extends ValueObject {
     private String patientDOB;
     private String cancerType;
     private String specimenId;
+    private double dilution = 1; 
 	private List<AssayWell> assayWells = new ArrayList<AssayWell>();
 
 	public void addAssayWells( int... wellIdxs ) {
@@ -85,5 +86,13 @@ public class AssaySample extends ValueObject {
 	}
 	public void setSpecimenId(String specimenId) {
 		this.specimenId = specimenId;
+	}
+
+	public double getDilution() {
+		return dilution;
+	}
+
+	public void setDilution(double dilution) {
+		this.dilution = dilution;
 	}
 }

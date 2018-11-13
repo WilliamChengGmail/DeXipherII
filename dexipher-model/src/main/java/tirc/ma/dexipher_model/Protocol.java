@@ -21,6 +21,8 @@ public class Protocol extends ValueObject {
 	private List<ProtocolBeadDef>beadDefs ;
 	private ECurveFitting curveFitting;
 	private EWeight weight;
+	private EWellScope wellScope;
+	private int radius = 0;
 	
 	public String getId() {
 		return id;
@@ -99,5 +101,17 @@ public class Protocol extends ValueObject {
 	}
 	public void setWeight(EWeight weight) {
 		this.weight = weight;
+	}
+	public EWellScope getWellScope() {
+		return wellScope;
+	}
+	public void setWellScope(EWellScope wellScope) {
+		this.wellScope = wellScope;
+	}
+	public int getRadius() {
+		return radius;
+	}
+	public void setRadius(int radius) {
+		this.radius = radius;
 	}
 }

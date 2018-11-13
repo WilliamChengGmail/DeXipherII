@@ -31,9 +31,11 @@ import javafx.stage.FileChooser;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.TitleBorder;
+import tirc.ma.dexipher2.tools.KitEncHeaderBead;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
+import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.KitEnc;
 import tirc.tool.rdbasst.ObjectConverter;
 
@@ -73,6 +75,9 @@ public class SettingEncController extends WorkspaceController {
     
     @FXML
     private TableColumn<KitEncInfo, String> tc_lotno;
+    
+    @FXML
+    private TableColumn<KitEncInfo, String> versionTableColumn;
 
 	private Disposable prevRefresh;
 
@@ -110,6 +115,7 @@ public class SettingEncController extends WorkspaceController {
     	tc_expirationdata.textProperty().bind(I18N.createStringBinding("setting.enc.expiration_data_table_column"));
     	tc_kitname.textProperty().bind(I18N.createStringBinding("setting.enc.kit_name_table_column"));
     	tc_lotno.textProperty().bind(I18N.createStringBinding("setting.enc.lot_no_table_column"));
+    	versionTableColumn.textProperty().bind(I18N.createStringBinding("setting.enc.version_table_column")); //#365 - support v7 kitEnc
 
     }
     
@@ -138,6 +144,7 @@ public class SettingEncController extends WorkspaceController {
 		tc_expirationdata.setCellValueFactory(cellData -> cellData.getValue().ExpirationDateProperty());
 		tc_kitname.setCellValueFactory(cellData -> cellData.getValue().KitNameProperty());
 		tc_lotno.setCellValueFactory(cellData -> cellData.getValue().LotNoProperty());
+		versionTableColumn.setCellValueFactory(cellData->cellData.getValue().versionProperty()); //#365 - support v7 kitEnc
 		
 		//
 		//tableRefresh();  //由上層呼叫
@@ -254,25 +261,31 @@ public class SettingEncController extends WorkspaceController {
 	        	version_branch[idx] = getBytes[idx+292];
 	        System.out.println("Branch version :" + BytetoInteger32(version_branch));
 	        
-	        //
+	        // KIT
 	        byte[] KitID = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	KitID[idx] = getBytes[idx+296];
-	        //System.out.println("Kit ID :" + BytetoInteger32(KitID));
-	        String KitID_String = String.valueOf(BytetoInteger32(KitID));
-	        System.out.println("Kit ID :" + KitID_String);
 	        
-	        //
+	        // LOT1
 	        byte[] LotID1 = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	LotID1[idx] = getBytes[idx+300];
-	        System.out.println("LotID 1 :" + BytetoInteger32(LotID1));
-	        
-	        //
+
+	        // LOT2
 	        byte[] LotID2 = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	LotID2[idx] = getBytes[idx+304];
-	        System.out.println("LotID 2 :" + BytetoInteger32(LotID2));
+
+	        
+	        //#365 - support v7 kitEnc
+	        KitEncHeaderBead kitBead = new KitEncHeaderBead(BytetoInteger32(KitID));
+	        logger.info("Kit Bead V7:{} Code:{}", kitBead.isV7(), kitBead.getCode());
+	        
+	        KitEncHeaderBead lot1Bead = new KitEncHeaderBead(BytetoInteger32(LotID1));
+	        logger.info("Lot1 Bead V7:{} Code:{}", lot1Bead.isV7(), lot1Bead.getCode());
+	        
+	        KitEncHeaderBead lot2Bead = new KitEncHeaderBead(BytetoInteger32(LotID2));
+	        logger.info("Lot2 Bead V7:{} Code:{}", lot2Bead.isV7(), lot2Bead.getCode());
 	        
 	        //
 	        byte[] DeadLine_Year = new byte[4];
@@ -301,14 +314,17 @@ public class SettingEncController extends WorkspaceController {
 	        ke.setAppMinor1(BytetoInteger32(version_minor));
 	        ke.setAppMinor2(BytetoInteger32(version_minor2));
 	        ke.setAppBranch(BytetoInteger32(version_branch));
-	        ke.setKitId(KitID_String);
-	        ke.setLotId1(BytetoInteger32(LotID1));
-	        ke.setLotId2(BytetoInteger32(LotID2));
+	        ke.setKitId(String.valueOf(kitBead.getCode())); //#365 - support v7 kitEnc
+	        ke.setLotId1(lot1Bead.getCode()); //#365 - support v7 kitEnc
+	        ke.setLotId2(lot2Bead.getCode()); //#365 - support v7 kitEnc
 	        ke.setCreatedTs(ObjectConverter.convert(LocalDateTime.now(), String.class));
 			ke.setExpirationDate(ObjectConverter.convert(LocalDate.of(BytetoInteger32(DeadLine_Year), 
 																	BytetoInteger32(DeadLine_Month), 
 																	BytetoInteger32(DeadLine_Day)), 
 																	String.class));
+			//#365 - support v7 kitEnc
+			ERecognitionVersion version = (kitBead.isV7() || lot1Bead.isV7() || lot2Bead.isV7())?ERecognitionVersion.V7:ERecognitionVersion.V6;
+			ke.setVersion(version);
 			
 			// 
 			try {
@@ -352,6 +368,13 @@ public class SettingEncController extends WorkspaceController {
     	item.setExpirationDate(enc.getExpirationDate());
     	item.setKitName(enc.getKitName());
     	item.setLotNo(enc.getLotNumber());
+    	
+    	//#365 - support v7 kitEnc
+    	if (null==enc.getVersion() ||  ERecognitionVersion.V7 != enc.getVersion()) {
+    		item.versionProperty().set("V6");
+    	} else {
+       		item.versionProperty().set("V7");    		
+    	}
     	
     	KitEncInfoList.add(item);
     }

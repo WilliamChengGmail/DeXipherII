@@ -4,42 +4,45 @@ import java.io.File;
 import java.time.LocalDateTime;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.Pane;
 import javafx.stage.DirectoryChooser;
-import javafx.stage.FileChooser;
+import tirc.ma.service.LogDB;
 import tirc.ma.service.MainApp;
 import tirc.ma.service.model.License;
 
 public class MainViewController {
 
 	@FXML
-    private TableView<License> LicenseTable;
+    private TableView<License> licenseTable;
+	
+    @FXML
+    private TableColumn<License, String> creatorColumn;
+    
+    @FXML
+    private TableColumn<License, String> companyColumn;
 
     @FXML
-    private TableColumn<License, String> LicenseNameColumn;
-    
-    @FXML
-    private TableColumn<License, String> IDColumn;
+    private TableColumn<License, String> swNameColumn;
 
     @FXML
-    private TableColumn<License, String> SwNameColumn;
+    private TableColumn<License, Number> numberColumn;
 
     @FXML
-    private TableColumn<License, String> VersionColumn;
+    private TableColumn<License, String> versionColumn;
     
     @FXML
-    private TableColumn<License, String> TypeColumn;
-    
+    private TableColumn<License, String> typeColumn;
+
     @FXML
-    private TableColumn<License, Number> NumberColumn;
-    
-    @FXML
-    private TableColumn<License, LocalDateTime> LicenseTime;
+    private TableColumn<License, LocalDateTime> createdTimeColumn;
 
     @FXML
     private Button btn_Add;
@@ -50,6 +53,11 @@ public class MainViewController {
     @FXML
     private Button btn_generate;
 
+    @FXML
+    private Tab logTab;
+    
+    private LogViewController logViewController;
+    
     // Reference to the main application.
     private MainApp mainApp;
     
@@ -67,27 +75,63 @@ public class MainViewController {
      */
     @FXML
     private void initialize() {
-    	LicenseNameColumn.setCellValueFactory(cellData -> cellData.getValue().LicenseNameProperty());
-    	IDColumn.setCellValueFactory(cellData -> cellData.getValue().IDProperty());
-    	SwNameColumn.setCellValueFactory(cellData -> cellData.getValue().SwNameProperty());
-    	VersionColumn.setCellValueFactory(cellData -> cellData.getValue().SwVersionProperty());
-    	TypeColumn.setCellValueFactory(cellData -> cellData.getValue().TypeProperty());
-    	LicenseTime.setCellValueFactory(cellData -> cellData.getValue().DateProperty());
-    	NumberColumn.setCellValueFactory(cellData -> cellData.getValue().NumberProperty());
     	
-    	LicenseTable.setRowFactory(tv -> {
+    	init_logTab();
+    	
+    	this.btn_del.setDisable(true);
+    	this.btn_generate.setDisable(true);
+    	
+    	creatorColumn.setCellValueFactory(cellData -> cellData.getValue().creatorProperty());
+    	companyColumn.setCellValueFactory(cellData -> cellData.getValue().companyProperty());
+    	swNameColumn.setCellValueFactory(cellData -> cellData.getValue().swNameProperty());
+    	versionColumn.setCellValueFactory(cellData -> cellData.getValue().swVersionProperty());
+    	typeColumn.setCellValueFactory(cellData -> cellData.getValue().typeProperty());
+    	createdTimeColumn.setCellValueFactory(cellData -> cellData.getValue().dateProperty());
+    	numberColumn.setCellValueFactory(cellData -> cellData.getValue().numberProperty());
+    	
+    	TableUtil.makeHeaderWrappable(companyColumn);
+    	TableUtil.makeHeaderWrappable(swNameColumn);    
+    	TableUtil.makeHeaderWrappable(typeColumn);   
+    	TableUtil.makeHeaderWrappable(createdTimeColumn);
+    	
+    	
+    	licenseTable.setRowFactory(tv -> {
     		TableRow<License> row = new TableRow<>();
     		row.setOnMouseClicked(event -> {
     			if(event.getClickCount()==2 && (!row.isEmpty())) {
     				License rowData = row.getItem();
     				mainApp.showLicenseEditDialog(rowData);
     			}
+    			
     		});
     		return row;
     	});
+    	
+    	licenseTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+    	    if (newSelection != null) {
+    	    	this.btn_del.setDisable(false);
+    	    	this.btn_generate.setDisable(false);
+    	    } else {
+    	    	this.btn_del.setDisable(true);
+    	    	this.btn_generate.setDisable(true);
+    	    }
+    	});
     }
     
-    /**
+
+    private void init_logTab() {
+    	try {
+	        FXMLLoader loader = new FXMLLoader();
+	        loader.setLocation(MainApp.class.getResource("view/LogView.fxml"));
+	        Pane pane = (Pane) loader.load();
+	        logViewController = (LogViewController)loader.getController();	        
+	        logTab.setContent(pane);
+    	} catch (Exception e) {
+    		e.printStackTrace();
+    	}
+    }
+
+	/**
      * Is called by the main application to give a reference back to itself.
      * 
      * @param mainApp
@@ -96,7 +140,7 @@ public class MainViewController {
         this.mainApp = mainApp;
 
         // Add observable list data to the table
-        LicenseTable.setItems(mainApp.getLicenseData());
+        licenseTable.setItems(mainApp.getLicenseData());
     }
     
     /**
@@ -104,9 +148,9 @@ public class MainViewController {
      */
     @FXML
     private void handleDeleteLicense() {
-        int selectedIndex = LicenseTable.getSelectionModel().getSelectedIndex();
+        int selectedIndex = licenseTable.getSelectionModel().getSelectedIndex();
         if(selectedIndex >= 0)
-        	LicenseTable.getItems().remove(selectedIndex);
+        	licenseTable.getItems().remove(selectedIndex);
         else {
         	Alert alert = new Alert(AlertType.INFORMATION);
         	alert.setTitle("Error Notification");
@@ -136,29 +180,28 @@ public class MainViewController {
     @FXML
     private void handleGenerate() {
     	
-    	FileChooser fileChooser = new FileChooser();
+    	License lic = licenseTable.getSelectionModel().getSelectedItem();
+    	
+    	DirectoryChooser dirChooser = new DirectoryChooser();
+    	dirChooser.setTitle("Select a directory to generate pre-license files");
+    	dirChooser.setInitialDirectory(mainApp.getRecentOuputFolder());
+    	File selectedDirectory = dirChooser.showDialog(mainApp.getPrimaryStage());
 
-        // Set extension filter
-        FileChooser.ExtensionFilter extFilter = new FileChooser.ExtensionFilter("License files (*.lic)", "*.lic");      
-        fileChooser.getExtensionFilters().add(extFilter);
-        
-        // Set initial Directory Path
-        File defaultDirectory = new File("c:/");
-        fileChooser.setInitialDirectory(defaultDirectory);
-        
-        // Set Title
-        fileChooser.setTitle("Select File Save Path");
-
-        // Show save file dialog
-        File file = fileChooser.showSaveDialog(mainApp.getPrimaryStage());
-
-        if (file != null) {
-            // Make sure it has the correct extension
-            if (!file.getPath().endsWith(".lic")) {
-                file = new File(file.getPath() + ".lic");
-            }
-            mainApp.saveLicenseDataToFile(file);
-        }
-        
+    	if(selectedDirectory == null){
+    	     //No Directory selected
+    	}else{
+    	     //System.out.println(selectedDirectory.getAbsolutePath());
+    	     mainApp.setRecentOutputFolder(selectedDirectory);  
+    	     mainApp.saveLicenseDataToFile(selectedDirectory, lic);
+    	}
+    	    
+    }
+    
+    @FXML
+    private void onLogTabSelectionChanged() {
+    	if (logTab.isSelected()) {
+	    	LogDB logdb = mainApp.getLogDB();
+	    	logViewController.setLogData(logdb.getData());
+    	}
     }
 }

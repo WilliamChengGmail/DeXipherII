@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import tirc.ma.dexipher_model.Bead;
+import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.modules.reader.camera.intf.BeadInfo;
 import tirc.ma.reader.FluorescenceUtil;
 import tirc.ma.reader.FramePattern;
@@ -29,6 +30,19 @@ public class BeadConvUtil {
 		bead.setX((int)rawBead.getCx());
 		bead.setY((int)rawBead.getCy());
 		bead.setDistance((int)rawBead.getDistance());
+		
+		//#364 - v6/v7 coexistence
+		ERecognitionVersion version = ERecognitionVersion.V6;
+		switch(rawBead.getVersion()) {
+		case V7:
+			version = ERecognitionVersion.V7;
+			break;
+		default:
+			version = ERecognitionVersion.V6;
+			break;		
+		}
+		bead.setVersion(version);
+
 		return bead;
 	}
 	

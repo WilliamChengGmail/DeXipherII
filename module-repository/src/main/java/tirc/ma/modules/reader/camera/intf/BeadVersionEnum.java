@@ -7,5 +7,6 @@ package tirc.ma.modules.reader.camera.intf;
 public enum BeadVersionEnum {
 	UNKNOWN,
 	V6,
-	V7
+	V7,
+	MIXED   //#364 - v6/v7 coexistence
 }

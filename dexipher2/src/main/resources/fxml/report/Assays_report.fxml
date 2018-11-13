@@ -34,6 +34,7 @@
               <columns>
                 <TableColumn fx:id="tc_welltype" maxWidth="2500.0" prefWidth="75.0" text="Well Type" />
                 <TableColumn fx:id="tc_ncodenumber" maxWidth="1500.0" prefWidth="75.0" text="πCode No." />
+                  <TableColumn fx:id="scanTypeTableColumn" prefWidth="75.0" text="Scan Type" />
                   <TableColumn fx:id="tc_well" maxWidth="1500.0" prefWidth="75.0" text="Well" />
                   <TableColumn fx:id="tc_mdcount" maxWidth="1000.0" prefWidth="75.0" text="MicroDisc Count" />
                   <TableColumn fx:id="tc_mfi" maxWidth="1000.0" prefWidth="75.0" text="MFI" />
@@ -42,6 +43,7 @@
                   <TableColumn fx:id="tc_patname" prefWidth="100.0" text="Patient Name" />
                   <TableColumn fx:id="tc_patDOB" prefWidth="75.0" text="Patient DOB" />
                   <TableColumn fx:id="tc_sampledesc" maxWidth="1000.0" prefWidth="150.0" text="Sample Description" />
+                  <TableColumn fx:id="dilutionTableColumn" prefWidth="75.0" text="Dilution" />
                   <TableColumn fx:id="tc_mdtype" maxWidth="1500.0" prefWidth="75.0" text="MicroDisc Type" />
                   <TableColumn fx:id="tc_mddesc" maxWidth="1000.0" prefWidth="75.0" text="MicroDisc Description" />
                   <TableColumn fx:id="tc_mfisd" maxWidth="1000.0" prefWidth="75.0" text="MFI SD" />
@@ -83,18 +85,22 @@
                   <Label text=" %" />
                </children>
             </HBox>
-            <Label fx:id="lbRadiusGroup" text="Radius" />
-            <RadioButton fx:id="rbAllFrames" mnemonicParsing="false" text="21 Frames">
-               <toggleGroup>
-                  <ToggleGroup fx:id="radiusGroup" />
-               </toggleGroup>
-            </RadioButton>
-            <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
+            <VBox fx:id="wellScopeVBox" spacing="10.0">
                <children>
-                  <RadioButton fx:id="rbRadius" mnemonicParsing="false" text="Radius" toggleGroup="$radiusGroup" />
-                  <TextField fx:id="tfRadius" maxWidth="100.0" />
+                  <Label fx:id="lbRadiusGroup" text="Radius" />
+                  <RadioButton fx:id="rbAllFrames" mnemonicParsing="false" text="21 Frames">
+                     <toggleGroup>
+                        <ToggleGroup fx:id="radiusGroup" />
+                     </toggleGroup>
+                  </RadioButton>
+                  <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
+                     <children>
+                        <RadioButton fx:id="rbRadius" mnemonicParsing="false" text="Radius" toggleGroup="$radiusGroup" />
+                        <TextField fx:id="tfRadius" maxWidth="100.0" />
+                     </children>
+                  </HBox>
                </children>
-            </HBox>
+            </VBox>
             <Label text="Label" visible="false" />
             <HBox alignment="TOP_CENTER" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
                <children>

@@ -452,6 +452,13 @@ public class PlateScanOperator {
 			case V7:
 				result = unhandled_frame_beads_v7.get(i);
 				break;
+			case MIXED: //#364 - v6/v7 coexistence
+				result.addAll(unhandled_frame_beads_v6.get(i));
+				int v6_beads_num = result.size();
+				//pos should be unique
+				unhandled_frame_beads_v7.get(i).forEach(bead->bead.setPos(bead.getPos()+v6_beads_num));  
+				result.addAll(unhandled_frame_beads_v7.get(i));
+				break;
 			default:
 				break;
 			}
@@ -527,6 +534,7 @@ public class PlateScanOperator {
 							frameResult.getIdx(),
 							beadVersion.name(),
 							resp.getResult().size());
+					resp.getResult().forEach(bead->bead.setVersion(BeadVersionEnum.V6)); //#364 - v6/v7 coexistence
 					unhandled_frame_beads_v6.add(resp.getResult());
 					break;
 				case V7:
@@ -535,6 +543,7 @@ public class PlateScanOperator {
 							frameResult.getIdx(),
 							beadVersion.name(),
 							resp.getResult().size());
+					resp.getResult().forEach(bead->bead.setVersion(BeadVersionEnum.V7)); //#364 - v6/v7 coexistence
 					unhandled_frame_beads_v7.add(resp.getResult());
 					break;
 				default:
@@ -544,14 +553,95 @@ public class PlateScanOperator {
 			.blockingSubscribe();
 	}
 	
+	// 假如尚未確定bead版本，執行v6，v7辨識
+	// 1 檢查累積的v6與v7的數目，若差異大於4個，確認版本，將先前未送出的結果送出
+	// 2 若無法比較，保留v6與v7的結果，稍後比較
+	private Observable<PlateScanProgress> recogFramePhoto_unknown(FrameScanResult frameResult){
+		return Observable.defer(()->{
+			recogFramePhotoByBeadVersion(frameResult, BeadVersionEnum.V6);
+			recogFramePhotoByBeadVersion(frameResult, BeadVersionEnum.V7);
+			
+			// move images to well folder
+			moveImageFiles2WellFolder(frameResult);			
+			// convert tiff to jpg
+			convertImageFiles(frameResult, setting.isDeleteRawImage());
+			
+			int v6_count = calculateUnhandledFrameBeadCount(BeadVersionEnum.V6);
+			int v7_count = calculateUnhandledFrameBeadCount(BeadVersionEnum.V7);
+			
+			if (v6_count>=v7_count+4) wellBeadVersion = BeadVersionEnum.V6;
+			else if (v7_count>=v6_count+4) wellBeadVersion = BeadVersionEnum.V7;
+			
+			logger.info("check well version - well:{} ver:{} v6:{} v7:{}", 
+					frameResult.getWellIdx(), 
+					wellBeadVersion,
+					v6_count,
+					v7_count);
+		
+			if (BeadVersionEnum.UNKNOWN != wellBeadVersion) {
+				logger.info("confirm well version - well:{} ver:{}", 
+						frameResult.getWellIdx(), 
+						wellBeadVersion);
+				List<PlateScanProgress> progressList = prepareProgressForUnhandledFrameResults();
+				return Observable.fromIterable(progressList);
+			} else {
+				return Observable.empty();
+			}		
+		});
+	}
+	// 假如已經確定bead版本，直接處理
+	private Observable<PlateScanProgress> recogFramePhoto_bead(FrameScanResult frameResult) {
+		return Observable.defer(()->{
+			recogFramePhotoByBeadVersion(frameResult, this.wellBeadVersion);
+			
+			// move images to well folder
+			moveImageFiles2WellFolder(frameResult);			
+			// convert tiff to jpg
+			convertImageFiles(frameResult, setting.isDeleteRawImage());
+			
+			List<PlateScanProgress> progressList = prepareProgressForUnhandledFrameResults();
+			return Observable.fromIterable(progressList);			
+		});
+	}
+	
+	//#364 - v6/v7 coexistence
+	// 同時辨識v6,v7資訊，並傳回所有bead資料
+	private Observable<PlateScanProgress> recogFramePhoto_mixed(FrameScanResult frameResult) {	
+		return Observable.defer(()->{
+			recogFramePhotoByBeadVersion(frameResult, BeadVersionEnum.V6);
+			recogFramePhotoByBeadVersion(frameResult, BeadVersionEnum.V7);
+			
+			// move images to well folder
+			moveImageFiles2WellFolder(frameResult);			
+			// convert tiff to jpg
+			convertImageFiles(frameResult, setting.isDeleteRawImage());
+			
+			List<PlateScanProgress> progressList = prepareProgressForUnhandledFrameResults();
+			return Observable.fromIterable(progressList);
+		});
+	}
+
+	
 	// 辨識frame中相片的bead資訊 
 	private Observable<PlateScanProgress> recogFramePhoto(FrameScanResult frameResult) {
 		
-		// 1. 假如已經確定bead版本，直接處理
-		// 2. 假如尚未確定bead版本，執行v6，v7辨識
-		// 2.1 檢查累積的v6與v7的數目，若差異大於4個，確認版本，將先前未送出的結果送出
-		// 2.2 若無法比較，保留v6與v7的結果，稍後比較
 		return Observable.defer(()-> {
+			switch (wellBeadVersion) {
+			//#364 - v6/v7 coexistence
+			//同時辨識v6,v7資訊，並傳回所有bead資料			
+			case MIXED: 
+				return recogFramePhoto_mixed(frameResult);
+			//假如尚未確定bead版本，執行v6，v7辨識，並檢查數目
+			case UNKNOWN:
+				return recogFramePhoto_unknown(frameResult);
+			//假如已經確定bead版本，直接處理
+			case V6:
+			case V7:
+				return recogFramePhoto_bead(frameResult);
+			default:
+				return Observable.empty();
+			}
+			/**********************************************
 			if (BeadVersionEnum.UNKNOWN==wellBeadVersion) {
 				recogFramePhotoByBeadVersion(frameResult, BeadVersionEnum.V6);
 				recogFramePhotoByBeadVersion(frameResult, BeadVersionEnum.V7);
@@ -594,6 +684,7 @@ public class PlateScanOperator {
 				List<PlateScanProgress> progressList = prepareProgressForUnhandledFrameResults();
 				return Observable.fromIterable(progressList);
 			}
+			*******************************************/
 		});
 
 	}

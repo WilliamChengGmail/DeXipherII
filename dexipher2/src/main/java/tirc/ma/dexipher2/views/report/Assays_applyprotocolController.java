@@ -378,7 +378,7 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     	data.setAnalyzerID(abstract_data.getId());
     	data.setGroup(abstract_data.getDataGroupName());
     	data.setOwner(abstract_data.getOwner());
-    	data.setTypeDesc(AssayConvUtil.EProtocolTypeTranserferString(abstract_data.getType()));
+    	data.setTypeDesc(AssayConvUtil.getProtocolTypeName(abstract_data.getType()));
     	data.setCreateTime(abstract_data.getCreatedTS());    
     	data.setProtocolType(abstract_data.getType());
     	ProtocolRecord.add(data);

@@ -1,5 +1,6 @@
 package tirc.ma.dexipher2.components.table;
 
+import javafx.css.PseudoClass;
 import javafx.event.Event;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TableCell;
@@ -11,10 +12,13 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.util.StringConverter;
+import javafx.util.converter.DoubleStringConverter;
 
 
 public class EditCell<S, T> extends TableCell<S, T> {
-
+	
+	private final PseudoClass errorCss = PseudoClass.getPseudoClass("invalid-value"); 
+	
     // Text field for editing
     // TODO: allow this to be a plugable control.
     private final TextField textField = new TextField();
@@ -25,6 +29,8 @@ public class EditCell<S, T> extends TableCell<S, T> {
     public EditCell(StringConverter<T> converter) {
         this.converter = converter ;
 
+        textField.getStyleClass().add("input-check");
+        
         itemProperty().addListener((obx, oldItem, newItem) -> {
             if (newItem == null) {
                 setText(null);
@@ -34,14 +40,33 @@ public class EditCell<S, T> extends TableCell<S, T> {
         });
         setGraphic(textField);
         setContentDisplay(ContentDisplay.TEXT_ONLY);
-
+        
+        //#360 -  dilution for RUO/MD quantitative
+        textField.textProperty().addListener((observable, oldValue, newValue)->{
+        	try {
+        		this.converter.fromString(newValue);
+        		textField.pseudoClassStateChanged(errorCss, false);
+        	} catch (Exception ex) {
+        		//System.out.println("ex is:"+ex.getMessage());
+        		textField.pseudoClassStateChanged(errorCss, true);
+        	}
+        });
+        
         textField.setOnAction(evt -> {
-            commitEdit(this.converter.fromString(textField.getText()));
+        	try {
+        		commitEdit(this.converter.fromString(textField.getText()));
+        	} catch (Exception ex) {
+        		cancelEdit();    //#360 -  dilution for RUO/MD quantitative
+        	}
             getTableView().getSelectionModel().selectBelowCell();
         });
         textField.focusedProperty().addListener((obs, wasFocused, isNowFocused) -> {
             if (! isNowFocused) {
-                commitEdit(this.converter.fromString(textField.getText()));
+            	try {
+            		commitEdit(this.converter.fromString(textField.getText()));
+            	} catch (Exception ex) {
+            		cancelEdit();    //#360 -  dilution for RUO/MD quantitative
+            	}
             }
         });
         textField.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
@@ -84,12 +109,19 @@ public class EditCell<S, T> extends TableCell<S, T> {
         
     };
     
+
     /**
      * Convenience method for creating an EditCell for a String value.
      * @return
      */
     public static <S> EditCell<S, String> createStringEditCell() {
         return new EditCell<S, String>(IDENTITY_CONVERTER);
+    }
+    
+    //#360 -  dilution for RUO/MD quantitative
+    public static <S> EditCell<S, Double> createDoubleEditCell(double lowerbound, double upperbound) {
+    	DoubleConstraintStringConverter conv = new DoubleConstraintStringConverter(lowerbound, upperbound);
+        return new EditCell<S, Double>(conv);
     }
     
 
@@ -132,4 +164,24 @@ public class EditCell<S, T> extends TableCell<S, T> {
         setContentDisplay(ContentDisplay.TEXT_ONLY);
     }
 
+    //#360 -  dilution for RUO/MD quantitative
+    public static class DoubleConstraintStringConverter extends DoubleStringConverter{
+    	private double lowerbound;
+    	private double upperbound;
+    	
+    	public DoubleConstraintStringConverter(double lowerbound, double upperbound) {
+    		this.lowerbound = lowerbound;
+    		this.upperbound = upperbound;
+    	}
+		@Override
+		public Double fromString(String value) {
+			double d = super.fromString(value);
+			if (d<lowerbound || d>upperbound) throw new IllegalArgumentException("invalid value");
+			return Double.valueOf(d);
+		}
+
+
+    }
+    
+    
 }

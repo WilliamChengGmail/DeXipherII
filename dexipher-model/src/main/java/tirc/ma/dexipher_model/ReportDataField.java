@@ -19,6 +19,8 @@ public class ReportDataField extends ValueObject {
 	private Boolean cancerType = true ;
 	private Boolean patientName = true ;
 	private Boolean patientDOB = true ;
+	private Boolean dilution = true;
+	private Boolean scanType = true;
 	
 	public Boolean getWellType() {
 		return wellType;
@@ -115,6 +117,18 @@ public class ReportDataField extends ValueObject {
 	}
 	public void setPatientDOB(Boolean patientDOB) {
 		this.patientDOB = patientDOB;
+	}
+	public Boolean getDilution() {
+		return dilution;
+	}
+	public void setDilution(Boolean dilution) {
+		this.dilution = dilution;
+	}
+	public Boolean getScanType() {
+		return scanType;
+	}
+	public void setScanType(Boolean scanType) {
+		this.scanType = scanType;
 	}
 	
 }

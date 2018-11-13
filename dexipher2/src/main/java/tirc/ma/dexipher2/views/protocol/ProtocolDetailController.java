@@ -26,12 +26,16 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.RowConstraints;
 import javafx.util.StringConverter;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
@@ -42,7 +46,9 @@ import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.protocol.ProtocolParamController.ProtocolParamType;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.EProtocolType;
+import tirc.ma.dexipher_model.EWellScope;
 import tirc.ma.dexipher_model.Panel;
 import tirc.ma.dexipher_model.PanelBead;
 import tirc.ma.dexipher_model.Protocol;
@@ -105,6 +111,23 @@ public class ProtocolDetailController implements IChildWindowContent {
     @FXML
     private Tab formulaTab;
     
+    //#362 - scope setting for protocol
+    @FXML
+    private Label wellScopeLabel;
+    @FXML
+    private HBox wellScopeSettingHBox;
+    @FXML
+    private RadioButton allFrameRadioButton;
+    @FXML
+    private RadioButton radiusRadioButton;
+    @FXML
+    private TextField radiusTextField;
+    @FXML
+    private ToggleGroup wellScopeGroup;
+    @FXML
+    private RowConstraints wellScopeRowCons;
+
+    
     private ProtocolFormulaController formulaController;
     private Tab standardParamTab;
     private Tab controlParamTab;
@@ -146,9 +169,49 @@ public class ProtocolDetailController implements IChildWindowContent {
 		registerAction_detailTabPane();
 		registerAction_saveBtn();
 		registerAction_buttons();
+		//#362 - scope setting for protocol
+		registerAction_wellScope();
 		
 	}
-       
+    
+    //#362 - scope setting for protocol  
+	private void registerAction_wellScope() {
+		
+		radiusTextField.getStyleClass().add("input-check");
+		radiusTextField.pseudoClassStateChanged(errorCss, true);
+		
+		JavaFxObservable.valuesOf(wellScopeGroup.selectedToggleProperty())
+		.doOnNext(t->{
+			if (allFrameRadioButton.isSelected()) {
+				radiusTextField.setDisable(true);
+			} else {
+				radiusTextField.setDisable(false);
+			}
+			this.updateSaveBtnStatus();
+		})
+		.subscribe();
+		
+		JavaFxObservable.changesOf(radiusTextField.textProperty())
+		.map(changes->{
+			String oldValue = changes.getOldVal();
+			String newValue = changes.getNewVal();
+			int radius = 0;
+			if (!newValue.isEmpty()) {
+				try {
+					radius = Integer.valueOf(newValue);	
+					radiusTextField.pseudoClassStateChanged(errorCss, false);
+				} catch (Exception e) {
+					radiusTextField.setText(oldValue);
+				}
+			} else {
+				radiusTextField.pseudoClassStateChanged(errorCss, true);
+			}
+			this.updateSaveBtnStatus();
+			return radius;
+		})
+		.subscribe();
+	}
+
 	private void init_language() {
 		infoTab.textProperty().bind(I18N.createStringBinding("protocol_detail.info_tab"));
 		formulaTab.textProperty().bind(I18N.createStringBinding("protocol_detail.formula_tab"));
@@ -159,6 +222,8 @@ public class ProtocolDetailController implements IChildWindowContent {
 		protocolNameTitle.textProperty().bind(I18N.createStringBinding("protocol_detail.info_tab.protocol_name"));
 		panelTitle.textProperty().bind(I18N.createStringBinding("protocol_detail.info_tab.panel"));
 		descTitle.textProperty().bind(I18N.createStringBinding("protocol_detail.info_tab.description"));
+		//#362 - scope setting for protocol
+		wellScopeLabel.textProperty().bind(I18N.createStringBinding("protocol_detail.info_tab.well_scope"));
 		
 	}
 
@@ -166,13 +231,26 @@ public class ProtocolDetailController implements IChildWindowContent {
 	private void updateSaveBtnStatus() {
 		
 		boolean nameValid = (Boolean)protocolNameText.getUserData();
-		Panel selectedPanel = cbPanel.getSelectionModel().getSelectedItem();
-		
-		if (nameValid && null!=selectedPanel) {
-			btnSave.setDisable(false);
-		} else {
+		if (!nameValid) {
 			btnSave.setDisable(true);
+			return;
 		}
+		Panel selectedPanel = cbPanel.getSelectionModel().getSelectedItem();
+		if (null==selectedPanel) {
+			btnSave.setDisable(true);
+			return;			
+		}
+		//#362 - scope setting for protocol
+		if (radiusRadioButton.isSelected()) {
+			try {
+				Integer.valueOf(radiusTextField.getText());	
+			} catch (Exception e) {
+				btnSave.setDisable(true);
+				return;	
+			}
+		}
+		
+		btnSave.setDisable(false);
 	}
 	
 	/**
@@ -266,6 +344,17 @@ public class ProtocolDetailController implements IChildWindowContent {
 		}
 		protocol.setProtocolName(protocolNameText.getText());
 		protocol.setProtocolDesc(descText.getText());
+		
+	    //#362 - scope setting for protocol
+		if (allFrameRadioButton.isSelected()) {
+			protocol.setWellScope(EWellScope.TWENTY_ONE_FRAME);
+		} else {
+			protocol.setWellScope(EWellScope.RADIUS);
+			int radius = 0; 
+			try { radius = Integer.valueOf(radiusTextField.getText()); } catch (Exception ex) {}
+			protocol.setRadius(radius);
+		}
+		
 		if (null != this.formulaController) {
 			List<String> formulae = formulaController.getFormulae();
 			//logger.debug("***formulae:"+formulae);
@@ -470,9 +559,9 @@ public class ProtocolDetailController implements IChildWindowContent {
 		this.type = type;
 		if (EProtocolType.QUANTITATIVE == type) {
 			standardParamTab = init_StandardTab();
-			controlParamTab = init_ControlTab();			
+			controlParamTab = init_ControlTab();
 		}
-		
+				
 		//set css style
 		detailTabPane.getTabs().forEach(tab->{
 			tab.getContent().getStyleClass().add("custom-content");
@@ -485,6 +574,21 @@ public class ProtocolDetailController implements IChildWindowContent {
 			this.bCreateNewOp = false;
 			origProtocolName = protocol.getProtocolName();
 		}
+		
+	    //#362 - scope setting for protocol
+		this.wellScopeLabel.setVisible(true);
+		this.wellScopeSettingHBox.setVisible(true);
+		if (this.bCreateNewOp) {
+			allFrameRadioButton.setSelected(true);
+		} else {
+			EWellScope scope = protocol.getWellScope();
+			if (EWellScope.TWENTY_ONE_FRAME==scope) {
+				allFrameRadioButton.setSelected(true);
+			} else {
+				radiusRadioButton.setSelected(true);
+				radiusTextField.setText(String.valueOf(protocol.getRadius()));
+			}
+		}		
 		
 		// keep the reference
 		this.protocol = protocol; 

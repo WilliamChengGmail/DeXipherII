@@ -24,6 +24,7 @@ tirc\ma\dexipher2\views\setting\SettingUserManagerEditController.class
 tirc\ma\dexipher2\views\StatusBarHelper.class
 tirc\ma\dexipher2\components\plate\PlateUIWellFront.class
 tirc\ma\dexipher2\views\protocol\ProtocolFormulaController$1.class
+tirc\ma\dexipher2\tools\KitEncHeaderBead.class
 tirc\ma\dexipher2\views\report\Assays_reportController$ReportFieldType.class
 tirc\ma\dexipher2\ErrorDef$ErrorType.class
 tirc\ma\dexipher2\SVGIcons.class
@@ -79,17 +80,21 @@ tirc\ma\dexipher2\tools\AssayReportExcel$1.class
 tirc\ma\dexipher2\views\IconResizeOption.class
 tirc\ma\dexipher2\tools\Advapi32Date$VarTimeRecord.class
 tirc\ma\dexipher2\tools\CpuID.class
+tirc\ma\dexipher2\views\setting\SettingUserController$DataFieldEnum.class
 tirc\ma\dexipher2\components\plate\PlateUIWellBase.class
 tirc\ma\dexipher2\views\analyze\AssayAnalyzerController$2.class
 tirc\ma\dexipher2\components\plate\PlateUIWellBg$2.class
 tirc\ma\dexipher2\views\service\ServiceWellCenterController$1.class
 tirc\ma\dexipher2\components\CustomDataProperty.class
 tirc\ma\dexipher2\DeXipher2Application$1.class
+tirc\ma\dexipher2\tools\AssayConvUtil$1.class
 tirc\ma\dexipher2\views\report\Assays_applyprotocolController$1.class
 tirc\ma\dexipher2\views\setting\SettingRoleManagerEditController.class
 tirc\ma\dexipher2\tools\LocalLicense.class
 tirc\ma\dexipher2\views\protocol\ProtocolController$ProtocolItem.class
 tirc\ma\dexipher2\views\protocol\ProtocolFormulaController.class
+tirc\ma\dexipher2\views\setting\SettingUserController$1.class
+tirc\ma\dexipher2\components\table\EditCell$DoubleConstraintStringConverter.class
 tirc\ma\dexipher2\views\protocol\ProtocolParamQuickFillController.class
 tirc\ma\dexipher2\views\setting\SettingPiCodeMarkController.class
 tirc\ma\dexipher2\views\service\ServiceBasicController.class
@@ -125,10 +130,10 @@ tirc\ma\dexipher2\views\analyze\AssayAnalyzerController$1.class
 tirc\ma\dexipher2\views\info\LogInfo.class
 tirc\ma\dexipher2\views\wm\ChildWindow.class
 tirc\ma\dexipher2\views\service\ServiceBasicController$1.class
-tirc\ma\dexipher2\tools\LocalLicenseWrapper.class
 tirc\ma\dexipher2\views\calib\CalibrationHistory.class
 tirc\ma\dexipher2\views\analyze\CalibAnalyzerController.class
 tirc\ma\dexipher2\views\analyze\PlateScanLayoutController.class
+tirc\ma\dexipher2\components\table\TableUtils$1.class
 tirc\ma\dexipher2\tools\AssayIO.class
 tirc\ma\dexipher2\components\plate\PlateUI$1.class
 tirc\ma\dexipher2\views\assay\ExpertAssayController$WorkStatus.class
@@ -142,6 +147,7 @@ tirc\ma\dexipher2\components\plate\PlateUI_Starter$2.class
 tirc\ma\dexipher2\components\PhotoGridPane$1.class
 tirc\ma\dexipher2\ErrorDef.class
 tirc\ma\dexipher2\DeXipherException.class
+tirc\ma\dexipher2\tools\BeadConvUtil$1.class
 tirc\ma\dexipher2\DeXipherPrefs.class
 tirc\ma\dexipher2\components\plate\PlatePos.class
 tirc\ma\dexipher2\views\MainController$1.class
@@ -175,7 +181,6 @@ tirc\ma\dexipher2\tools\ExcelProduce.class
 tirc\ma\dexipher2\views\report\AssaysController$1.class
 tirc\ma\dexipher2\tools\DateUtil.class
 tirc\ma\dexipher2\views\protocol\ProtocolDetailController$ProtocolSaveResult.class
-tirc\ma\dexipher2\tools\LicenseInfo.class
 tirc\ma\dexipher2\views\info\SystemLogController$2.class
 tirc\ma\dexipher2\components\plate\SelectedItem.class
 tirc\ma\dexipher2\views\protocol\ProtocolDetailController$1.class
@@ -189,7 +194,6 @@ tirc\ma\dexipher2\components\PhotoGridPane.class
 tirc\ma\dexipher2\views\analyze\AnalyzeViewData$EAnalyzeViewDataType.class
 tirc\ma\dexipher2\views\analyze\AssayAnalyzerController$RunButtonType.class
 tirc\ma\dexipher2\views\report\AssaysController.class
-tirc\ma\dexipher2\tools\LicenseListWrapper.class
 tirc\ma\dexipher2\views\report\Assays_exportController.class
 tirc\ma\dexipher2\views\LoginController$2.class
 tirc\ma\dexipher2\views\analyze\CalibFluorescenceController$1.class
@@ -207,7 +211,6 @@ tirc\ma\dexipher2\components\plate\PlateUI_Starter.class
 tirc\ma\dexipher2\views\assay\PlateFuncBlockController.class
 tirc\ma\dexipher2\views\report\AssaysController$4.class
 tirc\ma\dexipher2\tools\KitAppFinder.class
-tirc\ma\dexipher2\tools\LocalDateTimeAdapter.class
 tirc\ma\dexipher2\views\panel\Panel_edit2Controller$WorkMode.class
 tirc\ma\dexipher2\views\UICoordinator$WorkspaceID.class
 tirc\ma\dexipher2\views\ObjectPermissionController$Type.class

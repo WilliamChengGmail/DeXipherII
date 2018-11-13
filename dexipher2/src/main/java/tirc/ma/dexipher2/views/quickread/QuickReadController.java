@@ -21,6 +21,7 @@ import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
@@ -125,6 +126,9 @@ public class QuickReadController extends WorkspaceController {
     private PlateToolBarController toolbarController;
     private PlateFuncBlockController plateFuncBlockController;
 
+    //#364 - v6/v7 coexistence
+    private CheckBox beadMixedModeCheckBox = new CheckBox();
+    
     private WellTypeDesc[] wellTypeList = {
     	WellTypeDesc.RAW_WELL,
 	};
@@ -155,13 +159,23 @@ public class QuickReadController extends WorkspaceController {
 
     	//
     	UI_TextLanguage_init();
+    	
+    	resetBeadMixedModeCheckBox(); //#364 - v6/v7 coexistence
     }
-
+    
+    //#364 - v6/v7 coexistence
+    private void resetBeadMixedModeCheckBox() {
+    	this.beadMixedModeCheckBox.setSelected(false);
+    }
+    
     private void UI_TextLanguage_init() {
     	toolbarController.setBtnText(btntg_select, "R", I18N.createStringBinding("quickread.select_btn"));
     	
     	btn_remove.textProperty().bind(I18N.createStringBinding("quickread.remove_btn"));
     	btn_reset.textProperty().bind(I18N.createStringBinding("quickread.reset_btn"));
+    	
+    	//#364 - v6/v7 coexistence
+    	beadMixedModeCheckBox.textProperty().bind(I18N.createStringBinding("quickread.bead_mixed_mode"));
     }
 
     private void UI_Button_init() {
@@ -346,7 +360,15 @@ public class QuickReadController extends WorkspaceController {
 	    
 		List<AssaySample> samples = AssayConvUtil.selectedItem2AssaySample(plateUI.getInsertedItemByWellSequence()); 
 
-    	Assay assay =  server.createAssay(rawAssay, EAnalyzerType.RAW_ASSAY, "", samples);
+		//#364 - v6/v7 coexistence
+		EAnalyzerType analyzerType = EAnalyzerType.RAW_ASSAY;
+		
+		//#364 - v6/v7 coexistence
+		if (this.beadMixedModeCheckBox.isVisible() && this.beadMixedModeCheckBox.isSelected()) {
+			analyzerType = EAnalyzerType.RAW_ASSAY_MIX;
+		}
+		
+    	Assay assay =  server.createAssay(rawAssay, analyzerType, "", samples);  //#364 - v6/v7 coexistence
     	
 		if(SameAsOperating) {
 			createSubAssays(assay);
@@ -421,6 +443,7 @@ public class QuickReadController extends WorkspaceController {
     	.observeOn(Schedulers.io())
     	.map(ae->createAssay())
     	.observeOn(JavaFxScheduler.platform())
+    	.doOnNext(o->this.resetBeadMixedModeCheckBox())  //#364 - v6/v7 coexistence 
     	.doOnNext(this::setupRunScanUI)
     	.doOnError(ex->logger.debug(ex.getMessage(),ex))
     	.retry()
@@ -430,7 +453,7 @@ public class QuickReadController extends WorkspaceController {
     private void registRemoveBtn() {
     	JavaFxObservable.actionEventsOf(btn_remove)
     	.doOnNext((ae)->{
-    		System.out.println("Remove Button : Set");
+    		//System.out.println("Remove Button : Set");
     		plateUI.deleteCurrSelection();
 		})
 		.subscribe();
@@ -439,7 +462,7 @@ public class QuickReadController extends WorkspaceController {
     private void registResetBtn() {
     	JavaFxObservable.actionEventsOf(btn_reset)
     	.doOnNext((ae)->{
-    		System.out.println("Reset Button : Set");
+    		//System.out.println("Reset Button : Set");
     		plateUI.deleteAll();
 
     		if(SameAsOperating) {
@@ -525,6 +548,22 @@ public class QuickReadController extends WorkspaceController {
     @Override
 	public void onSelected() {	
     	super.onSelected();
+    	
+    	//#364 - v6/v7 coexistence
+    	Observable.just(1)
+    	.observeOn(Schedulers.io())
+    	.map(n->server.getServerSetting())
+    	.observeOn(JavaFxScheduler.platform())
+    	.subscribe(serverSetting->{
+    		if (serverSetting.isAllowMixedScan()) {
+    			if (!this.vb_left.getChildren().contains(this.beadMixedModeCheckBox)) {
+    				this.vb_left.getChildren().add(0,this.beadMixedModeCheckBox);
+    			}
+    		} else {
+    			this.vb_left.getChildren().remove(this.beadMixedModeCheckBox);
+    		}
+    	});
+    	
     }
     
     @Override

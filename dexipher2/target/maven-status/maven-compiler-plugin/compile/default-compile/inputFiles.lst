@@ -36,7 +36,6 @@ C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\User
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\SettingDataTransferController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\info\ClientInfoTableItem.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\panel\PanelInfo.java
-C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\LocalLicenseWrapper.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\analyze\KitEncChoiceItem.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\BeadDist.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\RoleRecord.java
@@ -52,7 +51,6 @@ C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\DialogUtil.j
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\PiCodeInfo.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\AssayIO.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\components\PhotoGridPane.java
-C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\LicenseListWrapper.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\components\plate\PlateUIWellBase.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\SettingRoleManagerController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\assay\ExpertAssayController.java
@@ -63,6 +61,7 @@ C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\MotherBoardI
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\analyze\AssayAnalyzerController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\service\ServiceBasicController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\components\table\ComboxCell.java
+C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\KitEncHeaderBead.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\I18N.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\DateUtil.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\components\plate\PlateUI_Starter.java
@@ -80,7 +79,6 @@ C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\components\plate\P
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\SettingUserManagerEditController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\SVGIcons.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\panel\Panel_edit2Controller.java
-C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\LicenseInfo.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\report\Assays_applyprotocolController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\components\specimen\SampleMemoTableController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\setting\SettingPlexbioController.java
@@ -115,7 +113,6 @@ C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\DeXipher2Applicati
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\AssayReportExcel.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\wm\IChildWindowContent.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\ObjectPermissionController.java
-C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\tools\LocalDateTimeAdapter.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\calib\ImportKit.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\calib\CalibrationController.java
 C:\dexipher2_source\dexipher2\src\main\java\tirc\ma\dexipher2\views\service\ServiceController.java

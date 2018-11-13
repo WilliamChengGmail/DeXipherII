@@ -5,7 +5,8 @@ import tirc.tool.rdbasst.EnumCode;
 public enum ERecognitionVersion implements EnumCode {
 	NONE(0),
 	V6(1),
-	V7(2);
+	V7(2),
+	MIXED(3);
 
 	private final int sn ;
 	private ERecognitionVersion( int sn ) {

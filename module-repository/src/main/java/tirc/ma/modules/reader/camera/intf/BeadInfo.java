@@ -18,6 +18,9 @@ public class BeadInfo implements Serializable{
 	private int distance;
 	private int frameIdx;
 	
+	//#364 - v6/v7 coexistence
+	private BeadVersionEnum version = BeadVersionEnum.V6;
+	
 	/**
 	 * Get the bead id
 	 * 
@@ -113,5 +116,12 @@ public class BeadInfo implements Serializable{
 	}
 	public String toString(){
 		return id+","+cx+","+cy+","+ang+","+sumFluorescence[0]+","+sumFluorescence[1]+","+sumFluorescence[2]+","+sumFluorescence[3];
+	}
+	//#364 - v6/v7 coexistence
+	public BeadVersionEnum getVersion() {
+		return version;
+	}
+	public void setVersion(BeadVersionEnum version) {
+		this.version = version;
 	}
 }

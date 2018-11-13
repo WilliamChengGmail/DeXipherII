@@ -23,8 +23,12 @@ public class ErrCreator {
 			return new CommonError(errcode, msg);
 		else {
 			try {
-				Constructor<?> ctor = cls.getConstructor(String.class);
-				Object object = ctor.newInstance(new Object[] { msg });
+				Object object;
+				if(msg != null) {
+					Constructor<?> ctor = cls.getConstructor(String.class);
+					object = ctor.newInstance(new Object[] { msg });
+				}else
+					object = cls.newInstance();
 				return (BaseErr) object;
 			} catch (Exception e) {
 				e.printStackTrace();

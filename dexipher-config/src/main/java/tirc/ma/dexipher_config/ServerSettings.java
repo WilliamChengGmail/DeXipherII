@@ -59,23 +59,27 @@ public class ServerSettings extends AbstractSettings {
 	 *  載入預設值
 	 */
 	@Override
-	public void loadDefault() {
-		set("db_address",					"");  // ex: 192.168.2.36:49190, empty string for default value
-		set("db_username", 					"");  // empty string for default value
-		set("db_password", 					"");  // empty string for default value
-		set("storage_warning_size", 		10);  //G
-		set("frame_location", 				FRAME_LOCATION);
-		set("kitEnc_location", 				KITENC_LOCATION);
-		set("backup_location", 				BACKUP_LOCATION);
-		set("temp_location",  				TEMP_LOCATION);
-		set("calibration_expiration_days", 	60); //days
-		set("reminder_start_days", 			40); //days
-		set("allow_MD_suspend", 			false);
-		set("MD_expired_hours", 			10); //hours
-		set("allow_RUO_suspend", 			false);
-		set("RUO_expired_hours", 			10); //hours
-		set("enableUserNumber", 			10);
-		set("assay_backup_days",			30); //days		
+	public boolean loadDefault() {
+		boolean change = false;
+		if (loadDefault("db_address", "")) change = true; // ex: 192.168.2.36:49190, empty string for default value
+		if (loadDefault("db_username", "")) change = true; // empty string for default value
+		if (loadDefault("db_password", "")) change = true; // empty string for default value
+		if (loadDefault("storage_warning_size", 10)) change = true; // G
+		if (loadDefault("frame_location", FRAME_LOCATION)) change = true;
+		if (loadDefault("kitEnc_location", KITENC_LOCATION)) change = true;
+		if (loadDefault("backup_location", BACKUP_LOCATION)) change = true;
+		if (loadDefault("temp_location", TEMP_LOCATION)) change = true;
+		if (loadDefault("calibration_expiration_days", 60)) change = true; // days
+		if (loadDefault("reminder_start_days", 40)) change = true; // days
+		if (loadDefault("allow_MD_suspend", false)) change = true;
+		if (loadDefault("MD_expired_hours", 10)) change = true; // hours
+		if (loadDefault("allow_RUO_suspend", false)) change = true;
+		if (loadDefault("RUO_expired_hours", 10)) change = true; // hours
+		if (loadDefault("enableUserNumber", 10)) change = true;
+		if (loadDefault("assay_backup_days", 30)) change = true; // days
+		if (loadDefault("allow_mixed_scan", false)) change = true;
+
+		return change;
 	}
 	
 	/**
@@ -284,5 +288,18 @@ public class ServerSettings extends AbstractSettings {
 	@JsonIgnore	
 	public void setTemp_location(String temp_location) {
 		set("temp_location", temp_location);
+	}
+	
+	/**
+	 * 實驗是否允許混合V6、V7辨識
+	 * @return
+	 */
+	@JsonIgnore	
+	public boolean isAllow_mixed_scan() {
+		return get("allow_mixed_scan");
+	}
+	@JsonIgnore	
+	public void setAllow_mixed_scan(boolean allow_mixed_scan) {
+		set("allow_mixed_scan", allow_mixed_scan);
 	}
 }

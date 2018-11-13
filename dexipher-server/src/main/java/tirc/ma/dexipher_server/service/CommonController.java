@@ -87,6 +87,40 @@ public class CommonController {
     	}
     	return new ResponseEntity<Session>(session, HttpStatus.OK);
     }
+    
+    @RequestMapping(value = "/session", method = RequestMethod.POST, params = "licenseCheck")
+    public @ResponseBody ResponseEntity<?> createSessionWithLicense(@RequestBody Map<String, Object> map) {
+		JSONResult result = new JSONResult();
+		Session session = null;
+    	try{
+    		session = accountModel.createSession((String)map.get("userID"), 
+    				(String)map.get("password"), 
+    				ELicense.valueOf((String)map.get("licenseType")),
+    				(String)map.get("sn"),
+    				(String)map.get("licenseKey"),
+    				(String)map.get("hardwareSn"));
+    		if(session == null) {
+    			result.setErrorMsg("Create session fail");
+    			return new ResponseEntity<JSONResult>(result, HttpStatus.FORBIDDEN);
+    		}
+    	}
+    	catch(DexipherModelException e1) {
+    		logger.error(logger.getName(), e1);
+    		result.setErrorCode(e1.getClass().getCanonicalName());
+    		result.setErrorMsg(e1.getMessage());
+    		result.setReason(e1.getReason().toString());
+    		result.setParams(new Gson().toJson(e1.getParams()));
+    		return new ResponseEntity<JSONResult>(result, HttpStatus.FORBIDDEN);
+    	}
+    	catch(Exception e){
+    		logger.error(logger.getName(), e);
+    		result.setErrorCode(e.getClass().getCanonicalName());
+    		result.setErrorMsg(e.getMessage());
+    		return new ResponseEntity<JSONResult>(result, HttpStatus.FORBIDDEN);
+    	}
+    	return new ResponseEntity<Session>(session, HttpStatus.OK);
+    }
+    
     @RequestMapping(value = "/session/{id}", method = RequestMethod.GET)
     public @ResponseBody ResponseEntity<?> findSessionByID(@PathVariable("id") String id) {
 		JSONResult result = new JSONResult();

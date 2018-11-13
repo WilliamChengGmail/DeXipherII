@@ -2,8 +2,12 @@ package tirc.ma.dexipher2.tools;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
+import java.util.Optional;
 
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
@@ -11,22 +15,40 @@ import tirc.ma.dexipher2.views.panel.PanelInfo;
 import tirc.ma.dexipher2.views.panel.PanelRecord;
 import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
+import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.EBeadType;
 import tirc.ma.dexipher_model.EPanelStatus;
 import tirc.ma.dexipher_model.EProtocolType;
+import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.Panel;
 import tirc.ma.dexipher_model.PanelBead;
 
 public class AssayConvUtil {
 	
-	public static String[] Assay_type = new String[] {"Raw Data",
-    		"Qualitative Kit", "Quantitative Kit", "Qualitative Protocol", "Quantitative Protocol"};
-	
-	public static String[] Panel_BeadType = new String[] {"Analyte", "Control", "Blank"};
-	
-	public static String[] Protocol_Type = new String[] {"Qualitative", "Quantitative"};
+	private static Map<EAnalyzerType, String> assayTypeMapping = new LinkedHashMap<>();
+	static {
+		assayTypeMapping.put(EAnalyzerType.RAW_ASSAY , "Raw Data");
+		assayTypeMapping.put(EAnalyzerType.RAW_ASSAY_MIX , "Raw Data(V6/V7)");  //#364 - v6/v7 coexistence
+		assayTypeMapping.put(EAnalyzerType.QUALITATIVE_KIT , "Qualitative Kit");
+		assayTypeMapping.put(EAnalyzerType.QUANTITATIVE_KIT , "Quantitative Kit");
+		assayTypeMapping.put(EAnalyzerType.QUALITATIVE_PROTOCOL , "Qualitative Protocol");
+		assayTypeMapping.put(EAnalyzerType.QUANTITATIVE_PROTOCOL , "Quantitative Protocol");
+	}
+
+	private static Map<EBeadType, String> panelBeadTypeMapping = new LinkedHashMap<>();
+	static {
+		panelBeadTypeMapping.put(EBeadType.ANALYTE, "Analyte");
+		panelBeadTypeMapping.put(EBeadType.CONTROL, "Control");
+		panelBeadTypeMapping.put(EBeadType.BLANK, "Blank");
+	}
+
+	private static Map<EProtocolType, String> protocolTypeMapping = new LinkedHashMap<>();
+	static {
+		protocolTypeMapping.put(EProtocolType.QUALITATIVE, "Qualitative");
+		protocolTypeMapping.put(EProtocolType.QUANTITATIVE, "Quantitative");
+	}
 	
 	// Assay Transfer
 	public static List<AssaySample> selectedItem2AssaySample(SelectedItem[] selectedList) {
@@ -65,42 +87,6 @@ public class AssayConvUtil {
 		}
 		
 		return sampleList;
-		
-		//
-		/**
-		Dictionary<String, List<Integer>> dict = new Hashtable<String, List<Integer>>();
-		for(int i = 0;i<selectedList.length;i++) {
-			if(selectedList[i]!=null) {
-				String map_idx = new String(String.valueOf(selectedList[i].sequenceIdx) + String.valueOf(selectedList[i].type));
-				System.out.println("$$$"+map_idx);
-				if(dict.get(map_idx)==null) {
-					List<Integer> tmp = new ArrayList<Integer>();
-					tmp.add(selectedList[i].wellIdx);
-					dict.put(map_idx, tmp);
-				}
-				else {
-					dict.get(map_idx).add(selectedList[i].wellIdx);
-				}
-			}
-		}
-				
-		for(int type_idx=0;type_idx<7;type_idx++) {											// well type from WellTypeDesc (normal 1~6)
-			for(int sn_idx=1;sn_idx<=Plate96Info.TOTAL_NUM;sn_idx++) {						// sequence number (1 ~ 96(max))
-				String map_idx = new String(String.valueOf(sn_idx) + String.valueOf(type_idx));
-				System.out.println("###"+map_idx);
-				if(dict.get(map_idx)!=null) {
-					AssaySample sample = new AssaySample();
-					sample.setWellType(WellTypetransfer(type_idx));
-					sample.setWellSN(sn_idx);
-					for(int well : dict.get(map_idx)) {
-						sample.addAssayWells(well);
-					}
-					sampleList.add(sample);
-				}
-			}
-		}
-		
-		*/
 		
 	}
 	
@@ -172,41 +158,23 @@ public class AssayConvUtil {
 	}
 	
 	
-	public static EAnalyzerType AssayTypetransfer(String type) {
-		if(type==Assay_type[0]) {
-			return EAnalyzerType.RAW_ASSAY;
-		}
-		else if(type==Assay_type[1]) {
-			return EAnalyzerType.QUALITATIVE_KIT;
-		}
-		else if(type==Assay_type[2]) {
-			return EAnalyzerType.QUANTITATIVE_KIT;
-		}
-		else if(type==Assay_type[3]) {
-			return EAnalyzerType.QUALITATIVE_PROTOCOL;
-		}
-		else if(type==Assay_type[4]) {
-			return EAnalyzerType.QUANTITATIVE_PROTOCOL;
-		}
-		else {
-			return null;
-		}
+	public static EAnalyzerType getAnalyzerType(String type) {	
+		if (null==type) return null;
+		
+		Optional<EAnalyzerType> optional = assayTypeMapping.entrySet().stream()
+		.filter(entry->type.equals(entry.getValue()))
+		.map(entry->entry.getKey())
+		.findFirst();
+		
+		return optional.isPresent()?optional.get():null;
 	}
-
 	
-	public static String EAnalyzerTypetransfer(EAnalyzerType type) {
-		if(type==EAnalyzerType.RAW_ASSAY)
-			return Assay_type[0];
-		else if(type==EAnalyzerType.QUALITATIVE_KIT)
-			return Assay_type[1];
-		else if(type==EAnalyzerType.QUANTITATIVE_KIT)
-			return Assay_type[2];
-		else if(type==EAnalyzerType.QUALITATIVE_PROTOCOL)
-			return Assay_type[3];
-		else if(type==EAnalyzerType.QUANTITATIVE_PROTOCOL)
-			return Assay_type[4];
-		else 
-			return null;
+	public static String getAnalyzerTypeName(EAnalyzerType type) {
+		return assayTypeMapping.getOrDefault(type,"");
+	}
+	
+	public static String[] getAnalyzerTypeNames() {
+		return assayTypeMapping.values().stream().toArray(String[]::new);
 	}
 	
 	public static void PanelTransferRecord(Panel Info, PanelRecord record) {
@@ -218,32 +186,67 @@ public class AssayConvUtil {
 		record.setStatusInfo((Info.getStatus()==EPanelStatus.READ_ONLY)?new String("Used"):new String(""));
 		for(PanelBead item : Info.getPanelBeads()) {
 			PanelInfo new_info = new PanelInfo();
-			//new_info.setCode(server.bead2PiCode(item.getBeadCode()));
 			new_info.setCode(item.getMaskId());
-			new_info.setType(EBeadTypeTransferString(item.getBeadType()));
+			new_info.setType(getPanelBeadTypeName(item.getBeadType()));
 			new_info.setTypeCode(item.getBeadType());
 			new_info.setDescription(item.getBeadDesc());
 			record.insertInfo(new_info);
 		}
  	}
 	
-	public static String EBeadTypeTransferString(EBeadType type) {
-		if(type==EBeadType.ANALYTE)
-			return Panel_BeadType[0];
-		else if(type==EBeadType.CONTROL)
-			return Panel_BeadType[1];
-		else if(type==EBeadType.BLANK)
-			return Panel_BeadType[2];
-		else
-			return null;
+	public static String getPanelBeadTypeName(EBeadType type) {
+		return panelBeadTypeMapping.getOrDefault(type, "");
 	}
 	
-	public static String EProtocolTypeTranserferString(EProtocolType type) {
-		if(type==EProtocolType.QUALITATIVE)
-			return Protocol_Type[0];
-		else if(type==EProtocolType.QUANTITATIVE)
-			return Protocol_Type[1];
-		else
-			return null;
+	public static String getProtocolTypeName(EProtocolType type) {
+		return protocolTypeMapping.getOrDefault(type, "");
+	}
+	
+	//#364 - v6/v7 coexistence 
+	//同一個beadcode可能代表不同版本的bead, 建立不同的key值區分
+	public static String buildBeadVersionKey(String beadcode, ERecognitionVersion version) {
+		return String.format("%s@@%s", beadcode, version.name());
+	}
+	//#364 - v6/v7 coexistence
+	public static String[] splitBeadVersionKey(String key) {
+		return key.split("@@");
+	}
+	
+	//#364 - v6/v7 coexistence
+	//根據bead版本分類
+	public static Map<ERecognitionVersion, List<Bead>> categorizeBeadByVersion(List<Bead> result, ERecognitionVersion wellVersion) {
+		Map<ERecognitionVersion, List<Bead>> retMap = new HashMap<>();
+		List<Bead> list = null;
+		for (Bead bead: result) {
+			//若well有明確指定版本，先以well版本為主，若為MIXED則以bead自身版本為主
+			switch(wellVersion)  {  
+			case MIXED:
+				ERecognitionVersion version = bead.getVersion();
+				if (null==version) {
+					version = ERecognitionVersion.V6;   //若此欄位為null，給予預設值v6
+					bead.setVersion(version);
+				}
+				list = retMap.get(version);
+				if (null==list) {
+					list = new ArrayList<>();
+					retMap.put(version, list);
+				}
+				list.add(bead);
+				break;
+			case V6:
+			case V7:
+				list = retMap.get(wellVersion);
+				if (null==list) {
+					list = new ArrayList<>();
+					retMap.put(wellVersion, list);
+				}
+				bead.setVersion(wellVersion); //避免此欄位為null
+				list.add(bead);
+				break;
+			default:
+				break;  			
+			}
+		}
+		return retMap;
 	}
 }

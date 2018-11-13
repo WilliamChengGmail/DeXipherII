@@ -24,6 +24,7 @@ import tirc.ma.dexipher_model.Log;
 import tirc.ma.dexipher_model.User;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.RBInfoGetType;
 import tirc.ma.reader.ReaderManager;
+import tirc.ma.service.model.PreLicense;
 
 public class LogSummary {
 	
@@ -72,6 +73,19 @@ public class LogSummary {
 			server.createLog(log);
 		})
 		.subscribe();
+	}
+	
+	public void importPreLicense(User loginuser, PreLicense prelic) {
+		createLog(ELogType.OPERATION, 
+				User.class.getPackage().getName(),
+				User.class.getSimpleName(),
+				EAction.IMPORT, 
+				loginuser.getID(),
+				String.format("%s imported a pre-license(%s, %s, %s)", 
+						loginuser.getAccount(), 
+						prelic.getCreator(),
+						prelic.getCompany(),
+						prelic.getUuid()));
 	}
 	
 	// Login Page

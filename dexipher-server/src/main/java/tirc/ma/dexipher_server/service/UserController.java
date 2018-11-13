@@ -58,6 +58,8 @@ public class UserController {
 		fields.setSpecimenID(map.get("specimenID"));
 		fields.setWell(map.get("well"));
 		fields.setWellType(map.get("wellType"));
+		fields.setDilution(map.get("dilution"));
+		fields.setScanType(map.get("scanType"));
 		return fields;
 	}
 	@RequestMapping(value = "", method = RequestMethod.POST)

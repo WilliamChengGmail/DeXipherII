@@ -20,6 +20,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -70,6 +71,8 @@ public class PictureDetailController implements IChildWindowContent {
     @FXML
 	private TableColumn<BeadInfoWrapper, String> mfiCol;
     @FXML
+	private TableColumn<BeadInfoWrapper, String> versionTableColumn; //#364 - v6/v7 coexistence
+    @FXML
     private Pane frameImagePane;
     
     private ObservableList<BeadInfoWrapper> beadWrapperList;
@@ -91,6 +94,8 @@ public class PictureDetailController implements IChildWindowContent {
 		registerAction_frameImagePane();
 		registerAction_selectAllChkBox();
 		registerAction_imageTypeGroup();
+		
+		piCodeTable.setPlaceholder(new Label(""));
 	}
 
 	public void resizeMark(BeadInfoWrapper wrapper) {
@@ -116,7 +121,7 @@ public class PictureDetailController implements IChildWindowContent {
 				
 	}
 	
-	private BeadInfoWrapper createBeadInfoWrapper(Bead bead, CalibrationParameter calibParam, ERecognitionVersion beadVersion) {
+	private BeadInfoWrapper createBeadInfoWrapper(Bead bead, CalibrationParameter calibParam, ERecognitionVersion wellVersion) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 
 		BeadInfoWrapper wrapper = new BeadInfoWrapper();
@@ -128,9 +133,12 @@ public class PictureDetailController implements IChildWindowContent {
 		double calib_mfi = calibParam.calibrate(mfi);
 		wrapper.setMfiValue((int)calib_mfi);
 		
-		String piCode = server.bead2PiCode(bead.getBeadCode(), beadVersion);
+		String piCode = server.bead2PiCode(bead.getBeadCode(), bead.getVersion()); //#364 - v6/v7 coexistence
 		wrapper.setPiCode(piCode);
 		wrapper.setPos(bead.getBeadIdx());
+		
+		//#364 - v6/v7 coexistence
+		wrapper.setVersion(bead.getVersion().name());
 	
 		Rectangle mark = wrapper.getMark();
 
@@ -141,7 +149,7 @@ public class PictureDetailController implements IChildWindowContent {
 		return wrapper;
 	}
 	
-	public void setFrameData(String rawAssayId, int wellIdx, int frameIdx, CalibrationParameter calibParam, ERecognitionVersion beadVersion, Map<String, List<Bead>> beadData) {
+	public void setFrameData(String rawAssayId, int wellIdx, int frameIdx, CalibrationParameter calibParam, ERecognitionVersion wellVersion, Map<String, List<Bead>> beadData) {
 		this.rawAssayId = rawAssayId;
 		this.wellIdx = wellIdx;
 		this.frameIdx = frameIdx;
@@ -149,58 +157,13 @@ public class PictureDetailController implements IChildWindowContent {
 		beadData.forEach((beadId, beads)->{
 			for (Bead bead: beads) {
 				if (bead.getFrameIdx()==frameIdx) {
-					BeadInfoWrapper beadWrapper = createBeadInfoWrapper(bead, calibParam, beadVersion);
+					BeadInfoWrapper beadWrapper = createBeadInfoWrapper(bead, calibParam, wellVersion);
 					beadWrapperList.add(beadWrapper);		
 				}
 			}
 		});
 		brImageButton.setSelected(true);
 	}
-	
-/***************************************
-	public void setFrameData(String rawAssayId, FrameScanResult frameResult, CalibrationParameter calibParam, BeadTypeEnum beadType, Map<Integer, List<BeadInfo>> filteredResult) {
-		
-		this.rawAssayId = rawAssayId;
-		this.frameResult = frameResult;
-		this.calibParam = calibParam;
-
-		ServerManager server = UICoordinator.getInstance().getServerManager();
-		
-		List<BeadInfo> beads = null; 
-		
-		if (null==filteredResult) {
-			beads = frameResult.getResult();
-		} else {
-			beads = new ArrayList<>();
-			for (List<BeadInfo> beadList: filteredResult.values()) {
-				for (BeadInfo bead: beadList) {
-					if (frameResult.getIdx()==bead.getFrameIdx()) {
-						beads.add(bead);
-					}
-				}
-			}
-		}
-		
-		for (BeadInfo bead: beads) {
-			
-			BeadInfoWrapper wrapper = new BeadInfoWrapper(bead);
-			
-			String piCode = server.bead2PiCode(String.valueOf(bead.getId()), beadType);
-			wrapper.setPiCode(piCode);
-
-			Rectangle mark = wrapper.getMark();
-
-			frameImagePane.getChildren().add(mark);
-			
-			beadWrapperList.add(wrapper);			
-			
-			registerAction_beadInfoWrapper(wrapper);			
-		}
-		
-		brImageButton.setSelected(true);
-		
-	}
-************************************/
 	
 	private void resizeFrameImage() {		
 		
@@ -255,6 +218,9 @@ public class PictureDetailController implements IChildWindowContent {
 		
 		//mfiCol.textProperty().setValue("MFI");
 		mfiCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().getMfiValue())));
+		
+		//#364 - v6/v7 coexistence
+		versionTableColumn.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().getVersion())));
 		
 		beadWrapperList = FXCollections.observableArrayList(new ArrayList<BeadInfoWrapper>());		
 		piCodeTable.setItems(beadWrapperList);
@@ -330,7 +296,7 @@ public class PictureDetailController implements IChildWindowContent {
 			} else {
 				is = server.getFrameImage(rawAssayId, wellIdx, frameIdx, EFrameType.WL);
 			}
-			frameImageView.setImage( new Image(is));			
+			if (null != is) frameImageView.setImage( new Image(is));			
 		});
 	}
 	
@@ -348,7 +314,8 @@ public class PictureDetailController implements IChildWindowContent {
     	private int pos = 0;
 		private long cx=0;
 		private long cy=0;
-    	
+		private String version = "";  //#364 - v6/v7 coexistence
+    	 
     	public BeadInfoWrapper() {
     		mark.setFill(null);
     		mark.setStroke(Color.RED);
@@ -404,6 +371,14 @@ public class PictureDetailController implements IChildWindowContent {
 
 		public void setPos(int pos) {
 			this.pos = pos;
+		}
+		 //#364 - v6/v7 coexistence
+		public String getVersion() {
+			return version;
+		}
+		
+		public void setVersion(String version) {
+			this.version = version;
 		}
     }
 

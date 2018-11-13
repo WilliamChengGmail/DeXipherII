@@ -1,8 +1,42 @@
-=====================================================
+﻿=====================================================
 DEXIPHER2-CLIENT
 =====================================================
 
 HISTORY
+-----------------------------------------------------
+Release v1.7.10.13
+-----------------------------------------------------
+DATE: 2018-11-01  
+CHANGES:
+* #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
+
+-----------------------------------------------------
+Release v1.7.10.12
+-----------------------------------------------------
+DATE: 2018-10-24  
+CHANGES:
+* #360: [CR] add the dilution field of sample for quantitative protocol
+* #362: [CR] add the radius field of protocol
+* #363: [CR] implement new prelicense handle flow
+* #364: [CR] the coexistence for bead different versions (v6/v7)
+* #365: support V7 KitEnc file 
+* #366: fix the incorrect sample well data in the sample information sheet of the excel report
+* #367: keep the previous sorting rule of the assay table in report 
+* #368: fix the misalignment between the header and content in the UI table
+
+-----------------------------------------------------
+Release v1.6.9.11  
+-----------------------------------------------------
+DATE: 2018-10-02  
+CHANGES:
+* update camera v0.66.0.3: enhance stability 
+* fix #356: 當app log exception message後，導致UI search log時，無法搜尋到任何log訊息 
+* fix #357: 使用錯誤的api command，導致錯誤，將此錯誤寫入log後，UI search log時，無法搜尋到任何log
+* fix #358: session給了一個錯誤值，但HTTP return code會回傳200 OK，然後body是JSON error string
+* fix #359: 尋找圖檔過程中, 發生系統找不到路徑，打開資料庫工具, 裡面是繁體中文正常顯示 (detail欄位的內容)，但是在DeXipherII視窗裡面, 變成亂碼
+* fix #361: 在UI中的欄位輸入中文時，可能導致server錯誤
+
+
 -----------------------------------------------------
 Release v1.6.9.10  
 -----------------------------------------------------

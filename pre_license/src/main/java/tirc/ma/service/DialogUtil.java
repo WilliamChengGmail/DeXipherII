@@ -4,9 +4,13 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Optional;
 
+import javafx.beans.binding.Bindings;
+import javafx.concurrent.Task;
+import javafx.scene.Cursor;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.GridPane;
@@ -84,4 +88,28 @@ public class DialogUtil {
 			alert.show();
 	}	
 
+	
+    // creates the Alert and necessary controls to observe the task
+    public static Alert createProgressAlert(Task<?> task) {
+        Alert alert = new Alert(Alert.AlertType.NONE);
+
+        alert.titleProperty().bind(task.titleProperty());
+        alert.contentTextProperty().bind(task.messageProperty());
+
+        ProgressIndicator pIndicator = new ProgressIndicator();
+        pIndicator.progressProperty().bind(task.progressProperty());
+        alert.setGraphic(pIndicator);
+
+        alert.getDialogPane().getButtonTypes().add(ButtonType.OK);
+        alert.getDialogPane().lookupButton(ButtonType.OK)
+                .disableProperty().bind(task.runningProperty());
+
+        alert.getDialogPane().cursorProperty().bind(
+                Bindings.when(task.runningProperty())
+                    .then(Cursor.WAIT)
+                    .otherwise(Cursor.DEFAULT)
+        );
+
+        return alert;
+    }
 }

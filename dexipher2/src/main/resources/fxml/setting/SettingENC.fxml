@@ -25,6 +25,7 @@
                     <columns>
                       <TableColumn fx:id="tc_importtime" prefWidth="-1.0" text="Import Time" />
                       <TableColumn fx:id="tc_expirationdata" minWidth="0.0" prefWidth="-1.0" text="Expiration Data" />
+                        <TableColumn fx:id="versionTableColumn" prefWidth="75.0" text="Version" />
                         <TableColumn fx:id="tc_kitname" prefWidth="-1.0" text="Kit Name" />
                         <TableColumn fx:id="tc_lotno" prefWidth="-1.0" text="Lot No." />
                     </columns>

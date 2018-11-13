@@ -60,7 +60,9 @@ public class KitEncConfirmController implements IChildWindowContent {
 
     @FXML
     private TableColumn<KitEncChoiceItem, Integer> tcol_options;
-
+   
+    @FXML
+    private TableColumn<KitEncChoiceItem, String> versionTableColumn;  //#364 - v6/v7 coexistence
 
     @FXML
     private Button btn_confirm;
@@ -84,11 +86,11 @@ public class KitEncConfirmController implements IChildWindowContent {
 
 	private void init_language() {
 		lb_title.textProperty().bind(I18N.createStringBinding("kit_confirm.information"));
-		//tcol_kitName.textProperty().bind(I18N.createStringBinding("kit_confirm.col.kit"));
-		//tcol_lotNumber.textProperty().bind(I18N.createStringBinding("kit_confirm.col.lot_number"));
-		tcol_sample.textProperty().set("Sample"); //TODO
+		tcol_sample.textProperty().bind(I18N.createStringBinding("kit_confirm.col.sample"));
 		tcol_wells.textProperty().bind(I18N.createStringBinding("kit_confirm.col.wells"));
-		tcol_options.textProperty().set("Kit-Lot Number"); //TODO
+		tcol_options.textProperty().bind(I18N.createStringBinding("kit_confirm.col.kit_lot_number"));
+		//#364 - v6/v7 coexistence
+		versionTableColumn.textProperty().bind(I18N.createStringBinding("kit_confirm.col.version")); 
 		btn_confirm.textProperty().bind(I18N.createStringBinding("kit_confirm.confirm_btn"));
 		btn_cancel.textProperty().bind(I18N.createStringBinding("kit_confirm.cancel_btn"));		
 	}
@@ -157,6 +159,7 @@ public class KitEncConfirmController implements IChildWindowContent {
 		tcol_wells.setCellValueFactory(v->v.getValue().wellsProperty());
 		tcol_options.setCellValueFactory(v->v.getValue().indexProperty().asObject()); // value
 		tcol_options.setCellFactory(c->new LotNumbersValueCell()); // how to render
+		versionTableColumn.setCellValueFactory(v->v.getValue().versionProperty()); //#364 - v6/v7 coexistence
 		tbl_kit.setItems(kitEncTableData);
 	}
 		

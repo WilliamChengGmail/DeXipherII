@@ -3,13 +3,13 @@ package tirc.ma.dexipher2.views.info;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.components.table.TableUtils;
 import tirc.ma.dexipher2.tools.Advapi32Date;
 import tirc.ma.dexipher2.tools.CpuID;
 import tirc.ma.dexipher2.tools.DialogUtil;
-import tirc.ma.dexipher2.tools.LicenseInfo;
-import tirc.ma.dexipher2.tools.LicenseListWrapper;
 import tirc.ma.dexipher2.tools.LocalLicense;
-import tirc.ma.dexipher2.tools.LocalLicenseWrapper;
+import tirc.ma.dexipher2.tools.LocalLicenseCheck;
+import tirc.ma.dexipher2.tools.LogSummary;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
@@ -24,27 +24,20 @@ import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.RBInfoGetType;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.ReaderModel;
 import tirc.ma.reader.ReaderManager;
+import tirc.ma.service.model.PreLicense;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.StringWriter;
-import java.nio.charset.StandardCharsets;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.prefs.Preferences;
-
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.Marshaller;
-import javax.xml.bind.Unmarshaller;
-
+import java.util.HashMap;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.google.gson.Gson;
 
 import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
@@ -54,12 +47,16 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.geometry.Orientation;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -89,23 +86,16 @@ public class SystemLogController extends WorkspaceController {
 	// the data as an observable list of Assay Record
     private ObservableList<LogInfo> LogInfoRecord = FXCollections.observableArrayList();
     private ObservableList<ErrorInfo> ErrorInfoRecord = FXCollections.observableArrayList();
-    private ObservableList<LicenseInfo> LicenseInfoRecord = FXCollections.observableArrayList();
+    private ObservableList<PreLicense> LicenseInfoRecord = FXCollections.observableArrayList(); //#363 - new pre-license flow 
 	
 	private ObservableList<String> Type_list = FXCollections.observableArrayList();
-    //private ObservableList<String> Source_list = FXCollections.observableArrayList();
     private ObservableList<String> Action_list = FXCollections.observableArrayList();
     private ObservableList<String> DexipherSN_list = FXCollections.observableArrayList();
     private ObservableList<String> InstrumentSN_list = FXCollections.observableArrayList();
     private ObservableList<String> UserName_list = FXCollections.observableArrayList();
     
     private String[] Type_Items = new String[] {"Operation", "Hardware Error", "Software Error"};
-    /*
-    private String[] Source_Items = new String[] {"Protocol", "Panel", "Assay", "Calibration", "Account", "Setting"};
-    private String[] Action_Items = new String[] {"Insert", "Update", "Delete", "Import", "Export", "Run", "Calibrate",
-			"Login", "Logout", "Apply_Protocol", "Permission", "Report", "Export Excel",
-			"Save", "Create", "Cancel", "Clone", "Modify", "Change", "Stop", "Resume", "Pause"};
-    */
-    //private String LoadLicenseFileKey = "PMS1_Test_Key";
+
     private String LocalLicensePath = DeXipherSettings.HOME_PATH + File.separator + "license" + File.separator + "dexipher2.lic";
     private String LicenseFolderPath = DeXipherSettings.HOME_PATH + File.separator + "license";
 	
@@ -324,25 +314,25 @@ public class SystemLogController extends WorkspaceController {
     private VBox vb_license;
     
     @FXML
-    private TableView<LicenseInfo> tb_license;
+    private TableView<PreLicense> tb_license;   //#363 - new pre-license flow 
 
     @FXML
-    private TableColumn<LicenseInfo, String> tc_licensename;
+    private TableColumn<PreLicense, String> tc_licenseCreator; //#363 - new pre-license flow
     
     @FXML
-    private TableColumn<LicenseInfo, String> tc_licenseswname;
+    private TableColumn<PreLicense, String> tc_licenseCompany; //#363 - new pre-license flow 
     
     @FXML
-    private TableColumn<LicenseInfo, String> tc_licenseversion;
+    private TableColumn<PreLicense, String> tc_licenseswname; //#363 - new pre-license flow 
     
     @FXML
-    private TableColumn<LicenseInfo, String> tc_licensetype;
+    private TableColumn<PreLicense, String> tc_licenseversion; //#363 - new pre-license flow 
     
     @FXML
-    private TableColumn<LicenseInfo, Number> tc_licensenumber;
+    private TableColumn<PreLicense, String> tc_licensetype; //#363 - new pre-license flow 
     
     @FXML
-    private TableColumn<LicenseInfo, LocalDateTime> tc_licensedate;
+    private TableColumn<PreLicense, LocalDateTime> tc_licensedate; //#363 - new pre-license flow 
     
     @FXML
     private Button btn_load;
@@ -352,7 +342,6 @@ public class SystemLogController extends WorkspaceController {
     
     private ClientMonitorController clientMonitorController;
     
-    private String preLicenseFilePath = "";
     
     @FXML
     private void initialize() {
@@ -368,8 +357,6 @@ public class SystemLogController extends WorkspaceController {
     	loadMonitorPage();
     	
     	// limit length for text field
-    	//UICoordinator.getInstance().registTextFeildWordLimit(tf_datefrom, UICoordinator.getInstance().DateTextFeildWordLimitSize);
-    	//UICoordinator.getInstance().registTextFeildWordLimit(tf_dateend, UICoordinator.getInstance().DateTextFeildWordLimitSize);
     	UICoordinator.getInstance().registTextFeildWordLimit(tf_id, UICoordinator.getInstance().normalTextFeildWordLimitSize);
     	UICoordinator.getInstance().registTextFeildWordLimit(tf_detail, UICoordinator.getInstance().normalTextFeildWordLimitSize);
     	UICoordinator.getInstance().registTextFeildWordLimit(tf_sourceid, UICoordinator.getInstance().normalTextFeildWordLimitSize);
@@ -410,7 +397,7 @@ public class SystemLogController extends WorkspaceController {
     	lb_swversion.textProperty().bind(I18N.createStringBinding("systemlog.software_version_label"));
     	lb_lictype.textProperty().bind(I18N.createStringBinding("systemlog.license_type_label"));
     	lb_dexiphername.textProperty().bind(I18N.createStringBinding("systemlog.dexipher_name_label"));
-    	lb_readerversion.textProperty().bind(I18N.createStringBinding("systemlog.reader_version_label")); //TODO
+    	lb_readerversion.textProperty().bind(I18N.createStringBinding("systemlog.reader_version_label")); 
     	
     	tab_log.textProperty().bind(I18N.createStringBinding("systemlog.log_tab"));
     	dp_datefrom.promptTextProperty().bind(I18N.createStringBinding("systemlog.datefrom_textfeild"));
@@ -444,11 +431,11 @@ public class SystemLogController extends WorkspaceController {
     	tc_errorresolution.textProperty().bind(I18N.createStringBinding("systemlog.resolution_tablecolumn"));
     	
     	tab_license.textProperty().bind(I18N.createStringBinding("systemlog.license_generator_tab"));
-    	tc_licensename.textProperty().bind(I18N.createStringBinding("systemlog.license_name_tablecolumn"));
+    	tc_licenseCreator.textProperty().bind(I18N.createStringBinding("systemlog.license_creator_tablecolumn"));  //#363 - new pre-license flow 
+    	tc_licenseCompany.textProperty().bind(I18N.createStringBinding("systemlog.license_company_tablecolumn"));  //#363 - new pre-license flow 
     	tc_licenseswname.textProperty().bind(I18N.createStringBinding("systemlog.lic_software_name_tablecolumn"));
     	tc_licenseversion.textProperty().bind(I18N.createStringBinding("systemlog.lic_version_tablecolumn"));
     	tc_licensetype.textProperty().bind(I18N.createStringBinding("systemlog.lic_type_tablecolumn"));
-    	tc_licensenumber.textProperty().bind(I18N.createStringBinding("systemlog.lic_number_tablecolumn"));
     	tc_licensedate.textProperty().bind(I18N.createStringBinding("systemlog.lic_date_tablecolumn"));
     	btn_load.textProperty().bind(I18N.createStringBinding("systemlog.load_btn"));
     	btn_generate.textProperty().bind(I18N.createStringBinding("systemlog.generate_btn"));
@@ -459,29 +446,6 @@ public class SystemLogController extends WorkspaceController {
     
     private void UI_TabAboutSetting_init() {
     	
-    	//
-    	//ahpane_about.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
-    	//ahpane_about.setStyle("-fx-border-color: grey;");
-    	//ahpane_about.setStyle("-fx-border-color: lightgrey; -fx-border-width:0 1 1 1;");
-    	
-    	//
-    	//TitleBorder info_Border = new TitleBorder();
-    	//info_Border.titleProperty().bind(I18N.createStringBinding("systemlog.information_border"));
-    	//info_Border.setContent(infoPane,0);
-    	//infoRootPane.getChildren().add(info_Border);
-    	
-    	//tp_systemInfo.textProperty().bind(I18N.createStringBinding("systemlog.information_border"));
-    	
-    	//
-		//AnchorPane.setLeftAnchor(info_Border, 30.0);
-		//AnchorPane.setTopAnchor(info_Border, 15.0);
-		
-		//
-		//AnchorPane.setRightAnchor(gd_table, 0.0);
-		//AnchorPane.setLeftAnchor(gd_table, 20.0);
-		//AnchorPane.setBottomAnchor(gd_table, 10.0);
-		//AnchorPane.setTopAnchor(gd_table, 10.0);
-		
     }
     
     public void updateSystemInfo() {
@@ -547,22 +511,7 @@ public class SystemLogController extends WorkspaceController {
     }
     
     private void UI_LogSetting_init() {
-    	
-    	//
-    	//ahpane_log.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
-    	//ahpane_log.setStyle("-fx-border-color: grey;");
-    	//ahpane_log.setStyle("-fx-border-color: lightgrey; -fx-border-width:0 1 1 1;");
-    	
-    	//
-    	//TitleBorder logbar_Border = new TitleBorder();
-    	//logbar_Border.titleProperty().bind(I18N.createStringBinding("systemlog.filter_border"));
-    	//logbar_Border.setContent(ahpane_bar,0);
-    	//gd_logroot.add(logbar_Border,0,0);
-    	
-    	//
-    	//AnchorPane.setRightAnchor(gd_bar, 10.0);
-		//AnchorPane.setLeftAnchor(gd_bar, 10.0);
-    	
+
     	logFilterPane.textProperty().bind(I18N.createStringBinding("systemlog.filter_border"));
     	
     	//
@@ -580,28 +529,8 @@ public class SystemLogController extends WorkspaceController {
     	tf_id.pseudoClassStateChanged(errorCss, false);
     	
     	//
-    	//cb_type.prefWidthProperty().bind(ahpane_log.widthProperty().divide(6));
-    	//cb_source.prefWidthProperty().bind(ahpane_log.widthProperty().divide(6));
-    	//cb_action.prefWidthProperty().bind(ahpane_log.widthProperty().divide(6));
-    	//cb_username.prefWidthProperty().bind(ahpane_log.widthProperty().divide(6));
-    	//tf_sourceid.prefWidthProperty().bind(ahpane_log.widthProperty().divide(6));
-    	//tf_detail.prefWidthProperty().bind(ahpane_log.widthProperty().divide(6));
-    	
-    	//
-    	//dp_datefrom.prefWidthProperty().bind(ahpane_log.widthProperty().divide(8));
-    	//dp_dateto.prefWidthProperty().bind(ahpane_log.widthProperty().divide(8));
-    	//tf_id.prefWidthProperty().bind(ahpane_log.widthProperty().divide(5));
-    	//cb_instrumentsn.prefWidthProperty().bind(ahpane_log.widthProperty().divide(5));
-    	//cb_dexiphersn.prefWidthProperty().bind(ahpane_log.widthProperty().divide(5));
-    	//btn_search.prefWidthProperty().bind(ahpane_log.widthProperty().divide(8));
-    	//btn_reset.prefWidthProperty().bind(ahpane_log.widthProperty().divide(8));
-    	
-    	//
     	cb_type.setItems(Type_list);
     	Type_list.addAll(Type_Items);
-    	
-    	//cb_source.setItems(Source_list);
-    	//Source_list.addAll(Source_Items);
     	
     	cb_action.setItems(Action_list);
     	
@@ -694,12 +623,7 @@ public class SystemLogController extends WorkspaceController {
     }
     
     private void UI_ErrorInfoSetting_init() {
-    	
-    	//
-    	//ahpane_errorcode.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
-    	//ahpane_errorcode.setStyle("-fx-border-color: grey;");
-    	//ahpane_errorcode.setStyle("-fx-border-color: lightgrey; -fx-border-width:0 1 1 1;");
-    	
+
     	//
     	tb_errortable.setPlaceholder(new Label(""));
     	tb_errortable.setItems(ErrorInfoRecord);
@@ -711,33 +635,43 @@ public class SystemLogController extends WorkspaceController {
     }
     
     private void UI_LicenseInfoSetting_init() {
-    	
-    	//
-    	//ahpane_license.setStyle("-fx-border-color: lightgrey; -fx-border-width:0 1 1 1;");
-    	
     	//
     	tb_license.setPlaceholder(new Label(""));
     	tb_license.setItems(LicenseInfoRecord);
 
-    	//
-    	tc_licensename.setCellValueFactory(cellData -> cellData.getValue().LicenseNameProperty());
-    	tc_licenseswname.setCellValueFactory(cellData -> cellData.getValue().SwNameProperty());
-    	tc_licenseversion.setCellValueFactory(cellData -> cellData.getValue().SwVersionProperty());
-    	tc_licensetype.setCellValueFactory(cellData -> cellData.getValue().TypeProperty());
-    	tc_licensedate.setCellValueFactory(cellData -> cellData.getValue().DateProperty());
-    	tc_licensenumber.setCellValueFactory(cellData -> cellData.getValue().NumberProperty());
+    	//#363 - new pre-license flow 
+    	tc_licenseCreator.setCellValueFactory(new PropertyValueFactory("creator"));
+    	tc_licenseCompany.setCellValueFactory(new PropertyValueFactory("company"));
+    	tc_licenseswname.setCellValueFactory(new PropertyValueFactory("swName"));
+    	tc_licenseversion.setCellValueFactory(new PropertyValueFactory("swVersion"));
+    	tc_licensetype.setCellValueFactory(new PropertyValueFactory("type"));
+    	tc_licensedate.setCellValueFactory(new PropertyValueFactory("date"));
     	
-    	tc_licensenumber.setVisible(false);
     	
     	//
     	registLoadBtn();
     	registGenerateBtn();
+    	
+    	btn_generate.setDisable(true);
+    	JavaFxObservable.valuesOf(tb_license.getSelectionModel().selectedItemProperty())
+    	.doOnNext(item->{
+    		btn_generate.setDisable(false);
+    	})
+    	.subscribe();
+    	
+    	JavaFxObservable.emitOnChanged(this.LicenseInfoRecord)
+    	.doOnNext(list->{
+    		if (list.isEmpty()) {
+    			btn_generate.setDisable(true);
+    		}
+    	})
+    	.subscribe();
+    	
     }
     
     //
     private void registSearchBtn() {
     	JavaFxObservable.actionEventsOf(btn_search)
-    	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
     		logInfo_Search();
 		})
@@ -762,7 +696,8 @@ public class SystemLogController extends WorkspaceController {
     		cb_action.getSelectionModel().clearSelection();
     		cb_dexiphersn.getSelectionModel().clearSelection();
     		cb_instrumentsn.getSelectionModel().clearSelection();
-		})
+    		
+    	})
 		.subscribe();
     }
     
@@ -772,6 +707,10 @@ public class SystemLogController extends WorkspaceController {
     	.doOnNext((ae)->{
     		loadPreLicenseInfo();
 		})
+    	.doOnError(ex->{
+    		DeXipherUtil.logAndShowErrorDialog(logger, "failed to load the pre-license", ex);
+    	})
+    	.retry()    	
 		.subscribe();
     }
     
@@ -781,6 +720,10 @@ public class SystemLogController extends WorkspaceController {
     	.doOnNext((ae)->{
     		generateLocalLicense();
 		})
+    	.doOnError(ex->{
+    		DeXipherUtil.logAndShowErrorDialog(logger, "failed to generate the local license", ex);
+    	})
+    	.retry()
 		.subscribe();
     }
     
@@ -810,43 +753,7 @@ public class SystemLogController extends WorkspaceController {
     		return null;
     }
 
-    private Boolean DateFormatCheck(String Str_date) {
-    	if(Str_date.length()==0) {
-    		return true;
-    	}
-    	else if(Str_date.length()!=8) {
-    		return false;
-    	}
-    	else {
-    		try {
-    			StrtoLocalDate(Str_date);
-    			return true;
-    		}
-    		catch (DateTimeException e) {
-    			return false;
-    		}
-    	}
-    }
-    
     private void logInfo_Search() {
-    	
-    	/*
-    	if(!DateFormatCheck(tf_datefrom.getText())) {
-			tf_datefrom.setStyle("-fx-control-inner-background: lightcoral;");
-			if(!DateFormatCheck(tf_dateend.getText()))
-				tf_dateend.setStyle("-fx-control-inner-background: lightcoral;");
-		}
-		else if(!DateFormatCheck(tf_dateend.getText())) {
-			tf_dateend.setStyle("-fx-control-inner-background: lightcoral;");
-		}
-		else {
-			// clear
-			tf_datefrom.setStyle("-fx-control-inner-background: white;");
-			tf_dateend.setStyle("-fx-control-inner-background: white;");
-
-			
-		}
-    	*/
     	
     	//
 		String nickname = tf_id.getText().isEmpty()?null:tf_id.getText();
@@ -876,15 +783,29 @@ public class SystemLogController extends WorkspaceController {
     	LogInfoRecord.clear();
 
     	//
-    	Observable.fromIterable(server.findByFilterLog(readerSN, dexipherSN, transtoELogType(type), 
+    	Observable.just(1)
+    	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
+    	.observeOn(Schedulers.io())
+    	.map(n->server.findByFilterLog(readerSN, dexipherSN, transtoELogType(type), 
     			  "", source,
     			  transtoEAction(action), detail, userName, 
-    			  dp_datefrom.getValue(), dp_dateto.getValue(), nickname, sourceID))  
-    	.subscribeOn(Schedulers.io())
+    			  dp_datefrom.getValue(), dp_dateto.getValue(), nickname, sourceID))
+    	.flatMap(Observable::fromIterable)
 		.observeOn(JavaFxScheduler.platform())
-    	.subscribe(resp->{
-    		logInfoRecord_Add(resp);
-    	});
+		.doOnNext(this::logInfoRecord_Add)
+		.doOnComplete(()->{
+			UICoordinator.getInstance().hideWaitingMasker();
+		})
+		.doFinally(()->{
+			//#368 - 在表格中，有時表頭與內容沒有對齊的現象
+			TableUtils.refreshTable(this.tb_table,50);
+		})
+		.doOnError(ex->{    
+			UICoordinator.getInstance().hideWaitingMasker();
+        	DeXipherUtil.logAndShowErrorDialog(logger,null,ex);
+		})
+    	.subscribe();
+
     }
     
     private void initUserList() {
@@ -914,12 +835,12 @@ public class SystemLogController extends WorkspaceController {
 		});
     }
     
-    private void loadPreLicenseInfo() {
+    private void loadPreLicenseInfo() throws IOException {
     	
     	FileChooser fileChooser = new FileChooser();
 
         // Set extension filter
-        FileChooser.ExtensionFilter extFilter = new FileChooser.ExtensionFilter("License files (*.lic)", "*.lic");      
+        FileChooser.ExtensionFilter extFilter = new FileChooser.ExtensionFilter("Pre-License Files (*.plic)", "*.plic");      
         fileChooser.getExtensionFilters().add(extFilter);
         
         // Set initial Directory Path
@@ -927,207 +848,118 @@ public class SystemLogController extends WorkspaceController {
         fileChooser.setInitialDirectory(defaultDirectory);
         
         // Set Title
-        fileChooser.setTitle("Select File Path");
+        fileChooser.setTitle("Select a pre-license File");
 
         // Show save file dialog
         File file = fileChooser.showOpenDialog(UICoordinator.getInstance().getMainStage());
         
         if (file != null) {
             // Make sure it has the correct extension
-            if (!file.getPath().endsWith(".lic")) {
-                file = new File(file.getPath() + ".lic");
+            if (!file.getPath().endsWith(".plic")) {
+                file = new File(file.getPath() + ".plic");
             }
             loadLicenseDataformFile(file);
         }
     }
     
-	private void loadLicenseDataformFile(File file) {
-		try {
-			// File read
-			BufferedReader buf_read = new BufferedReader(new FileReader(file.getPath()));
-			String str_tmp = buf_read.readLine();
-			buf_read.close();
+    private HashMap<PreLicense, String> preLicenseFileMap = new HashMap<>();
+    
+    private PreLicense findExistedPreLicense(String path) {
+    	Set<PreLicense> preLicenses = preLicenseFileMap.keySet();
+    	
+    	for (PreLicense prelic: preLicenses) {
+    		String prelicPath = preLicenseFileMap.get(prelic);
+    		if (path.equals(prelicPath)) return prelic;
+    	}
+    	
+    	return null;
+    }
+    
+	private void loadLicenseDataformFile(File file) throws IOException {
 
-			// Decrypt
-			String text_file = CryptoUtil.decrypt(str_tmp);
-			logger.debug("pre license: {}", text_file);
-
-			// Save the load path
-			setLicenseFilePath(file);
-
-			//
-			JAXBContext context = JAXBContext.newInstance(LicenseListWrapper.class);
-			Unmarshaller um = context.createUnmarshaller();
-
-			InputStream stream = new ByteArrayInputStream(text_file.getBytes(StandardCharsets.UTF_8.name()));
-			LicenseListWrapper wrapper = (LicenseListWrapper) um.unmarshal(stream);
-
-			LicenseInfoRecord.clear();
-			if (null==wrapper.getLicenses() || wrapper.getLicenses().isEmpty()) {
-				DialogUtil.showGenericDialog(AlertType.INFORMATION, "Information", null, "there is no license in the pre-license file");
-			} else {
-				LicenseInfoRecord.addAll(wrapper.getLicenses());
-			}
-
-		} catch (Exception e) {
-			DeXipherUtil.logAndShowErrorDialog(logger, "failed to load license file", e);
+		String path = file.getPath();
+		PreLicense prelic = findExistedPreLicense(path);
+		
+		if (null==prelic) {
+			String msg = CryptoUtil.decryptFile(path);
+			logger.debug("pre license: {}", msg);
+			Gson gson = new Gson();
+			prelic = gson.fromJson(msg, PreLicense.class);
+			LicenseInfoRecord.add(prelic);
+			// keep pre-license & file path relation
+			preLicenseFileMap.put(prelic, path);
+		} else {
+			DialogUtil.showGenericDialog(AlertType.WARNING, I18N.get("dialog.title.warn"), null, I18N.get("dialog.content.prelicense_existed"));
+			this.tb_license.getSelectionModel().select(prelic);
 		}
 	}
-	
-	
-    private void setLicenseFilePath(File file) {
-    	preLicenseFilePath = file.getPath();
-    }
-    
-    
-    private File getLicenseFilePath() {
-    	return new File(preLicenseFilePath);
-    }
-    
-	
-    private void generateLocalLicense() {
-    	
-    	LicenseInfo selectedLicense = tb_license.getSelectionModel().getSelectedItem();
-    	
-    	if(selectedLicense!=null) {
-    		if(checkValidDateforLicense(selectedLicense.getDate(), 7)) {
-    		
-    			/*
-    			FileChooser fileChooser = new FileChooser();
 
-    			// Set extension filter
-    			FileChooser.ExtensionFilter extFilter = new FileChooser.ExtensionFilter("License files (*.lic)", "*.lic");      
-    			fileChooser.getExtensionFilters().add(extFilter);
-        
-    			// Set initial Directory Path
-    			File defaultDirectory = new File("c:/");
-    			fileChooser.setInitialDirectory(defaultDirectory);
-        
-    			// Set Title
-    			fileChooser.setTitle("Select File Path");
-
-    			// Show save file dialog
-    			File file = fileChooser.showSaveDialog(UICoordinator.getInstance().getMainStage());
-        		*/
-    			
-    			File file = new File(LocalLicensePath);
-    			
-    			if (file != null) {
-    				
-    				// Make sure it has the correct extension
-    				if (!file.getPath().endsWith(".lic")) {
-    					file = new File(file.getPath() + ".lic");
-    				}
-    				
-    				// Check the License Folder exist
-    				File LicenseFolder = new File(LicenseFolderPath);
-    				if(!LicenseFolder.exists()) {
-    					LicenseFolder.mkdir();
-    				}
-    				
-    				//
-    				saveLocallicensefile(selectedLicense,file);
-    			}
-    			
-    			// Delete Item or change the information
-    			tb_license.getItems().remove(tb_license.getSelectionModel().getSelectedIndex());
-    			resaveLicensesFile();
-    		}
-    		else {
-    			Alert alert = new Alert(AlertType.INFORMATION);
-    			alert.setTitle("Invalid License");
-    			alert.setHeaderText(null);
-    			alert.setContentText("The License you selected is out of date!!");
-
-    			alert.showAndWait();
-    		}
-    	} else {
-    	
-    		
-    	}
-    }
     
-    private boolean checkValidDateforLicense(LocalDateTime Origin_Date, int valid_day) {
+    //#363 - new pre-license flow
+	private void generateLocalLicense() throws IOException {
+
+		PreLicense prelic = tb_license.getSelectionModel().getSelectedItem();
+
+		if (prelic != null) {
+			if (!checkValidDateforLicense(prelic.getDate(), 7)) {
+				DialogUtil.showGenericDialog(AlertType.WARNING, I18N.get("dialog.title.warn"), null, I18N.get("dialog.content.prelicense_expired"));
+				return;
+			}
+
+			if (!checkPreLicenseInfo(prelic)) {
+				DialogUtil.showGenericDialog(AlertType.WARNING, I18N.get("dialog.title.warn"), null, I18N.get("dialog.content.prelicense_mismatch"));
+				return;
+			}
+			
+			saveLocallicensefile(prelic);
+			deletePreLicenseFile(prelic);
+			tb_license.getItems().remove(prelic);
+
+			// log to server
+			LogSummary serverLogger = UICoordinator.getInstance().getLogSummary();
+			serverLogger.importPreLicense(server.getLoginUser(), prelic);
+
+			DialogUtil.showGenericDialog(AlertType.INFORMATION, I18N.get("dialog.title.info"), null, I18N.get("dialog.content.prelicense_import_done"));
+			
+		}
+	}
+    
+    private void deletePreLicenseFile(PreLicense prelic) {
+		String path = preLicenseFileMap.get(prelic);
+		File file = new File(path);
+		file.delete();
+	}
+
+	private boolean checkValidDateforLicense(LocalDateTime Origin_Date, int valid_day) {
     	Advapi32Date obj_advapi = new Advapi32Date(Origin_Date, valid_day);
     	return obj_advapi.vaildDetectCheck();
     }
     
-    private void saveLocallicensefile(LicenseInfo lic_data, File file) {
-    	try {
-    		
-    		// Fill the Local License information
-    		LocalLicense Data = LocalLicenseSet(lic_data);
-    		
-    		// XML
-    		JAXBContext context = JAXBContext.newInstance(LocalLicenseWrapper.class);
-            Marshaller m = context.createMarshaller();
-            m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
-
-            // Wrapping license data.
-            LocalLicenseWrapper wrapper = new LocalLicenseWrapper();
-            wrapper.setLicense(Data);
-            
-            StringWriter out = new StringWriter();
-            m.marshal(wrapper, out);
-            String OutputText = out.toString();
-            
-            System.out.println(OutputText);
-            
-            // writer key setting
-            //String LocalLicense_Key = Data.getSwName() + Data.getVersion();
-            
-            WriteLicenseFile(file,OutputText);
-            
-    	} catch(Exception e) {
-    		
-    	}
+    private boolean checkPreLicenseInfo(PreLicense prelic) {
+    	return LocalLicenseCheck.validateSoftwareInfo(prelic, 
+    			"DeXipherII", 
+    			VersionInfo.getInstance().getItem(Item.VERSION));    	
     }
     
-    private LocalLicense LocalLicenseSet(LicenseInfo Data) {
-    	LocalLicense Data_new = new LocalLicense();
+    //#363 - new pre-license flow
+    private void saveLocallicensefile(PreLicense prelic) throws IOException {
+
+		// Check the License Folder exist
+		File folder = new File(LicenseFolderPath);
+		if(!folder.exists()) {
+			folder.mkdirs();
+		}
+		
+    	LocalLicense locallic = new LocalLicense();
+    	locallic.setPreLicense(prelic);
+    	locallic.setBindingInfo(CpuID.getCPU());
+    	locallic.setDate(LocalDateTime.now());
     	
-    	Data_new.setSwName(Data.getSWName());
-    	Data_new.setVersion(Data.getSwVersion());
-    	Data_new.setType(Data.getType());
-    	Data_new.setNumber(Data.getNumber());
-    	
-    	Data_new.setMACaddress(CpuID.getCPU());
-    	
-    	return Data_new;
-    }
-    
-    private void resaveLicensesFile() {
-    	try {
-            JAXBContext context = JAXBContext.newInstance(LicenseListWrapper.class);
-            Marshaller m = context.createMarshaller();
-            m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
-
-            // Wrapping our person data.
-            LicenseListWrapper wrapper = new LicenseListWrapper();
-            wrapper.setLicenses(LicenseInfoRecord);
-
-            StringWriter out = new StringWriter();
-            m.marshal(wrapper, out);
-            String OutputText = out.toString();
-            
-            File file = getLicenseFilePath();
-            
-            WriteLicenseFile(file,OutputText);
-
-        } catch (Exception e) { // catches ANY exception
-            logger.error("failed to save license file", e);
-        }
+    	Gson gson = new Gson();
+    	String msg = gson.toJson(locallic);
+    	CryptoUtil.encrypt(msg, this.LocalLicensePath);
     }
 
-    
-    private void WriteLicenseFile(File file, String out_text) {
-    	try{            
-            CryptoUtil.encrypt(out_text, file.getCanonicalPath());
-        }catch(IOException e){
-        	logger.error("failed to write license file", e);
-        }
-    }
-    
     //
     private ELogType transtoELogType(String type) {
     	if(type!=null) {
@@ -1161,57 +993,6 @@ public class SystemLogController extends WorkspaceController {
     		return new String("");
     	}
     }
-    /*********************************************************
-    private ESourceType transtoESourceType(String source) {
-    	if(source!=null) {
-	    	if(source.equals(Source_Items[0])) {
-	    		return ESourceType.PROTOCOL;
-	    	}
-	    	else if(source.equals(Source_Items[1])) {
-	    		return ESourceType.PANEL;
-	    	}
-	    	else if(source.equals(Source_Items[2])) {
-	    		return ESourceType.ASSAY;
-	    	}
-	    	else if(source.equals(Source_Items[3])) {
-	    		return ESourceType.CALIBRATION;
-	    	}
-	    	else if(source.equals(Source_Items[4])) {
-	    		return ESourceType.ACCOUNT;
-	    	}
-	    	else if(source.equals(Source_Items[5])) {
-	    		return ESourceType.SETTING;
-	    	}
-	    	else
-	    		return null;
-    	}
-    	else
-    		return null;
-    }
-    
-    private String transfromESourceType(ESourceType sourcetype) {
-    	if(sourcetype==ESourceType.PROTOCOL) {
-    		return Source_Items[0];
-    	}
-    	if(sourcetype==ESourceType.PANEL) {
-    		return Source_Items[1];
-    	}
-    	if(sourcetype==ESourceType.ASSAY) {
-    		return Source_Items[2];
-    	}
-    	if(sourcetype==ESourceType.CALIBRATION) {
-    		return Source_Items[3];
-    	}
-    	if(sourcetype==ESourceType.ACCOUNT) {
-    		return Source_Items[4];
-    	}
-    	if(sourcetype==ESourceType.SETTING) {
-    		return Source_Items[5];
-    	}
-    	else
-    		return new String("");
-    }
-    ****************************************************************/
     
     private EAction transtoEAction(String action) {
     	if (null==action || action.isEmpty()) return null;
@@ -1221,81 +1002,6 @@ public class SystemLogController extends WorkspaceController {
     	} catch (Exception e) {
     		return null;
     	}
-    	
-    	/*
-    	if(action!=null) {
-	    	if(action.equals(Action_Items[0])) {
-	    		return EAction.INSERT;
-	    	}
-	    	else if(action.equals(Action_Items[1])) {
-	    		return EAction.UPDATE;
-	    	}
-	    	else if(action.equals(Action_Items[2])) {
-	    		return EAction.DELETE;
-	    	}
-	    	else if(action.equals(Action_Items[3])) {
-	    		return EAction.IMPORT;
-	    	}
-	    	else if(action.equals(Action_Items[4])) {
-	    		return EAction.EXPORT;
-	    	}
-	    	else if(action.equals(Action_Items[5])) {
-	    		return EAction.RUN;
-	    	}
-	    	else if(action.equals(Action_Items[6])) {
-	    		return EAction.CALIBRATE;
-	    	}
-	    	else if(action.equals(Action_Items[7])) {
-	    		return EAction.LOGIN;
-	    	}
-	    	else if(action.equals(Action_Items[8])) {
-	    		return EAction.LOGOUT;
-	    	}
-	    	else if(action.equals(Action_Items[9])) {
-	    		return EAction.APPLY_PROTOCOL;
-	    	}
-	    	else if(action.equals(Action_Items[10])) {
-	    		return EAction.PERMISSION;
-	    	}
-	    	else if(action.equals(Action_Items[11])) {
-	    		return EAction.REPORT;
-	    	}
-	    	else if(action.equals(Action_Items[12])) {
-	    		return EAction.EXPORT_EXCEL;
-	    	}
-	    	else if(action.equals(Action_Items[13])) {
-	    		return EAction.SAVE;
-	    	}
-	    	else if(action.equals(Action_Items[14])) {
-	    		return EAction.CREATE;
-	    	}
-	    	else if(action.equals(Action_Items[15])) {
-	    		return EAction.CANCEL;
-	    	}
-	    	else if(action.equals(Action_Items[16])) {
-	    		return EAction.CLONE;
-	    	}
-	    	else if(action.equals(Action_Items[17])) {
-	    		return EAction.MODIFY;
-	    	}
-	    	else if(action.equals(Action_Items[18])) {
-	    		return EAction.CHANGE;
-	    	}
-	    	else if(action.equals(Action_Items[19])) {
-	    		return EAction.STOP;
-	    	}
-	    	else if(action.equals(Action_Items[20])) {
-	    		return EAction.RESUME;
-	    	}
-	    	else if(action.equals(Action_Items[21])) {
-	    		return EAction.PAUSE;
-	    	}
-	    	else
-	    		return null;
-    	}
-    	else
-    		return null;
-    	*/
     }
     
     private String transfromEAction(EAction actiontype) {
@@ -1306,77 +1012,6 @@ public class SystemLogController extends WorkspaceController {
     	}
     	
     	return result;
-    	
-    	/*
-    	if(actiontype==EAction.INSERT) {
-    		return Action_Items[0];
-    	}
-    	else if(actiontype==EAction.UPDATE) {
-    		return Action_Items[1];
-    	}
-    	else if(actiontype==EAction.DELETE) {
-    		return Action_Items[2];
-    	}
-    	else if(actiontype==EAction.IMPORT) {
-    		return Action_Items[3];
-    	}
-    	else if(actiontype==EAction.EXPORT) {
-    		return Action_Items[4];
-    	}
-    	else if(actiontype==EAction.RUN) {
-    		return Action_Items[5];
-    	}
-    	else if(actiontype==EAction.CALIBRATE) {
-    		return Action_Items[6];
-    	}
-    	else if(actiontype==EAction.LOGIN) {
-    		return Action_Items[7];
-    	}
-    	else if(actiontype==EAction.LOGOUT) {
-    		return Action_Items[8];
-    	}
-    	else if(actiontype==EAction.APPLY_PROTOCOL) {
-    		return Action_Items[9];
-    	}
-    	else if(actiontype==EAction.PERMISSION) {
-    		return Action_Items[10];
-    	}
-    	else if(actiontype==EAction.REPORT) {
-    		return Action_Items[11];
-    	}
-    	else if(actiontype==EAction.EXPORT_EXCEL) {
-    		return Action_Items[12];
-    	}
-    	else if(actiontype==EAction.SAVE) {
-    		return Action_Items[13];
-    	}
-    	else if(actiontype==EAction.CREATE) {
-    		return Action_Items[14];
-    	}
-    	else if(actiontype==EAction.CANCEL) {
-    		return Action_Items[15];
-    	}
-    	else if(actiontype==EAction.CLONE) {
-    		return Action_Items[16];
-    	}
-    	else if(actiontype==EAction.MODIFY) {
-    		return Action_Items[17];
-    	}
-    	else if(actiontype==EAction.CHANGE) {
-    		return Action_Items[18];
-    	}
-    	else if(actiontype==EAction.STOP) {
-    		return Action_Items[19];
-    	}
-    	else if(actiontype==EAction.RESUME) {
-    		return Action_Items[20];
-    	}
-    	else if(actiontype==EAction.PAUSE) {
-    		return Action_Items[21];
-    	}
-    	else
-    		return new String("");
-    	*/
     }
 
 	@Override

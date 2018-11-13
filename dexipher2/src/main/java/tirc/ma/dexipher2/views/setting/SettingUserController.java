@@ -64,12 +64,34 @@ public class SettingUserController extends WorkspaceController {
 	
 	private PseudoClass errorCss = PseudoClass.getPseudoClass("invalid-value"); 
 	
-	private String[] FieldNameArray = new String[] {"MircoDisc Type", "MicoDisc Description", "MFI SD", "MFI CV", "Frame ID", 
-			"Frame Sequence", "Patient Name", "Patient DOB", "Cancer Type", "Specimen ID", "Description"};
-
+	//#360 -  dilution for RUO/MD quantitative
+    private enum DataFieldEnum {
+    	FIELD_SCAN_TYPE("Scan Type"),  //#364 - v6/v7 coexistence
+    	FIELD_MICRODISC_TYPE("MircoDisc Type"),
+    	FIELD_MICRODISC_DESC("MicoDisc Description"),
+    	FIELD_MFI_SD("MFI SD"),
+    	FIELD_MFI_CV("MFI CV"),
+    	FIELD_FRAME_ID("Frame ID"),
+    	FIELD_FRAME_SEQ("Frame Sequence"),
+    	FIELD_PATIENT_NAME("Patient Name"),
+    	FIELD_PATINET_DOB("Patient DOB"),
+    	FIELD_CANCER_TYPE("Cancer Type"),
+    	FIELD_SPECIMEN_ID("Specimen ID"),
+    	FIELD_DESC("Description"),
+    	FIELD_DILUTION("Dilution");	 //#360 -  dilution for RUO/MD quantitative
+    	
+    	private String desc;
+    	DataFieldEnum(String desc){
+    		this.desc = desc;
+    	}
+    	public String getDesc() {
+    		return desc;
+    	}
+    }
+    
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
-    private ObservableList<DataFieldInfo> DataField = FXCollections.observableArrayList();
+    private ObservableList<DataFieldInfo> dataFields = FXCollections.observableArrayList();
 
     private ToggleGroup viewGroup;
 	
@@ -240,7 +262,7 @@ public class SettingUserController extends WorkspaceController {
     private void UI_Table_init() {
     	
     	//
-    	tb_datafield.setItems(DataField);
+    	tb_datafield.setItems(dataFields);
 
     	//
     	tc_field.setCellValueFactory(cellData -> cellData.getValue().FieldNameProperty());
@@ -250,8 +272,10 @@ public class SettingUserController extends WorkspaceController {
     	tc_select.setCellFactory(CheckBoxTableCell.forTableColumn(tc_select));
     	
     	//
-    	for(int idx=0;idx<FieldNameArray.length;idx++)
-    		addDataFieldItem(false, FieldNameArray[idx]);
+    	//for(int idx=0;idx<fieldDefs.length;idx++)
+    	for (DataFieldEnum field: DataFieldEnum.values()) {
+    		addDataFieldItem(false, field);
+    	}
     }
     
     private void UI_View_init() {
@@ -340,40 +364,50 @@ public class SettingUserController extends WorkspaceController {
     		if(user.getReportDataField()==null) reportField = new ReportDataField();
     		else reportField = user.getReportDataField();
     			
-    		DataField.forEach(item->{
-	    		if(item.getFieldName().equals(FieldNameArray[0])) {
-	    			reportField.setMicroDiscType(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[1])) {
-	    			reportField.setMicroDiscDesc(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[2])) {
-	    			reportField.setMfi_sd(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[3])) {
-	    			reportField.setMfi_cv(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[4])) {
-	    			reportField.setFrameID(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[5])) {
-	    			reportField.setFrameSeq(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[6])) {
-	    			reportField.setPatientName(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[7])) {
-	    			reportField.setPatientDOB(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[8])) {
-	    			reportField.setCancerType(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[9])) {
-	    			reportField.setSpecimenID(item.getSelected());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[10])) {
-	    			reportField.setSampleDesc(item.getSelected());
-	    		}
+    		dataFields.forEach(item->{
+    			switch(item.getField()) {
+    			case FIELD_SCAN_TYPE: //#364 - v6/v7 coexistence
+    				reportField.setScanType(item.getSelected());
+    				break;
+				case FIELD_CANCER_TYPE:
+					reportField.setCancerType(item.getSelected());
+					break;
+				case FIELD_DESC:
+					reportField.setSampleDesc(item.getSelected());
+					break;
+				case FIELD_DILUTION: //#360 -  dilution for RUO/MD quantitative
+					reportField.setDilution(item.getSelected());
+					break;
+				case FIELD_FRAME_ID:
+					reportField.setFrameID(item.getSelected());
+					break;
+				case FIELD_FRAME_SEQ:
+					reportField.setFrameSeq(item.getSelected());
+					break;
+				case FIELD_MFI_CV:
+					reportField.setMfi_cv(item.getSelected());
+					break;
+				case FIELD_MFI_SD:
+					reportField.setMfi_sd(item.getSelected());
+					break;
+				case FIELD_MICRODISC_DESC:
+					reportField.setMicroDiscDesc(item.getSelected());
+					break;
+				case FIELD_MICRODISC_TYPE:
+					reportField.setMicroDiscType(item.getSelected());
+					break;
+				case FIELD_PATIENT_NAME:
+					reportField.setPatientName(item.getSelected());
+					break;
+				case FIELD_PATINET_DOB:
+					reportField.setPatientDOB(item.getSelected());
+					break;
+				case FIELD_SPECIMEN_ID:
+					reportField.setSpecimenID(item.getSelected());
+					break;
+				default:
+					break;
+    			}
 	    	});
     		user.setReportDataField(reportField);
     		
@@ -513,39 +547,49 @@ public class SettingUserController extends WorkspaceController {
     	User user = server.getLoginUser();
     	
     	if(user.getReportDataField()!=null) {
-	    	DataField.forEach(item->{
-	    		if(item.getFieldName().equals(FieldNameArray[0])) {
-	    			item.setSelected(user.getReportDataField().getMicroDiscType());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[1])) {
-	    			item.setSelected(user.getReportDataField().getMicroDiscDesc());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[2])) {
-	    			item.setSelected(user.getReportDataField().getMfi_sd());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[3])) {
-	    			item.setSelected(user.getReportDataField().getMfi_cv());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[4])) {
-	    			item.setSelected(user.getReportDataField().getFrameID());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[5])) {
-	    			item.setSelected(user.getReportDataField().getFrameSeq());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[6])) {
-	    			item.setSelected(user.getReportDataField().getPatientName());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[7])) {
-	    			item.setSelected(user.getReportDataField().getPatientDOB());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[8])) {
-	    			item.setSelected(user.getReportDataField().getCancerType());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[9])) {
-	    			item.setSelected(user.getReportDataField().getSpecimenID());
-	    		}
-	    		else if(item.getFieldName().equals(FieldNameArray[10])) {
-	    			item.setSelected(user.getReportDataField().getSampleDesc());
+	    	dataFields.forEach(item->{
+	    		switch(item.getField()) {
+	    		case FIELD_SCAN_TYPE:  //#364 - v6/v7 coexistence
+    				item.setSelected(user.getReportDataField().getScanType());
+    				break;
+				case FIELD_CANCER_TYPE:
+					item.setSelected(user.getReportDataField().getCancerType());
+					break;
+				case FIELD_DESC:
+					item.setSelected(user.getReportDataField().getSampleDesc());
+					break;
+				case FIELD_DILUTION: //#360 -  dilution for RUO/MD quantitative
+					item.setSelected(user.getReportDataField().getDilution());
+					break;
+				case FIELD_FRAME_ID:
+					item.setSelected(user.getReportDataField().getFrameID());
+					break;
+				case FIELD_FRAME_SEQ:
+					item.setSelected(user.getReportDataField().getFrameSeq());
+					break;
+				case FIELD_MFI_CV:
+					item.setSelected(user.getReportDataField().getMfi_cv());
+					break;
+				case FIELD_MFI_SD:
+					item.setSelected(user.getReportDataField().getMfi_sd());
+					break;
+				case FIELD_MICRODISC_DESC:
+					item.setSelected(user.getReportDataField().getMicroDiscDesc());
+					break;
+				case FIELD_MICRODISC_TYPE:
+					item.setSelected(user.getReportDataField().getMicroDiscType());
+					break;
+				case FIELD_PATIENT_NAME:
+					item.setSelected(user.getReportDataField().getPatientName());
+					break;
+				case FIELD_PATINET_DOB:
+					item.setSelected(user.getReportDataField().getPatientDOB());
+					break;
+				case FIELD_SPECIMEN_ID:
+					item.setSelected(user.getReportDataField().getSpecimenID());
+					break;
+				default:
+					break;	    		
 	    		}
 	    	});
     	}
@@ -564,9 +608,9 @@ public class SettingUserController extends WorkspaceController {
     	return -1;
     }
     
-    private void addDataFieldItem(Boolean selected, String Name) {
-    	DataFieldInfo info = new DataFieldInfo(selected, Name);
-    	DataField.add(info);
+    private void addDataFieldItem(Boolean selected, DataFieldEnum field) {
+    	DataFieldInfo info = new DataFieldInfo(selected, field);
+    	dataFields.add(info);
     }
     
     private boolean validateNumberInput(TextField node) {
@@ -589,15 +633,18 @@ public class SettingUserController extends WorkspaceController {
 		return false;
     }
     
-    //
+
+    
     private class DataFieldInfo {
     	
     	private BooleanProperty Selected;
     	private StringProperty 	FieldName;
+    	private DataFieldEnum field;	
     	
-    	public DataFieldInfo(Boolean select, String Name) {
+    	public DataFieldInfo(Boolean select, DataFieldEnum field) {
+    		this.field = field;
     		Selected = new SimpleBooleanProperty(select);
-    		FieldName = new SimpleStringProperty(Name);
+    		FieldName = new SimpleStringProperty(field.getDesc());
     	}
     	
     	public Boolean getSelected() {
@@ -609,15 +656,19 @@ public class SettingUserController extends WorkspaceController {
     	public BooleanProperty SelectedProperty() {
     		return Selected;
     	}
-    	
+    	/***************************************
     	public String getFieldName() {
     		return FieldName.get();
     	}
     	public void setFieldName(String name) {
     		FieldName.set(name);
     	}
+    	****************************************/
     	public StringProperty FieldNameProperty() {
     		return FieldName;
+    	}
+    	public DataFieldEnum getField() {
+    		return this.field;
     	}
     }
 

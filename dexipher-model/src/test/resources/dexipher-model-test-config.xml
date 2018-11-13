@@ -123,5 +123,8 @@
  		<property name="jdbcTemplate" ref="jdbcTemplate" />
  		<property name="tableName" value="nickname" />
 	</bean>
-	
+	<bean id="licenseDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="license" />
+	</bean>
 </beans>

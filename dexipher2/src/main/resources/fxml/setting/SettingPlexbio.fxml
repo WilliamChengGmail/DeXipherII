@@ -5,6 +5,7 @@
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -70,7 +71,7 @@
                         </GridPane>
                      </content>
                   </TitledPane>
-                  <TitledPane fx:id="reminderPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Reminder" GridPane.columnSpan="2147483647">
+                  <TitledPane fx:id="reminderPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Reminder">
                      <content>
                         <GridPane prefHeight="100.0" prefWidth="200.0">
                            <columnConstraints>
@@ -120,6 +121,33 @@
                                     <RadioButton fx:id="rb_mdsuspendyes" mnemonicParsing="false" text="Yes, Expiration" />
                                     <TextField fx:id="tf_mdsuspendyes" prefHeight="23.0" prefWidth="80.0" />
                                     <Label fx:id="lb_mdhours" text="Hours" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </GridPane>
+                     </content>
+                  </TitledPane>
+                  <TitledPane fx:id="beadMixedOptionTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="V6, V7 Scan" GridPane.columnIndex="1">
+                     <content>
+                        <GridPane>
+                           <columnConstraints>
+                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                           </rowConstraints>
+                           <children>
+                              <Label fx:id="beadMixedOptionDescLabel" text="V6, V7 scan in the same well" />
+                              <RadioButton fx:id="disableBeadMixedOptionRadioButton" mnemonicParsing="false" selected="true" text="No" GridPane.rowIndex="1">
+                                 <toggleGroup>
+                                    <ToggleGroup fx:id="beadMixedOptionToggleGroup" />
+                                 </toggleGroup>
+                              </RadioButton>
+                              <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.rowIndex="2">
+                                 <children>
+                                    <RadioButton fx:id="enableBeadMixedOptionRadioButton" mnemonicParsing="false" text="Yes" toggleGroup="$beadMixedOptionToggleGroup" />
                                  </children>
                               </HBox>
                            </children>

@@ -18,6 +18,7 @@
               <columns>
                 <TableColumn fx:id="tcol_sample" maxWidth="4000.0" prefWidth="75.0" text="Sample" />
                   <TableColumn fx:id="tcol_wells" maxWidth="7000.0" prefWidth="75.0" text="Wells" />
+                  <TableColumn fx:id="versionTableColumn" prefWidth="75.0" text="Version" />
                 <TableColumn fx:id="tcol_options" maxWidth="6000.0" prefWidth="75.0" text="Kit-Lot Number" />
               </columns>
                <columnResizePolicy>

@@ -1,22 +1,17 @@
 package tirc.ma.dexipher2.tools;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.Unmarshaller;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import tirc.ma.dexipher2.tools.LocalLicense;
-import tirc.ma.dexipher2.tools.LocalLicenseWrapper;
-import tirc.ma.dexipher2.tools.MotherBoardID;
-import tirc.ma.dexipher_crypto.CryptoUtil;
+import com.google.gson.Gson;
 
-public class LocalLicenseCheck {
+import tirc.ma.dexipher2.tools.LocalLicense;
+import tirc.ma.dexipher_crypto.CryptoUtil;
+import tirc.ma.service.model.PreLicense;
+
+//#363 - new pre-license flow
+public class LocalLicenseCheck {  
 
 	private static final Logger logger = LoggerFactory.getLogger(LocalLicenseCheck.class);
 
@@ -27,41 +22,31 @@ public class LocalLicenseCheck {
 
 	public void loadLocalLicense(File file) throws Exception {
 
-		String text_file = CryptoUtil.decryptFile(file.getCanonicalPath());
-		logger.debug("local license: {}", text_file);
-
-		//
-		JAXBContext context = JAXBContext.newInstance(LocalLicenseWrapper.class);
-		Unmarshaller um = context.createUnmarshaller();
-
-		InputStream stream = new ByteArrayInputStream(text_file.getBytes(StandardCharsets.UTF_8.name()));
-		LocalLicenseWrapper wrapper = (LocalLicenseWrapper) um.unmarshal(stream);
-		licensedata = wrapper.getLicense();
-
-	}
-
-	private String readMotherBoardID() {
-		return MotherBoardID.getMotherboardSN();
+		String msg = CryptoUtil.decryptFile(file.getCanonicalPath());
+		logger.debug("local license: {}", msg);
+		
+		Gson gson = new Gson();
+		licensedata = gson.fromJson(msg, LocalLicense.class);
+		
 	}
 
 	private String readCPUID() {
-		// return CpuID.getCPUSerial();
 		return CpuID.getCPU();
 	}
 
 	public boolean validateHardwareInfo() {
 		if (licensedata != null) {
-			if (licensedata.getMACaddress().equals(readCPUID()))
+			if (licensedata.getBindingInfo().equals(readCPUID()))
 				return true;
 			else
 				return false;
 		}
 		return false;
 	}
-
+	
 	public String getType() {
 		if (licensedata != null) {
-			return licensedata.getType();
+			return licensedata.getPreLicense().getType();
 		} else {
 			return null;
 		}
@@ -69,18 +54,32 @@ public class LocalLicenseCheck {
 
 	public int getNumber() {
 		if (licensedata != null) {
-			return licensedata.getNumber();
+			return licensedata.getPreLicense().getNumber();
 		} else {
 			return 0;
+		}
+	}
+	
+	public String getLicenseId() {
+		if (licensedata != null) {
+			return licensedata.getPreLicense().getUuid();
+		} else {
+			return null;
 		}
 	}
 
 	public boolean validateSoftwareInfo(String swName, String swVer) {
 		if (licensedata != null) {
-			if (!swName.equals(licensedata.getSwName()))
+			return validateSoftwareInfo(licensedata.getPreLicense(), swName, swVer);
+		}
+		return false;
+	}
+	
+	public static boolean validateSoftwareInfo(PreLicense prelicense, String swName, String swVer) {
+			if (!swName.equals(prelicense.getSwName()))
 				return false;
 
-			String lic_ver = licensedata.getVersion();
+			String lic_ver = prelicense.getSwVersion();
 			String[] lic_verList = lic_ver.split("\\.");
 
 			if (4 != lic_verList.length)
@@ -97,11 +96,10 @@ public class LocalLicenseCheck {
 				if (!bmatch)
 					return false;
 			}
-		}
 		return true;
 	}
 
-	private boolean checkVersionPart(String sw_part, String lic_part) {
+	private static boolean checkVersionPart(String sw_part, String lic_part) {
 		if (lic_part.equals("*"))
 			return true;
 
@@ -111,7 +109,7 @@ public class LocalLicenseCheck {
 		return false;
 	}
 
-	//
+	/**********
 	public static void main(String[] args) {
 		try {
 			//
@@ -127,4 +125,5 @@ public class LocalLicenseCheck {
 			ex.printStackTrace();
 		}
 	}
+	*************/
 }

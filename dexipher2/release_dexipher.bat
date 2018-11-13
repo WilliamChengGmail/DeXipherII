@@ -1,9 +1,9 @@
 @ECHO OFF
 SET PATH="C:\Program Files (x86)\Inno Setup 5";%PATH%
 
-SET RELEASE_DIR=C:\dexipher2_release
-SET CLIENT_DIR=C:\dexipher2_source\dexipher2
-SET SERVER_DIR=C:\dexipher2_source\dexipher-server
+SET RELEASE_DIR=..\..\dexipher2_release
+SET CLIENT_DIR=..\dexipher2
+SET SERVER_DIR=..\dexipher-server
 
 ECHO **** BUILD PROJECTS ****
 cd %CLIENT_DIR%

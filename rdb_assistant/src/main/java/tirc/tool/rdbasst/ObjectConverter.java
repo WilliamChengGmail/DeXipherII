@@ -1,6 +1,7 @@
 package tirc.tool.rdbasst;
 
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -171,6 +172,8 @@ public class ObjectConverter {
 				return (T) new Double( (Integer) obj ) ;
 			} else if ( obj instanceof Float ) {
 				return (T) obj ;
+			} else if ( obj instanceof BigDecimal ) {
+				return (T) new Double(((BigDecimal)obj).doubleValue() ) ;
 			}
 		} else if ( requiredType == Float.class || requiredType == float.class ) {
 			if ( obj instanceof java.lang.String ) {
@@ -183,6 +186,8 @@ public class ObjectConverter {
 				return (T) new Float( (Long) obj ) ;
 			} else if ( obj instanceof Integer ){
 				return (T) new Float( (Integer) obj ) ;
+			} else if ( obj instanceof BigDecimal ) {
+				return (T) new Float(((BigDecimal)obj).floatValue()) ;
 			}
 		} else if ( requiredType == Integer.class || requiredType == int.class ) {
 			if ( obj instanceof java.lang.String ) {

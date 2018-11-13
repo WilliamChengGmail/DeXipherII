@@ -29,6 +29,7 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.SortedList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -67,6 +68,7 @@ import tirc.ma.dexipher2.components.plate.PlateUITypeInfo;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.SelectionMode;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
+import tirc.ma.dexipher2.components.table.TableUtils;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.AssayIO;
 import tirc.ma.dexipher2.tools.DialogUtil;
@@ -91,6 +93,7 @@ import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.KitEnc;
+import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.EAssayStatus;
@@ -109,14 +112,8 @@ public class AssaysController extends WorkspaceController {
 
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
-	//private DeXipherSettings settings = DeXipherSettings.getInstance();	
-	//private Hashtable<String, String> installAppTable = new Hashtable<String, String>();
-
 	// the data as an observable list of Assay Record
     private ObservableList<AssayHistoryRecord> AssayRecord = FXCollections.observableArrayList();
-
-    //
-    //private Collection<String> assaynameCollect = new ArrayList<String>();
 
     private ObservableList<String> Type_list = FXCollections.observableArrayList();
     private ObservableList<String> Owner_list = FXCollections.observableArrayList();
@@ -137,20 +134,12 @@ public class AssaysController extends WorkspaceController {
 		WellTypeDesc.RAW_WELL,
 	};
 
-	//
-    private double FilterItem_HeightRatio = 0.1;
 
     @FXML
     private AnchorPane ahpane_root;
 
-    //@FXML
-    //private SplitPane SplitPane_root;
-
     @FXML
     private AnchorPane ahpane_left;
-
-    //@FXML
-    //private AnchorPane ahpane_right;
 
     @FXML
     private Button btn_search;
@@ -227,7 +216,6 @@ public class AssaysController extends WorkspaceController {
     @FXML
     private GridPane gd_assayinfo;
 
-
     @FXML
     private VBox vb_ctrlbtn;
 
@@ -279,11 +267,11 @@ public class AssaysController extends WorkspaceController {
     private List<Button> buttonList = new ArrayList<>();
     private HashMap<Integer, AssayWell> assayWellTable = new HashMap<>();
     private Assay curAssay; 
-    
-    private IntegerProperty tableItemUpdateReq = new SimpleIntegerProperty();
-    
+    private IntegerProperty tableItemUpdateReq = new SimpleIntegerProperty();    
     private CustomDataProperty assayInfoProperty = new CustomDataProperty();
-    
+    //#362 - scope setting for protocol 
+    private Protocol curProtocol;
+
     private void setCurAssay(Assay assay) {
     	this.curAssay = assay;
     }
@@ -404,7 +392,7 @@ public class AssaysController extends WorkspaceController {
 		ERecognitionVersion version = well.getVersion();
 		String assayName = curAssay.getRawAssay().getAssayName();
 
-		wellDetailController.setWellData(assayName, rawAssayId, wellIdx, patternName, calibParam, version, well.getBeads());
+		wellDetailController.setWellData(assayName, rawAssayId, wellIdx, patternName, calibParam, version, well.getBeads(), this.curProtocol);
 
 		ChildWindow childWindow = new ChildWindow(this);
 
@@ -708,8 +696,10 @@ public class AssaysController extends WorkspaceController {
 
     private void UI_TableSetting() {
     	
-    	//
-    	tb_DataList.setItems(AssayRecord);
+    	//#367 - Report搜尋assay時，保留上次的排序規則
+    	SortedList<AssayHistoryRecord> sortedData = new SortedList<>(AssayRecord);
+        sortedData.comparatorProperty().bind(tb_DataList.comparatorProperty());
+    	tb_DataList.setItems(sortedData);
     	//
     	tc_assayname.setCellValueFactory(cellData -> cellData.getValue().AssayNameProperty());
     	tc_sn.setCellValueFactory(cellData -> cellData.getValue().SNProperty());
@@ -772,7 +762,8 @@ public class AssaysController extends WorkspaceController {
 
     	//
     	Type_list.add("Type Select");
-    	Type_list.addAll(AssayConvUtil.Assay_type);
+    	//Type_list.addAll(AssayConvUtil.Assay_type);
+    	Type_list.addAll(AssayConvUtil.getAnalyzerTypeNames());
 
     	//
     	cb_type.setValue(Type_list.get(0));
@@ -829,7 +820,17 @@ public class AssaysController extends WorkspaceController {
 			if (EAssayStatus.FINISHED==item.getAssayStatus()) {
 				this.btn_report.setDisable(false);
 			}
-		}    	
+		}  
+		
+		//#364 - v6/v7 coexistence
+		if (item.getAnalyzerType()==EAnalyzerType.RAW_ASSAY_MIX) { 
+    		btn_continuerun.setDisable(false);
+		}
+		if(item.getAnalyzerType()==EAnalyzerType.RAW_ASSAY_MIX && item.getAssayStatus()==EAssayStatus.FINISHED) {
+			this.btn_export.setDisable(false);
+		}
+		
+		
     }
 	
     /**
@@ -899,6 +900,18 @@ public class AssaysController extends WorkspaceController {
     			.map(absAssay->true);
     }
     
+    //#362 - scope setting for protocol 
+    private void updateCurProtocol(Assay assay) {
+    	this.curProtocol = null;
+    	switch(assay.getAnalyzerType()) {
+		case QUALITATIVE_PROTOCOL:
+		case QUANTITATIVE_PROTOCOL:
+	    	this.curProtocol = server.findProtocolByID(assay.getAnalyzerID());			
+			break;
+    	}
+    }
+    
+    
     /**
      * 取得新的assay result，並更新plate元件
      * @param item 表格項目
@@ -918,6 +931,8 @@ public class AssaysController extends WorkspaceController {
     	    	.map(n->server.findAssayResult(item.getAssayID(),-1, DeXipherSettings.BEAD_VALID_COUNT))
     	    	//將最新的實驗數據，保存至外部變數中，提供未來之使用
     	    	.doOnNext(this::setCurAssay)
+    	    	//#362 - scope setting for protocol 
+    	    	.doOnNext(this::updateCurProtocol) 
     	    	.observeOn(JavaFxScheduler.platform())
     	    	//更新plate元件
     	    	.doOnNext(this::updatePlateUI)
@@ -957,12 +972,6 @@ public class AssaysController extends WorkspaceController {
 	    			AssayHistoryRecord item = tb_DataList.getSelectionModel().getSelectedItem();
 	    			AssayRecord.remove(item);
 	    			bShowErrorDlg = false;
-	    			/*
-	    			tb_DataList.getSelectionModel().clearSelection();    			
-	    			setCtrlButtonsDisable(true);
-	    			updateAssayInformation(null);
-	    			plateUI.deleteAll();
-	    			*/
     			} 
     		} 
     		
@@ -985,7 +994,11 @@ public class AssaysController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_search)
     	.flatMap(ae->getAssayAbstracts()
     			.doOnSubscribe(d->UICoordinator.getInstance().showWaitingMasker(null, -1))
-    			.doFinally(()->UICoordinator.getInstance().hideWaitingMasker()))
+    			.doFinally(()->{
+    				UICoordinator.getInstance().hideWaitingMasker();
+    				//#368 - 在表格中，有時表頭與內容沒有對齊的現象
+    				TableUtils.refreshTable(this.tb_DataList, 50);
+    			}))
 		.observeOn(JavaFxScheduler.platform())
     	.doOnError(ex->{    		
         	DeXipherUtil.logAndShowErrorDialog(logger,null,ex);
@@ -1261,7 +1274,7 @@ public class AssaysController extends WorkspaceController {
     private void updateAssayHistoryRecord(AssayHistoryRecord item, AssayAbstract info) {
     	item.setAssayName(info.getAssayName());
     	item.setSN(info.getAssaySN());
-    	item.setTypeDesc(AssayConvUtil.EAnalyzerTypetransfer(info.getAnalyzerType()));
+    	item.setTypeDesc(AssayConvUtil.getAnalyzerTypeName(info.getAnalyzerType()));
     	item.setOwner(info.getOwner());
     	item.setGroup(info.getDataGroup());
     	
@@ -1317,9 +1330,7 @@ public class AssaysController extends WorkspaceController {
     			String owner = cb_owner.getValue().contains("Select")?null:cb_owner.getValue();
     			String group = cb_group.getValue().contains("Select")?null:cb_group.getValue();
     			String desc = tf_sampledesc.getText().isEmpty()?null:tf_sampledesc.getText();
-
-    	   		// clear table sort
-    			tb_DataList.getSortOrder().clear();
+    			
     			// Clear Assay Table
     	    	AssayRecord.clear();
     	    	
@@ -1334,7 +1345,7 @@ public class AssaysController extends WorkspaceController {
         			List<AssayAbstract> list = server.getAssayAbstracts(assay_name,
         					dp_datefrom.getValue(),
         					dp_dateto.getValue(),
-							AssayConvUtil.AssayTypetransfer(type),
+							AssayConvUtil.getAnalyzerType(type),
 							owner,
 							group,
 							desc);

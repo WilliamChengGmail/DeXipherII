@@ -307,7 +307,8 @@ public class QuickRead_SameAsController implements IChildWindowContent {
 
     	//
     	Type_list.add("Type Select");
-    	Type_list.addAll(AssayConvUtil.Assay_type);
+    	//Type_list.addAll(AssayConvUtil.Assay_type);
+    	Type_list.addAll(AssayConvUtil.getAnalyzerTypeNames());
 
     	//
     	cb_type.setValue(Type_list.get(0));
@@ -529,7 +530,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
 
     	data.setAssayName(info.getAssayName());
     	data.setSN(info.getAssaySN());
-    	data.setTypeDesc(AssayConvUtil.EAnalyzerTypetransfer(info.getAnalyzerType()));
+    	data.setTypeDesc(AssayConvUtil.getAnalyzerTypeName(info.getAnalyzerType()));
     	data.setOwner(info.getOwner());
     	data.setGroup(info.getDataGroup());
     	data.setCreateTime(info.getCreatedTS());
@@ -583,7 +584,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
         			List<AssayAbstract> list = server.getAssayAbstracts(assay_name,
 							dp_datefrom.getValue(),
 							dp_dateto.getValue(),
-							AssayConvUtil.AssayTypetransfer(type),
+							AssayConvUtil.getAnalyzerType(type),
 							owner,
 							group,
 							desc);

@@ -210,6 +210,9 @@ public class AccountAdapterModelImpl implements AccountModel
 		fields.setSpecimenID(map.get("specimenID"));
 		fields.setWell(map.get("well"));
 		fields.setWellType(map.get("wellType"));
+		fields.setDilution(map.get("dilution"));
+		fields.setScanType(map.get("scanType"));
+		
 		return fields;
 	}
 	@Override
@@ -585,6 +588,42 @@ public class AccountAdapterModelImpl implements AccountModel
 			 */
 			
 			String response = Util.sendRequest(null,"POST","common/session",null,gson.toJson(map));
+			
+			if(response != null) {
+				session = gson.fromJson(response, Session.class);
+			}
+		} 
+		catch(RuntimeException e) {
+			throw e;
+		} 
+		catch (Exception e1) {
+			e1.printStackTrace();
+			logger.error(e1.getMessage(),e1);
+		}
+		
+		return session;
+	}
+
+	@Override
+	public Session createSession(String account, String password, ELicense licenseType, String softwareSn,
+			String licenseKey, String hardwareSn) {
+		//OBJECT RETURNED
+		Session session = null;
+		
+		try {
+			//CREATE SENDING OBJECT
+			Map<String, Object> map = new HashMap<String, Object>();
+			map.put("userID", account);
+			map.put("password", password);
+			map.put("licenseType", licenseType);
+			map.put("sn", softwareSn);
+			map.put("licenseKey", licenseKey);
+			map.put("hardwareSn", hardwareSn);
+			
+			Map<String,String> params = new HashMap<String,String>(); 
+			params.put("licenseCheck", null);
+			
+			String response = Util.sendRequest(null,"POST","common/session",params,gson.toJson(map));
 			
 			if(response != null) {
 				session = gson.fromJson(response, Session.class);

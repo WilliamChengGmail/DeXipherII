@@ -109,6 +109,18 @@ public class SettingPlexbioController  extends WorkspaceController {
     @FXML
     private RadioButton rb_mdsuspendyes;
 
+    //#364 - v6/v7 coexistence
+    @FXML
+    private TitledPane beadMixedOptionTitledPane;
+    @FXML
+    private Label beadMixedOptionDescLabel;
+    @FXML
+    private RadioButton disableBeadMixedOptionRadioButton;
+    @FXML
+    private RadioButton enableBeadMixedOptionRadioButton;
+    @FXML
+    private ToggleGroup beadMixedOptionToggleGroup;
+
 
     @FXML
    	private void initialize() {    	
@@ -124,6 +136,7 @@ public class SettingPlexbioController  extends WorkspaceController {
     	registerAction_cancelBtn();
     	registerAction_mdSuspendGroup();
     	registerAction_ruoSuspendGroup();
+    	registerAction_beadScanOptionGropu(); //#364 - v6/v7 coexistence
     	registerAction_textFieldChanged();
     	registerAction_radiotextFieldChanged();
     	
@@ -135,6 +148,7 @@ public class SettingPlexbioController  extends WorkspaceController {
     	ruoSuspendPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.generic_suspend"));
     	mdSuspendPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.md_suspend"));
     	reminderPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.calib_reminder"));
+    	beadMixedOptionTitledPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.bead_scan_option"));
 		
 	}
 
@@ -200,6 +214,14 @@ public class SettingPlexbioController  extends WorkspaceController {
 	    	}
     		tf_ruosuspendyes.setText(String.valueOf(settings.getRuoExpiredHours()));
 	    	
+    		
+    		 //#364 - v6/v7 coexistence
+    		if (settings.isAllowMixedScan()) {
+    			this.beadMixedOptionToggleGroup.selectToggle(enableBeadMixedOptionRadioButton);
+    		} else {
+    			this.beadMixedOptionToggleGroup.selectToggle(disableBeadMixedOptionRadioButton);
+    		}
+    		
 			dataChanged(false);
     	});
 	}
@@ -238,6 +260,13 @@ public class SettingPlexbioController  extends WorkspaceController {
 			dataChanged(true);
     	});
 	}
+    //#364 - v6/v7 coexistence
+    private void registerAction_beadScanOptionGropu() {
+    	JavaFxObservable.valuesOf(beadMixedOptionToggleGroup.selectedToggleProperty())
+    	.subscribe(toggle->{
+			dataChanged(true);
+    	});
+    }
     
     private void registerAction_textFieldChanged() {
 		Observable.merge(
@@ -293,6 +322,13 @@ public class SettingPlexbioController  extends WorkspaceController {
     	}
     	else
     		settings.setAllowRUOSuspend(false);
+    	
+    	//#364 - v6/v7 coexistence
+    	if (enableBeadMixedOptionRadioButton.isSelected()) {
+    		settings.setAllowMixedScan(true);
+    	} else {
+    		settings.setAllowMixedScan(false);
+    	}
     	
     	server.setServerSetting(settings);
     	dataChanged(false);	

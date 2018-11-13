@@ -4,10 +4,12 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -15,7 +17,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 
-<AnchorPane fx:id="rootPane" prefHeight="600.0" prefWidth="960.0"  xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.protocol.ProtocolDetailController">
+<AnchorPane fx:id="rootPane" prefHeight="600.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.protocol.ProtocolDetailController">
    <children>
       <BorderPane prefWidth="494.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="10.0">
          <center>
@@ -32,23 +34,36 @@
                                     <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                                 </columnConstraints>
                                 <rowConstraints>
-                                    <RowConstraints minHeight="10.0" percentHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                  <RowConstraints maxHeight="50.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                  <RowConstraints maxHeight="50.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                  <RowConstraints maxHeight="50.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                    <RowConstraints maxHeight="50.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                    <RowConstraints maxHeight="50.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                                    <RowConstraints maxHeight="1.7976931348623157E308" minHeight="10.0" prefHeight="30.0" vgrow="ALWAYS" />
+                                    <RowConstraints minHeight="10.0" percentHeight="5.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                  <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                                  <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                                  <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                                    <RowConstraints fx:id="wellScopeRowCons" minHeight="30.0" vgrow="SOMETIMES" />
+                                    <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                                    <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                                    <RowConstraints maxHeight="1.7976931348623157E308" minHeight="10.0" vgrow="ALWAYS" />
                                 </rowConstraints>
                                  <children>
                                     <Label fx:id="userNameTitle" styleClass="info-title" text="User Name: " GridPane.rowIndex="1" />
                                     <Label fx:id="protocolNameTitle" styleClass="info-title" text="Protocol Name:" GridPane.rowIndex="2" />
                                     <Label fx:id="panelTitle" styleClass="info-title" text="Panel:" GridPane.rowIndex="3" />
-                                    <Label fx:id="descTitle" styleClass="info-title" text="Description:" GridPane.rowIndex="4" />
+                                    <Label fx:id="descTitle" styleClass="info-title" text="Description:" GridPane.rowIndex="5" />
                                     <Label fx:id="ownerText" text="--" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                                     <TextField fx:id="protocolNameText" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                                     <ComboBox fx:id="cbPanel" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                                    <TextArea fx:id="descText" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.rowSpan="2" />
+                                    <TextArea fx:id="descText" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="5" GridPane.rowSpan="2" />
+                                    <Label fx:id="wellScopeLabel" text="Well Scope:" GridPane.rowIndex="4" />
+                                    <HBox fx:id="wellScopeSettingHBox" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                                       <children>
+                                          <RadioButton fx:id="allFrameRadioButton" mnemonicParsing="false" selected="true" text="21 Frames">
+                                             <toggleGroup>
+                                                <ToggleGroup fx:id="wellScopeGroup" />
+                                             </toggleGroup>
+                                          </RadioButton>
+                                          <RadioButton fx:id="radiusRadioButton" mnemonicParsing="false" text="Radius" toggleGroup="$wellScopeGroup" />
+                                          <TextField fx:id="radiusTextField" prefWidth="100.0" />
+                                       </children>
+                                    </HBox>
                                  </children>
                               </GridPane>
                            </children>

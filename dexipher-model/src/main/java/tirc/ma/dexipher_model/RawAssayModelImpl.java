@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,8 +44,9 @@ public class RawAssayModelImpl implements RawAssayModel {
 	@Autowired private AssayModel assayModel ;
 	@Autowired private LogModel logModel ;
 	@Autowired private JdbcTemplate jdbcTemplate ;
+	@Autowired private DataSourceTransactionManager transactionManager;
 	private List<ClientInfo> clientInfoList = new ArrayList<ClientInfo>();
-	
+
 	@Override
 	@Transactional
 	@AuthorityObjectDelete(type="RawAssay")
@@ -74,13 +76,13 @@ public class RawAssayModelImpl implements RawAssayModel {
 	private String getFrameFileName( String rawAssayID, EFrameFormat format, int wellIdx, int frameIdx, EFrameType type ) {
 		return String.format( "%02d_%s.%s", frameIdx, type.name(), format.getFileExtName() ) ;
 	}
-		
+
 	//root/rawAssayID/format/wellIdx/<frameIdx>_<type>.<fileExtension>
 	@Override
 	public void setFrame( Session session, String rawAssayID, EFrameFormat format, int wellIdx, int frameIdx, EFrameType type, InputStream is ) throws IOException {
 		String pathName = getFramePath( rawAssayID, format, wellIdx, frameIdx, type ) ;
 		String fileName = getFrameFileName( rawAssayID, format, wellIdx, frameIdx, type ) ;
-		
+
 		File path = new File(pathName) ;
 		path.mkdirs();
 
@@ -104,7 +106,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 		FileInputStream is = new FileInputStream( new File(fullPath) ) ;
 		return is;
 	}
-	
+
 	private void updateRawAssayWell(EAssayWellStatus wellStatus, String desc, List<String> ids) {
 		MapSqlParameterSource parameters = new MapSqlParameterSource();
 		parameters.addValue("status1", wellStatus.getSN());
@@ -113,13 +115,13 @@ public class RawAssayModelImpl implements RawAssayModel {
 		parameters.addValue("updatedTs", LocalDateTime.now());
 		parameters.addValue("status2", EAssayWellStatus.PREPARE.getSN());
 		parameters.addValue("ids", ids);
-		
-		//將assay的well狀態設為INTERRUPTED 
+
+		//將assay的well狀態設為INTERRUPTED
 		String sql="UPDATE raw_assay_well SET status = :status1,description = :description,version = :version,updated_ts = :updatedTs "+
 		           "WHERE status = :status2 AND raw_assay_id IN (:ids) ";
-		
+
 		new NamedParameterJdbcTemplate(jdbcTemplate.getDataSource()).update(sql,parameters);
-		
+
 		//*********log*********
 		Session session = accountModel.createSession(AccountModel.PLEXBIO_ADMIN, AccountModel.PLEXBIO_ADMIN,ELicense.RUO, null);
 		for(String id:ids) {
@@ -151,7 +153,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 		ECreateType createType = rawAssay.getCreateType();
 		boolean bAllowSuspend;
 		int expiredHour;
-		
+
 		if(createType == ECreateType.MD_QUALITATIVE || createType == ECreateType.MD_QUALITATIVE) {
 			bAllowSuspend = instance.isAllow_MD_suspend();
 			expiredHour = instance.getMD_expired_hours();
@@ -193,7 +195,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 							List<String> ids2 = new ArrayList<String>();
 							ids2.add(rawAssayId);
 							updateClientInfoList(RunningStatus.Stop, ids2);
-							//pause count +1 
+							//pause count +1
 							rawAssay.setPauseCount( (rawAssay.getPauseCount()+1) );
 							rawAssayDAO.update( rawAssay );
 							//refresh assay status
@@ -209,7 +211,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 							refreshAssayStatus(rawAssayId);
 						}
 					}
-					
+
 				}
 			}
 		}
@@ -227,7 +229,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 				           " ON raw.raw_assay_id = update_table.raw_assay_id "+
 				           " WHERE update_table.min_time <= ?)";
 				LocalDateTime expiredPlusTime = LocalDateTime.now().plusHours(- expiredHour );
-				List<String> ids = jdbcTemplate.queryForList(sql,String.class,rawAssayId,expiredPlusTime);	
+				List<String> ids = jdbcTemplate.queryForList(sql,String.class,rawAssayId,expiredPlusTime);
 				//if expired set to assayed
 				if(ids.size() > 0) {
 					logger.debug("RawAssay with id "+rawAssayId +" expired.");
@@ -244,7 +246,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 		for (Iterator<String> iterator = ids.iterator(); iterator.hasNext();) {
 			String id = iterator.next();
 			for(ClientInfo clientInfo : clientInfoList) {
-				if(clientInfo.getRunningStatus() == RunningStatus.Running && 
+				if(clientInfo.getRunningStatus() == RunningStatus.Running &&
 						clientInfo.getRawAssayId().equals(id)) {
 					logger.debug("Remove running rawAssay with id "+id);
 					iterator.remove();
@@ -259,17 +261,17 @@ public class RawAssayModelImpl implements RawAssayModel {
 		logger.debug("[Init] checkAssaySuspend");
 		tirc.ma.dexipher_config.ServerSettings instance = tirc.ma.dexipher_config.ServerSettings.getInstance();
 		List<String> ids = new ArrayList<String>();
-		
+
 		//MD don't allow suspend , find rawAssayId.
 		if(!instance.isAllow_MD_suspend()) {
 			String sql="SELECT ra.id FROM raw_assay as ra INNER JOIN  "+
 			           "assay as a ON ra.id = a.raw_assay_id "+
 			           "WHERE a.status = ? AND (ra.create_type = ? OR ra.create_type = ?);";
-			
+
 			//找出不允許暫停之rawAssay id (該筆Asaay為suspend狀態)
 			List<String> mdIds = jdbcTemplate.queryForList(sql,String.class,EAssayStatus.SUSPEND.getSN(),
 					ECreateType.MD_QUALITATIVE.getSN(),ECreateType.MD_QUANTITATIVE.getSN());
-			
+
 			for(String id:mdIds) {
 				ids.add(id);
 			}
@@ -279,27 +281,27 @@ public class RawAssayModelImpl implements RawAssayModel {
 			String sql="SELECT ra.id FROM raw_assay as ra INNER JOIN  "+
 			           "assay as a ON ra.id = a.raw_assay_id "+
 			           "WHERE a.status = ? AND (ra.create_type = ? OR ra.create_type = ? OR ra.create_type = ?);";
-			
+
 			//找出不允許暫停之rawAssay id (該筆Asaay為suspend狀態)
 			List<String> ruoIds = jdbcTemplate.queryForList(sql,String.class,EAssayStatus.SUSPEND.getSN(),
 					ECreateType.RUO_QUALITATIVE.getSN(),ECreateType.RUO_QUANTITATIVE.getSN(),ECreateType.QUICK_READ.getSN());
-			
+
 			for(String id:ruoIds) {
 				ids.add(id);
 			}
 		}
 		//ignore clientInfo which runningStatus = RUNNING
 		removeRunningRawAssay(ids);
-		
+
 		if(ids.size() > 0)
 			logger.info("Not allow suspend rawAssayId : "+ new Gson().toJson(ids));
 		else
 			return;
-		
+
 		updateRawAssayWell(EAssayWellStatus.INTERRUPTED, "Not allow suspend", ids);
-		
+
 		updateClientInfoList(RunningStatus.Completed, ids);
-		
+
 		//refresh suspend assay status
 		for(String rawAssayID:ids)
 			refreshAssayStatus(rawAssayID);
@@ -310,7 +312,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 	private synchronized void checkAssayTimeout() {
 		logger.debug("[Schedule] checkAssayTimeout");
 		tirc.ma.dexipher_config.ServerSettings instance = tirc.ma.dexipher_config.ServerSettings.getInstance();
-		
+
 		LocalDateTime timeoutPlusTime = LocalDateTime.now().plusSeconds(- ClientInfo.CLIENT_UPDATE_TIMEOUT );
 		String sql="(SELECT DISTINCT raw.raw_assay_id from raw_assay_well as raw "+
 		           "INNER JOIN "+
@@ -326,17 +328,17 @@ public class RawAssayModelImpl implements RawAssayModel {
 		           " WHERE update_table.max_time <= ?)";
 		//找出timeout之rawAssay id (該筆Asaay為assaying狀態及最後一筆資料上傳時間逾時)
 		List<String> ids = jdbcTemplate.queryForList(sql,String.class,EAssayWellStatus.PREPARE.getSN(),EAssayStatus.ASSAYING.getSN(),
-				timeoutPlusTime);	
-		
+				timeoutPlusTime);
+
 		//ignore clientInfo which runningStatus = RUNNING
 		removeRunningRawAssay(ids);
-		
+
 		//===============================================
 		if(ids.size() > 0)
 			logger.info("Timeout rawAssayId : "+ new Gson().toJson(ids));
 		else
 			return;
-		
+
 		for(String id : ids) {
 			RawAssay rawAssay = rawAssayDAO.findByPK(RawAssay.class, id);
 			ECreateType createType = rawAssay.getCreateType();
@@ -346,14 +348,14 @@ public class RawAssayModelImpl implements RawAssayModel {
 			}else {
 				bAllowSuspend = instance.isAllow_RUO_suspend();
 			}
-			
+
 			if(!bAllowSuspend) {
 				//若不允許暫停 AssayWellStatus = Interrupted ，AssayStatus = Assayed
 				List<String> ids2 = new ArrayList<String>();
 				ids2.add(id);
-				
+
 				updateRawAssayWell(EAssayWellStatus.INTERRUPTED, "Timeout", ids2);
-				
+
 				updateClientInfoList(RunningStatus.Completed, ids2);
 			}
 			else {
@@ -369,7 +371,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 				List<String> ids2 = new ArrayList<String>();
 				ids2.add(id);
 				updateClientInfoList(RunningStatus.Stop, ids2);
-				//pause count +1 
+				//pause count +1
 				rawAssay.setPauseCount( (rawAssay.getPauseCount()+1) );
 				rawAssayDAO.update( rawAssay );
 			}
@@ -411,7 +413,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 						List<String> ids2 = new ArrayList<String>();
 						ids2.add(rawAssay.getId());
 						updateClientInfoList(RunningStatus.Stop, ids2);
-						//pause count +1 
+						//pause count +1
 						rawAssay.setPauseCount( (rawAssay.getPauseCount()+1) );
 						rawAssayDAO.update( rawAssay );
 						//refresh assay status
@@ -427,19 +429,19 @@ public class RawAssayModelImpl implements RawAssayModel {
 						refreshAssayStatus(rawAssay.getId());
 					}
 				}
-				
+
 			}
 		}
 	}
 
-	
+
 	//定期檢查狀態為suspend之assay是否有過期
 	@Transactional
 	@Scheduled(fixedRate = 3600000 ) //check assay expired per hour
 	private synchronized void checkAssayExpired() {
 		logger.debug("[Schedule] checkAssayExpired");
 		tirc.ma.dexipher_config.ServerSettings instance = tirc.ma.dexipher_config.ServerSettings.getInstance();
-		
+
 		LocalDateTime mdExpiredPlusTime = LocalDateTime.now().plusHours(- instance.getMD_expired_hours() );
 		String sql="(SELECT DISTINCT raw.raw_assay_id from raw_assay_well as raw "+
 		           "INNER JOIN "+
@@ -456,7 +458,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 		//找出過期之rawAssay id (該筆Asaay為suspend狀態及第一筆資料上傳時間逾期)
 		List<String> mdIds = jdbcTemplate.queryForList(sql,String.class,EAssayWellStatus.PREPARE.getSN(),EAssayStatus.SUSPEND.getSN(),
 				ECreateType.MD_QUALITATIVE.getSN(),ECreateType.MD_QUANTITATIVE.getSN(),mdExpiredPlusTime);
-		
+
 		LocalDateTime ruoExpiredPlusTime = LocalDateTime.now().plusHours(- instance.getRUO_expired_hours() );
 		sql="(SELECT DISTINCT raw.raw_assay_id from raw_assay_well as raw "+
 		           "INNER JOIN "+
@@ -473,7 +475,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 		//找出過期之rawAssay id (該筆Asaay為suspend狀態及第一筆資料上傳時間逾期)
 		List<String> ruoIds = jdbcTemplate.queryForList(sql,String.class,EAssayWellStatus.PREPARE.getSN(),EAssayStatus.SUSPEND.getSN(),
 				ECreateType.QUICK_READ.getSN(),ECreateType.RUO_QUALITATIVE.getSN(),ECreateType.RUO_QUANTITATIVE.getSN(),ruoExpiredPlusTime);
-		
+
 		List<String> ids = new ArrayList<String>();
 		for(String id:mdIds) {
 			ids.add(id);
@@ -484,20 +486,20 @@ public class RawAssayModelImpl implements RawAssayModel {
 
 		//ignore clientInfo which runningStatus = RUNNING
 		removeRunningRawAssay(ids);
-		
+
 		if(ids.size() > 0)
 			logger.info("Expired rawAssayId : "+ new Gson().toJson(ids));
 		else
 			return;
-		
+
 		updateRawAssayWell(EAssayWellStatus.EXPIRED, "Expired", ids);
-		
+
 		updateClientInfoList(RunningStatus.Completed, ids);
-		
+
 		//refresh expired assay status
 		for(String rawAssayID:ids)
 			refreshAssayStatus(rawAssayID);
-	}	
+	}
 
 	private synchronized void refreshAssayStatus(String rawAssayID) {
 		SQLWhere where = new SQLWhere() ;
@@ -518,27 +520,26 @@ public class RawAssayModelImpl implements RawAssayModel {
 				Assay assay = assayDAO.findByPK( Assay.class, assayId ) ;
 				if(assay.getStatus() != EAssayStatus.ASSAYED && assay.getStatus() != EAssayStatus.FINISHED) {
 					assay.setStatus( EAssayStatus.ASSAYED );
-					assayDAO.update(assay);	
+					assayDAO.update(assay);
 				}
 			}
 			else {
 				Assay assay = assayDAO.findByPK( Assay.class, assayId ) ;
-				
+
 				if(assay.getStatus() != EAssayStatus.ASSAYING && assay.getStatus() != EAssayStatus.SUSPEND ) {
 					assay.setStatus( EAssayStatus.ASSAYING );
 					assayDAO.update(assay);
 				}
 			}
 		}
-	} 
+	}
 
 	@Override
-	@Transactional
 	public void updateAssayWell(Session session, String rawAssayID, int wellIdx, String desc, Collection<Bead> beads, EAssayWellStatus status, ERecognitionVersion version) {
 		RawAssay rawAssay = findRawAssayById(session, rawAssayID);
 		if(rawAssay == null)
 			throw new DexipherModelException(Reason.RAW_ASSAY_NOT_FOUND,rawAssayID);
-		
+
 		//upload bead data
 		if(beads != null) {
 			//判斷在ASSAYED or FINISHED 狀態時，不允許上傳bead
@@ -549,13 +550,13 @@ public class RawAssayModelImpl implements RawAssayModel {
 				if(assay.getAnalyzerType() == EAnalyzerType.RAW_ASSAY && (assay.getStatus() == EAssayStatus.ASSAYED || assay.getStatus() == EAssayStatus.FINISHED))
 					throw new DexipherModelException(Reason.UPDATE_WELL_ERROR,"Set well status fail when assay status is ASSAYED or FINISHED !");
 			}
-			
+
 			//update bead
 			where = new SQLWhere() ;
 			where.and("raw_assay_id=?", rawAssayID ) ;
 			where.and("well_idx=?", wellIdx ) ;
 			beadDAO.deleteByFilter(where);
-			
+
 			for( Bead bead : beads ) {
 				bead.setRawAssayId( rawAssayID );
 				bead.setWellIdx( wellIdx );
@@ -564,11 +565,11 @@ public class RawAssayModelImpl implements RawAssayModel {
 
 			//set assay status ASSAYING
 			assayModel.updateAssayStatus(session, assays.get(0).getId(), EAssayStatus.ASSAYING);
-			
+
 			//set assay time when assay time is null
 			String sql="UPDATE raw_assay SET assay_ts = ? WHERE id = ? AND assay_ts is NULL;";
 			jdbcTemplate.update(sql,LocalDateTime.now(),rawAssayID) ;
-			
+
 		}
 		//update raw assay well status
 		SQLWhere where = new SQLWhere() ;
@@ -578,15 +579,15 @@ public class RawAssayModelImpl implements RawAssayModel {
 		if ( rawAssayWells == null || rawAssayWells.size() == 0 )
 			throw new DexipherModelException(Reason.WELL_NOT_FOUND,rawAssayID,String.valueOf(wellIdx));
 		RawAssayWell rawAssayWell = rawAssayWells.get(0) ;
-		
+
 		rawAssayWell.setStatus( status );
 		rawAssayWell.setDescription(desc);
 		rawAssayWell.setVersion(version);
 		rawAssayWellDAO.update(rawAssayWell);
-		
+
 		//refresh assay status after well status changed
 		refreshAssayStatus(rawAssayID);
-		
+
 		//*********log*********
 		logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",
 				"name:"+rawAssay.getAssayName()+", wellIdx:"+wellIdx+", status:"+status.toString()+", version:"+version.toString());
@@ -614,7 +615,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 	public RawAssay findRawAssayById(Session session, String rawAssayID) {
 		return rawAssayDAO.findByPK(RawAssay.class, rawAssayID);
 	}
-	
+
 	@Override
 	public List<RawAssayWell> findAllRawAssayWells(Session session, String rawAssayId) {
 		SQLWhere where = new SQLWhere() ;
@@ -627,19 +628,19 @@ public class RawAssayModelImpl implements RawAssayModel {
 		RawAssay rawAssay = rawAssayDAO.findByPK(RawAssay.class, clientInfo.getRawAssayId());
 		ECreateType createType = rawAssay.getCreateType();
 		boolean bAllowSuspend;
-		
+
 		if(createType == ECreateType.MD_QUALITATIVE || createType == ECreateType.MD_QUANTITATIVE) {
 			bAllowSuspend = instance.isAllow_MD_suspend();
 		}else {
 			bAllowSuspend = instance.isAllow_RUO_suspend();
 		}
-			
+
 		if(!bAllowSuspend) {
 			//若不允許暫停 AssayWellStatus = Interrupted ，AssayStatus = Assayed
 			List<String> ids = new ArrayList<String>();
 			ids.add(rawAssay.getId());
 			updateRawAssayWell(EAssayWellStatus.INTERRUPTED, "interrupted", ids);
-			
+
 			//update ClientInfo status to completed
 			clientInfo.setRunningStatus(RunningStatus.Completed);
 			updateClientInfo(null, clientInfo);
@@ -659,12 +660,12 @@ public class RawAssayModelImpl implements RawAssayModel {
 				clientInfo.setRunningStatus(RunningStatus.Stop);
 				updateClientInfo(null, clientInfo);
 			}
-			
-			//pause count +1 
+
+			//pause count +1
 			rawAssay.setPauseCount( (rawAssay.getPauseCount()+1) );
 			rawAssayDAO.update( rawAssay );
 		}
-		
+
 		//refresh assay status
 		refreshAssayStatus(rawAssay.getId());
 	}
@@ -680,7 +681,7 @@ public class RawAssayModelImpl implements RawAssayModel {
 		}
 		if(!bReplace)
 			clientInfoList.add(updateInfo);
-		
+
 		//check when status = STOP
 		if(updateInfo.getRunningStatus() == RunningStatus.Stop)
 			checkClientInfo(updateInfo);

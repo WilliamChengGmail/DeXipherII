@@ -393,6 +393,7 @@ public class ExpertAssayController extends WorkspaceController {
 		sampleDescPane.getChildren().add(pane);    			
 		
     	registSampleMemoTableEvent();
+    	
     }
 
 	private void updateSampleCancerList() {
@@ -406,7 +407,7 @@ public class ExpertAssayController extends WorkspaceController {
 		});		
 	}
     
-    //
+    /******************************************
     private void registerCreateBtnEnable() {
     	// update run button status
     	JavaFxObservable.valuesOf(tf_assayname.textProperty())
@@ -415,7 +416,8 @@ public class ExpertAssayController extends WorkspaceController {
     		btnEnableSwitch();
     	});
     }
-
+	******************************************/
+	
     private boolean showScanningWarning() {
 		return UICoordinator.getInstance().showScanningWarning();
     }
@@ -740,6 +742,9 @@ public class ExpertAssayController extends WorkspaceController {
 			else {
 				sample.setPatientDOB(null);
 			}
+			
+			//#360 -  dilution for RUO/MD quantitative
+			sample.setDilution(item.getDilution());
 		}
 		
     	if(PreSettingAssay!=null) {    		
@@ -1349,6 +1354,13 @@ public class ExpertAssayController extends WorkspaceController {
     			platePane.setDisable(true);
     		}
     	}
+		
+		//#360 -  dilution for RUO/MD quantitative
+		if (WorkspaceID.RUO_QUANTITATIVE==wsId||WorkspaceID.MD_QUANTITATIVE==wsId) {
+			this.sampleMemoTableController.setDilutionColumnVisible(true);
+		} else {
+			this.sampleMemoTableController.setDilutionColumnVisible(false);			
+		}
 	}
 	
 

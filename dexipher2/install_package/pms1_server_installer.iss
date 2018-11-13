@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "DexipherII_Server"
-#define MyAppVersion "1.6.9.10"
+#define MyAppVersion "1.7.10.13"
 #define MyAppPublisher "Plexbio"
 #define MyAppURL "http://www.plexbio.com.tw/"
 #define MyAppExeName "run.bat"

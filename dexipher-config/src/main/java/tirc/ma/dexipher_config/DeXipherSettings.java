@@ -46,31 +46,34 @@ public class DeXipherSettings  extends AbstractSettings {
 	 * 載入預設值
 	 */
 	@Override
-	public void loadDefault() {
+	public boolean loadDefault() {
+		boolean change = false;
 		// reader settings
-		set("reader_a1_pos_x", 			41463);
-		set("reader_a1_pos_y", 			20989);
-		set("reader_a1_pos_z",			46000);
-		set("reader_frame_pattern", 	"take21");
-		set("reader_fl_calib_data", 	"");
-		set("reader_plate_calib_data",  Arrays.asList(new Double[]{0.0,0.0}));
-		set("reader_bl_exposure_time", 	18000);
-		set("reader_fl1_exposure_time", 200000);
-		set("reader_fl2_exposure_time", 50000);
-		set("reader_af_range", 			1200);
-		set("reader_af_adj_range", 		600);
-		set("reader_image_location", 	IMAGE_LOCATION);
-		set("reader_fl_brightness", 	39);
+		if (loadDefault("reader_a1_pos_x", 41463)) change = true;
+		if (loadDefault("reader_a1_pos_y", 20989)) change = true;
+		if (loadDefault("reader_a1_pos_z", 46000)) change = true;
+		if (loadDefault("reader_frame_pattern", "take21")) change = true;
+		if (loadDefault("reader_fl_calib_data", "")) change = true;
+		if (loadDefault("reader_plate_calib_data", Arrays.asList(new Double[] { 0.0, 0.0 }))) change = true;
+		if (loadDefault("reader_bl_exposure_time", 18000)) change = true;
+		if (loadDefault("reader_fl1_exposure_time", 200000)) change = true;
+		if (loadDefault("reader_fl2_exposure_time", 50000)) change = true;
+		if (loadDefault("reader_af_range", 1200)) change = true;
+		if (loadDefault("reader_af_adj_range", 600)) change = true;
+		if (loadDefault("reader_image_location", IMAGE_LOCATION)) change = true;
+		if (loadDefault("reader_fl_brightness", 39)) change = true;
 		
 		// dexipher settings
-		set("dexipher_client_sn", 	"");	
-		set("dexipher_client_name", ""); 	
-		set("dexipher_storage_capacity_warning" , 1);  
-		set("dexipher_jpg_quality", 60);
-		set("dexipher_delete_raw_image", true);
-		set("dexipher_app_folders", Arrays.asList(new String[]{
-				"C:\\Program Files\\PlexBio\\APPS", 
-				"C:\\Program Files (x86)\\PlexBio\\APPS"}));		
+		if (loadDefault("dexipher_client_sn", "")) change = true;
+		if (loadDefault("dexipher_client_name", "")) change = true;
+		if (loadDefault("dexipher_storage_capacity_warning", 1)) change = true;
+		if (loadDefault("dexipher_jpg_quality", 60)) change = true;
+		if (loadDefault("dexipher_delete_raw_image", true)) change = true;
+		if (loadDefault("dexipher_app_folders", 
+				Arrays.asList(new String[] { 
+						"C:\\Program Files\\PlexBio\\APPS", 
+						"C:\\Program Files (x86)\\PlexBio\\APPS" }))) change = true;
+		return change;
 	}
 	/**
 	 * 取得設定檔路徑

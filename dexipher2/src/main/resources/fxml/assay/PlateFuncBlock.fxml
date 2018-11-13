@@ -13,7 +13,7 @@
 
 <StackPane fx:id="StackPane_root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.assay.PlateFuncBlockController">
    <children>
-      <VBox spacing="10.0">
+      <VBox fx:id="funcPlateVBox" spacing="10.0">
          <children>
             <GridPane fx:id="gdpane_btn" alignment="CENTER_LEFT" hgap="10.0" nodeOrientation="LEFT_TO_RIGHT">
                <columnConstraints>

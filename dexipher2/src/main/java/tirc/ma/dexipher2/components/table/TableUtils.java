@@ -3,13 +3,19 @@ package tirc.ma.dexipher2.components.table;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.StringTokenizer;
+import java.util.Timer;
+import java.util.TimerTask;
 
+import javafx.application.Platform;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
+import javafx.geometry.Orientation;
+import javafx.scene.Node;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TablePosition;
 import javafx.scene.control.TableView;
@@ -261,5 +267,46 @@ public class TableUtils {
 		}
 
 	}
-	
+	//#368 - 在表格中，有時表頭與內容沒有對齊的現象
+	/**
+	 * 修正JavaFx8表格，有時表頭與內容沒有對齊的現象
+	 * @param tb
+	 * @param delay
+	 */
+    public static void refreshTable(TableView tb, int delay) {   //fix table header misaligned somtimes
+    	new Timer().schedule(new TimerTask() {
+
+			@Override
+			public void run() {
+				Platform.runLater(() -> {
+					
+					tb.refresh();
+
+					ScrollBar horizontalScrollBar = null;
+		    		for (Node node : tb.lookupAll(".scroll-bar")) {
+		    			if (node instanceof ScrollBar) {
+		    				//System.out.println("horizontal bar->"+node);
+		    				ScrollBar scrollBar = (ScrollBar)node;
+		    				
+		    				if (scrollBar.getOrientation() == Orientation.HORIZONTAL)
+		    				{
+		    					horizontalScrollBar = scrollBar;
+		    					break;
+		    				}
+		    			}
+		    		}
+		    		
+		    		if (null!=horizontalScrollBar && horizontalScrollBar.isVisible()) {
+		    			//System.out.println("found horizontal bar");
+		    			double value = horizontalScrollBar.getValue();
+		    			horizontalScrollBar.setValue(value+1);
+		    			horizontalScrollBar.setValue(value);
+		    		}
+				
+				});
+			}
+    		
+    	}, delay);
+    	
+    }
 }

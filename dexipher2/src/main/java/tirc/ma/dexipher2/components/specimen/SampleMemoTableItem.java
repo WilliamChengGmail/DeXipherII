@@ -8,6 +8,8 @@ import org.apache.poi.util.ArrayUtil;
 
 import com.graphhopper.jsprit.core.util.ArrayUtils;
 
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import tirc.ma.reader.Plate96Info;
@@ -21,6 +23,8 @@ public class SampleMemoTableItem {
 	private StringProperty dayofbirth = new SimpleStringProperty("");
 	private StringProperty cancertype = new SimpleStringProperty("");
 	private StringProperty specimentype = new SimpleStringProperty("");
+	//#360 -  dilution for RUO/MD quantitative
+	private DoubleProperty dilution = new SimpleDoubleProperty(1.0); 
 	
 	private String prefix;
 	private int sn;
@@ -32,6 +36,8 @@ public class SampleMemoTableItem {
 	private String last_dayofbirth = "";
 	private String last_cancertype = "";
 	private String last_specimentype = "";
+	//#360 -  dilution for RUO/MD quantitative
+	private double last_dilution = 1;
 	
 	public SampleMemoTableItem() {		
 	}
@@ -77,6 +83,10 @@ public class SampleMemoTableItem {
 	public StringProperty specimenProperty() {
 		return specimentype;
 	}
+	//#360 -  dilution for RUO/MD quantitative
+	public DoubleProperty dilutionProperty() {
+		return dilution;
+	}
 	
 	public void addWell(int wellIdx) {
 		if (wellIdxList.contains(wellIdx)) return;
@@ -110,8 +120,10 @@ public class SampleMemoTableItem {
 			   !patientname.isEqualTo(last_patientname).get() ||
 			   !dayofbirth.isEqualTo(last_dayofbirth).get() ||
 			   !cancertype.isEqualTo(last_cancertype).get() ||
-			   !specimentype.isEqualTo(last_specimentype).get();
-		
+			   !specimentype.isEqualTo(last_specimentype).get()
+			   //#360 -  dilution for RUO/MD quantitative
+			   || (this.dilution.get() != this.last_dilution)
+			   ;
 	}
 	public void commit() {
 		last_desc = desc.get();
@@ -119,6 +131,8 @@ public class SampleMemoTableItem {
 		last_dayofbirth = dayofbirth.get();
 		last_cancertype = cancertype.get();
 		last_specimentype = specimentype.get();		
+		//#360 -  dilution for RUO/MD quantitative
+		last_dilution = this.dilution.get();
 	}
 	
 	public void restore() {
@@ -127,6 +141,8 @@ public class SampleMemoTableItem {
 		dayofbirth.set(last_dayofbirth);
 		cancertype.set(last_cancertype);
 		specimentype.set(last_specimentype);
+		//#360 -  dilution for RUO/MD quantitative
+		this.dilution.set(last_dilution);
 		
 	}
 
@@ -164,6 +180,14 @@ public class SampleMemoTableItem {
 	}
 	public void setSpecimenID(String id) {
 		specimentype.set(id);
+	}
+	
+	//#360 -  dilution for RUO/MD quantitative
+	public double getDilution() {
+		return dilution.get();
+	}
+	public void setDilution(double dilution) {
+		this.dilution.set(dilution);
 	}
 	
 	public List<Integer> getWellIdxList() {

@@ -1,48 +1,39 @@
 package tirc.ma.dexipher2.tools;
 
-public class LocalLicense {
+import java.time.LocalDateTime;
 
-	String SoftwareName;
-	String Version;
-	String Type;
-	int Number;
-	String MAC_Address;
+import tirc.ma.service.model.PreLicense;
+
+public class LocalLicense{
+	
+	private PreLicense preLicense;
+	private String bindingInfo;
+	private LocalDateTime date;
 	
 	public LocalLicense() {
 	}
-	
-	public void setSwName(String Sw_Name) {
-		SoftwareName = Sw_Name;
+
+	public PreLicense getPreLicense() {
+		return preLicense;
 	}
-	public String getSwName() {
-		return SoftwareName;
+
+	public void setPreLicense(PreLicense preLicense) {
+		this.preLicense = preLicense;
 	}
-	
-	public void setVersion(String version) {
-		Version = version;
+
+	public String getBindingInfo() {
+		return bindingInfo;
 	}
-	public String getVersion() {
-		return Version;
+
+	public void setBindingInfo(String bindingInfo) {
+		this.bindingInfo = bindingInfo;
 	}
-	
-	public void setType(String type) {
-		Type = type;
+
+	public LocalDateTime getDate() {
+		return date;
 	}
-	public String getType() {
-		return Type;
+	public void setDate(LocalDateTime date) {
+		this.date = date;
 	}
-	
-	public void setNumber(int value) {
-		Number = value;
-	}
-	public int getNumber() {
-		return Number;
-	}
-	
-	public void setMACaddress(String mac_addr) {
-		MAC_Address = mac_addr;
-	}
-	public String getMACaddress() {
-		return MAC_Address;
-	}
+
 }
