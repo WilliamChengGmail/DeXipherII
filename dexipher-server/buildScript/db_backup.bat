@@ -1,0 +1,2 @@
+@echo off
+sqlcmd -S localhost\DEXIPHER -U sa -P PlexBio -Q "DECLARE @MyFileName varchar(1000) SELECT @MyFileName = (SELECT 'C:\\Users\\Public\\dexipher\\backup\\DB_BACKUP_' + convert(varchar(500),GetDate(),112) + '.bak') BACKUP DATABASE DeXipher2 TO DISK=@MyFileName WITH INIT, SKIP" 

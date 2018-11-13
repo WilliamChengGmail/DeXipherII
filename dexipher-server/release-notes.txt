@@ -1,0 +1,16 @@
+=====================================================
+DEXIPHER2-SERVER
+=====================================================
+
+HISTORY
+-----------------------------------------------------
+Release v1.6.9.10  
+-----------------------------------------------------
+DATE: 2018-09-05  
+CHANGES:   
+* update log database schema and log api
+* improve assayresult query performance 
+* fix #344 - disease name typo (Melanom->Melanoma)
+* fix jdbc pool empty issue (assayresutl connection not close)
+
+---
