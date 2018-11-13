@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.jfoenix.controls.JFXProgressBar?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefWidth="400.0" xmlns="http://javafx.com/javafx/8.0.111" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.components.plate.PlateScanProgressController">
+   <children>
+      <AnchorPane styleClass="info-desc">
+         <children>
+            <Label fx:id="topText1" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+               <padding>
+                  <Insets bottom="4.0" />
+               </padding>
+            </Label>
+            <Label fx:id="topText2" alignment="CENTER_RIGHT" text="18/20" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+               <padding>
+                  <Insets bottom="4.0" />
+               </padding>
+            </Label>
+         </children>
+      </AnchorPane>
+      <JFXProgressBar fx:id="progressBar" maxWidth="1.7976931348623157E308" progress="0.21" />
+      <AnchorPane styleClass="info-desc">
+         <children>
+            <Label fx:id="bottomText1" layoutY="5.0" text="Time Left: 00:00:00" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+            <Label fx:id="bottomText2" alignment="CENTER_RIGHT" layoutX="163.0" layoutY="5.0" text="Time Elapsed: 00:00:00" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+         </children>
+      </AnchorPane>
+   </children>
+</VBox>

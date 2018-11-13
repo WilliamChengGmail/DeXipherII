@@ -1,0 +1,1 @@
+mvn install:install-file -DgroupId=opencv.com -DartifactId=opencv -Dversion=3.3 -Dfile=opencv-330.jar -Dpackaging=jar -DgeneratePom=true

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.jfoenix.controls.JFXButton?>
+<?import com.jfoenix.controls.JFXTabPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import org.controlsfx.control.MaskerPane?>
+<?import org.controlsfx.control.NotificationPane?>
+<?import org.controlsfx.control.StatusBar?>
+
+<BorderPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" stylesheets="@../css/dexipher2.css" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.MainController">
+   <top>
+      <GridPane styleClass="header" BorderPane.alignment="CENTER">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints minHeight="50.0" prefHeight="50.0" vgrow="NEVER" />
+        </rowConstraints>
+         <children>
+            <Label styleClass="header-title" text="DeXipher">
+               <GridPane.margin>
+                  <Insets left="10.0" />
+               </GridPane.margin>
+            </Label>
+            <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0" GridPane.columnIndex="1">
+               <children>
+                  <Label fx:id="login_user" styleClass="header-user" text="Administrator" />
+                  <JFXButton fx:id="logoutButton" mnemonicParsing="false" prefHeight="42.0" styleClass="logout-button" text="Logout">
+                     <padding>
+                        <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
+                     </padding></JFXButton>
+               </children>
+               <padding>
+                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+               </padding>
+            </HBox>
+         </children>
+      </GridPane>
+   </top>
+   <bottom>
+      <StatusBar fx:id="statusBar" minHeight="40.0" styleClass="status-bar" styleText="" text="" />
+   </bottom>
+   <center>
+      <StackPane>
+         <children>
+            <JFXTabPane fx:id="menuTabPane" />
+            <NotificationPane fx:id="notificationBar" showFromTop="false" />
+            <HBox alignment="CENTER_RIGHT" fillHeight="false" spacing="2.0" styleClass="menu-button-pane" StackPane.alignment="TOP_RIGHT">
+               <children>
+                  <JFXButton fx:id="btn_setting" mnemonicParsing="false" />
+                  <JFXButton fx:id="btn_info" mnemonicParsing="false" />
+               </children>
+               <padding>
+                  <Insets right="5.0" />
+               </padding>
+            </HBox>
+            <MaskerPane fx:id="waitingMasker" visible="false" />
+         </children>
+      </StackPane>
+   </center>
+</BorderPane>

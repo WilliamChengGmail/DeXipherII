@@ -1,0 +1,142 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="
+	http://www.springframework.org/schema/beans	http://www.springframework.org/schema/beans/spring-beans-4.3.xsd
+	http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.3.xsd">
+ 	    
+	<!--  
+ 	dexipher-model version 	
+  	-->
+	<!-- Model -->
+	<!-- 
+	<bean id="logModel" class="tirc.ma.dexipher_model.LogModelImpl"/>
+	<bean id="calibrationModel" class="tirc.ma.dexipher_model.CalibrationModelImpl"/>
+	<bean id="accountModel" class="tirc.ma.dexipher_model.AccountModelImpl"/>  
+	<bean id="securityModel" class="tirc.ma.dexipher_model.SecurityModelImpl"/>
+	<bean id="authorityObjectCreator" class="tirc.ma.dexipher_model.AuthorityObjectCreatorImpl"/>
+	<bean id="authorityObjectFilter" class="tirc.ma.dexipher_model.AuthorityObjectFilterImpl"/>
+	<bean id="assayModel" class="tirc.ma.dexipher_model.AssayModelImpl"/>
+	<bean id="kitEncModel" class="tirc.ma.dexipher_model.KitEncModelImpl"/>
+	<bean id="rawAssayModel" class="tirc.ma.dexipher_model.RawAssayModelImpl"/>
+	<bean id="protocolModel" class="tirc.ma.dexipher_model.ProtocolModelImpl"/>
+	<bean id="panelModel" class="tirc.ma.dexipher_model.PanelModelImpl"/>
+	<bean id="piMaskModel" class="tirc.ma.dexipher_model.PiMaskModelImpl"/>
+	<bean id="sessionModel" class="tirc.authority.SessionModelImpl"/>
+	 -->
+	<!-- DAO -->
+    <!-- 
+    <bean id="dataSourceBean" class="tirc.ma.dexipher_model.DataSourceBean"/>
+    
+	<bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
+        <property name="dataSource" ref="dataSource" />
+    </bean>
+    <bean id="transactionManager" primary="true" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"/>
+    </bean>
+	<bean id="nodeDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="linker_node" />
+	</bean>
+	<bean id="linkDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="linker_link" />
+	</bean>
+    <bean id="meshLinker" class="tirc.tool.linker.CacheDBMeshLinker">
+ 		<property name="nodeDAO" ref="nodeDAO" />
+ 		<property name="linkDAO" ref="linkDAO" />
+    </bean>
+    <bean id="dataObjectDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="data_object" />
+	</bean>
+    <bean id="authModel" class="tirc.authority.AuthorityModelImpl">
+        <property name="meshLinker" ref="meshLinker"/>
+        <property name="dataObjectDAO" ref="dataObjectDAO"/>
+    </bean>
+
+	<bean id="assayDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="assay" />
+	</bean>
+	<bean id="beadDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="bead" />
+	</bean>
+	<bean id="rawAssayDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="raw_assay" />
+	</bean>
+	<bean id="protocolDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="protocol" />
+	</bean>
+	<bean id="protocolBeadDefDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="protocol_bead_def" />
+	</bean>
+	<bean id="panelDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="panel" />
+	</bean>
+	<bean id="panelBeadDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="panel_bead" />
+	</bean>
+	<bean id="piMaskDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="pi_mask" />
+	</bean>
+	<bean id="calibrationEncDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="calibration_enc" />
+	</bean>
+	<bean id="calibrationDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="calibration" />
+	</bean>
+	<bean id="kitEncDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="kit_enc" />
+	</bean>
+	<bean id="assayWellDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="assay_well" />
+	</bean>
+	<bean id="assaySampleDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="assay_sample" />
+	</bean>
+	<bean id="rawAssayWellDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="raw_assay_well" />
+	</bean>
+	<bean id="logDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="logger" />
+	</bean>
+	<bean id="nicknameDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="nickname" />
+	</bean>
+	<bean id="installedAppDAO" class="tirc.tool.rdbasst.GenericsDAOImpl">
+ 		<property name="jdbcTemplate" ref="jdbcTemplate" />
+ 		<property name="tableName" value="installed_app" />
+	</bean>
+ 	-->
+
+
+    <!--	
+    dexipher-adapter version	
+    -->
+ 	<bean id="accountModel" class="tirc.ma.dexipher_adapter.AccountAdapterModelImpl"/>
+	<bean id="calibrationModel" class="tirc.ma.dexipher_adapter.CalibrationAdapterModelImpl"/>
+	<bean id="assayModel" class="tirc.ma.dexipher_adapter.AssayAdapterModelImpl"/>
+	<bean id="kitEncModel" class="tirc.ma.dexipher_adapter.KitEncAdapterModelImpl"/>
+	<bean id="rawAssayModel" class="tirc.ma.dexipher_adapter.RawAssayAdapterModelImpl"/>
+	<bean id="protocolModel" class="tirc.ma.dexipher_adapter.ProtocolAdapterModelImpl"/>
+	<bean id="panelModel" class="tirc.ma.dexipher_adapter.PanelAdapterModelImpl"/>
+	<bean id="piMaskModel" class="tirc.ma.dexipher_adapter.PiMaskAdapterModelImpl"/>
+	<bean id="logModel" class="tirc.ma.dexipher_adapter.LogAdapterModelImpl"/>
+
+</beans>

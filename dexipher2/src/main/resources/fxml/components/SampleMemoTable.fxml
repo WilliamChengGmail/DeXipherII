@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane prefHeight="317.0" prefWidth="455.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.components.specimen.SampleMemoTableController">
+   <children>
+      <TableView fx:id="tbSample" prefHeight="200.0" prefWidth="200.0">
+        <columns>
+          <TableColumn fx:id="tbcolName" minWidth="40.0" prefWidth="40.0" text="No." />
+          <TableColumn fx:id="tbcolWells" minWidth="60.0" prefWidth="60.0" text="Well" />
+            <TableColumn fx:id="tbcolSpecimenType" minWidth="80.0" text="Specimen ID" />
+            <TableColumn fx:id="tbcolCancerType" minWidth="100.0" prefWidth="100.0" text="Cancer Type" />
+            <TableColumn fx:id="tbcolPatName" minWidth="80.0" text="Name" />
+            <TableColumn fx:id="tbcolDOB" minWidth="80.0" text="DOB" />
+            <TableColumn fx:id="tbcolDesc" minWidth="120.0" prefWidth="120.0" text="Desc" />
+        </columns>
+      </TableView>
+   </children>
+</StackPane>

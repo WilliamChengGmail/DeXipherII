@@ -1,0 +1,885 @@
+
+@font-face {
+    src: url("../fonts/Roboto-Regular.ttf");
+}
+@font-face {
+    src: url("../fonts/Roboto-Bold.ttf");
+}
+@font-face {
+    src: url("../fonts/RobotoMono-Regular.ttf");
+}
+@font-face {
+    src: url("../fonts/RobotoMono-Bold.ttf");
+}
+
+.root{	  	
+	-fx-font-family: "Roboto";
+	-fx-font-smoothing-type: gray;
+    -fx-background: rgb(255, 255, 255);     
+    
+	-d2-color-green-a1:  #6FCDB2;
+	-d2-color-green-a2:  #9CD6C8;
+	-d2-color-green-c4:  #00B08D;
+	
+	-d2-color-blue-a0:   #0082CB;
+	-d2-color-blue-b0:   #64B5E2;	
+	-d2-color-blue-b1:   #B4D8EE;	
+	-d2-color-blue-b2:   #D2E8F5;
+	-d2-color-blue-c5:   #005BCB;
+	-d2-color-dark-blue: #2A3457;
+	
+	-d2-color-gray-d0:   #58595B;	
+	-d2-color-gray-d1:   #757575;	
+	-d2-color-gray-d2:   #979797;	
+	-d2-color-gray-d3:   #D7D7D7;	
+	-d2-color-gray-d4:   #D8D8D8;	
+	-d2-color-gray-d5:   #E5E5E5;
+	
+	-d2-color-pink-c0:   #EE3D7F;
+	-d2-color-red-c1:    #E74D3D;
+	-d2-color-orange-c2: #FF6C36;
+	-d2-color-orange-c3: #F49C15;
+	 
+	-d2-color-white: #FFFFFF;
+	
+	-fx-font-size: 13;
+		
+}
+
+
+/****************************************************************************** 
+ *
+ *  LOGIN CSS 
+ * 
+ *****************************************************************************/
+ #login-bg {
+	-fx-background-image: url("../images/login/login_bg.png");
+	-fx-background-size:  stretch;
+    -fx-border-color: -d2-color-green-a1;	
+}
+
+.server-combobox {
+	-fx-background-color: -d2-color-white;
+	-fx-background-insets: 0;
+	-fx-border-color: -d2-color-green-a2;
+	-fx-font-size: 15;
+	-fx-text-fill: -d2-color-gray-d0;	
+}
+.server-combobox:focused {
+   -fx-border-color:-d2-color-green-c4;
+}
+.server-combobox:editable .text-field {
+	-fx-text-fill: -d2-color-gray-d0;
+	-fx-background-color: -d2-color-white;
+}
+.server-combobox:editable .arrow-button {
+	-fx-background-color: -d2-color-white;
+}
+
+.login-text-field {
+	-fx-background-color: -d2-color-white; 
+	-fx-border-color: -d2-color-green-a2;
+	-fx-font-size: 15;
+	-fx-text-fill: -d2-color-gray-d0;
+}
+
+.login-text-field:focused {
+   -fx-border-color:-d2-color-green-c4;
+}
+
+.login-button {
+	-fx-background-color: -d2-color-blue-a0; 
+    -fx-text-fill: white;
+    -fx-font-size: 15;
+}
+.login-button:hover {
+	-fx-background-color: derive( -d2-color-blue-a0, 20%);
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Table (Default Style)							                       				   *
+ *                                                                             *
+ ******************************************************************************/
+.table-view .filler,
+.table-view .column-header {
+	-fx-background-color: -d2-color-dark-blue;	 
+	
+	-fx-border-color: -d2-color-white; 	
+	-fx-border-width:  0 1 0 0;
+}
+
+.table-view .column-header .label, 
+.table-view .filler .label, 
+.table-view .column-drag-header .label {
+	-fx-text-fill: -d2-color-white;
+	-fx-font-weight: NORMAL;
+}
+
+.table-view .table-row-cell .table-cell {
+	-fx-alignment: CENTER_LEFT;	
+}
+
+.table-view .table-row-cell {
+	-fx-cell-size: 27pt;
+}
+
+.table-view .column-header .arrow {  
+   -fx-mark-color:  -d2-color-white ;  
+}  
+/*
+.table-view  {
+	-fx-background-color: -d2-color-green-a1, -d2-color-gray-d5;
+}
+
+.table-view:focused {
+	-fx-background-insets: -1, 1;
+	-fx-background-radius: 0;
+}
+
+.table-view .filler,
+.table-view .column-header {
+
+	-fx-background-color: -d2-color-blue-b0;
+	
+	-fx-border-color: -d2-color-white; 	
+	-fx-border-width:  0 1 1 0;
+	 
+}
+
+.table-view .column-header-background .table-column:last-visible {	
+	-fx-border-width:  0 0 1 0;
+}
+
+
+
+.table-view .column-header .label, 
+.table-view .filler .label, 
+.table-view .column-drag-header .label
+{
+	-fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 5;
+	-fx-text-fill: -d2-color-white;
+}
+
+.table-view .table-row-cell, 
+.table-view .tree-table-row-cell {
+	-fx-background-color: transparent;
+		
+}
+
+.table-view .table-row-cell .table-cell {
+	-fx-border-color: -d2-color-white; 	
+	-fx-border-width:  0 1 1 0;
+
+	-fx-alignment: CENTER_LEFT;	
+	-fx-padding: 0 0 0 5;
+	-fx-text-fill: -d2-color-blue-a0;
+}
+
+.table-view .table-row-cell .table-cell:last-visible {
+	-fx-border-width:  0 0 1 0;
+}
+
+.table-view .table-row-cell:selected .table-cell {
+	-fx-background-color:  -d2-color-blue-b1;	
+}
+
+.table-view .table-row-cell:empty .table-cell{
+	-fx-border-width: 0;
+}
+
+.table-view .scroll-bar > .decrement-button {
+	-fx-pref-width: 20;
+	-fx-pref-height: 20;
+}
+
+.table-view .scroll-bar > .increment-button {
+	-fx-pref-width: 20;
+	-fx-pref-height: 20;
+}
+
+.table-view .scroll-bar > .thumb {
+	-fx-background-color: -d2-color-blue-b0;
+}
+
+.table-view .table-row-cell:bg-color-1{
+    -fx-background-color: -d2-color-green-a1;
+}
+
+.table-view .table-row-cell:bg-color-1 .table-cell{
+	-fx-text-fill: -d2-color-white;
+}
+*/
+.table-view .input-check:invalid-value {
+	-fx-background-color: -d2-color-red-c1 !important;
+	-fx-background-insets: 1;
+	-fx-text-fill: white !important;	
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Table (Style 1)							                       				   *
+ *                                                                             *
+ ******************************************************************************/
+.table-view-s1  {
+	-fx-background-color: -d2-color-gray-d3, -d2-color-white;
+}
+
+.table-view-s1:focused {	
+	-fx-background-insets: -1, 1;
+	-fx-background-radius: 0;
+}
+
+.table-view-s1 .filler,
+.table-view-s1 .column-header {
+	
+	/*-fx-size: 27;*/
+	
+	-fx-background-color: -d2-color-blue-b0;
+	
+	-fx-border-color: -d2-color-gray-d3;
+	-fx-border-width: 0 1 1 0;
+ 		
+}
+
+.table-view-s1 .column-header-background .table-column:last-visible {
+	-fx-border-width:  0 0 1 0;
+}
+
+.table-view-s1 .column-header .label, 
+.table-view-s1 .filler .label, 
+.table-view-s1 .column-drag-header .label
+{
+	-fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 5;
+	-fx-text-fill: -d2-color-white;
+
+}
+
+.table-view-s1 .table-row-cell, 
+.table-view-s1 .tree-table-row-cell {
+	-fx-cell-size: 27pt;
+	-fx-background-color: transparent;
+	
+}
+
+.table-view-s1 .table-row-cell .table-cell {
+	
+	-fx-border-color: -d2-color-gray-d3; 	
+	-fx-border-width:  0 1 1 0;
+ 	
+	-fx-alignment: CENTER_LEFT;	
+	-fx-padding: 0 0 0 5;
+	-fx-text-fill: -d2-color-blue-a0;
+	-fx-font-family: "Roboto Mono";
+}
+
+.table-view-s1 .table-row-cell .table-cell:last-visible {
+	-fx-border-width:  0 0 1 0;
+}
+
+.table-view-s1 .table-row-cell:selected .table-cell {
+	-fx-background-color:  -d2-color-blue-b1;	
+}
+
+.table-view-s1 .table-row-cell:empty .table-cell{
+	-fx-border-width: 0;
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * SpreadSheet								                       			   *
+ *                                                                             *
+ ******************************************************************************/
+ /* FIRST CELL */
+.spreadsheet-cell.title-cell:filled:selected ,
+.spreadsheet-cell.title-cell:filled:focused:selected,
+.spreadsheet-cell.title-cell:filled:focused:selected:hover {
+    -fx-background-color: -d2-color-blue-a0;
+}
+.spreadsheet-cell.title-cell:hover {
+    -fx-background-color: -d2-color-blue-a0; 
+}
+
+.spreadsheet-cell.title-cell{
+    -fx-background-color: -d2-color-blue-a0 ;
+    -fx-text-fill: WHITE;
+    -fx-font-weight: BOLD;
+    -fx-alignment: CENTER;	
+}
+
+.spreadsheet-cell {
+	-fx-border-color: -d2-color-gray-d3;
+	-fx-border-width: 0 1 1 0;
+	-fx-alignment: CENTER_LEFT;	
+	-fx-padding: 0 0 0 5;
+}
+
+.spreadsheet-cell.error{
+	-fx-background-color: lightcoral;
+
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Text, Text field & Text area                                                *
+ *                                                                             *
+ ******************************************************************************/
+/*
+.text {
+	-fx-font-smoothing-type: gray;
+}
+
+.text-area, .text-field {
+	-fx-background-color: transparent;
+	-fx-background-radius: 2.0;
+	-fx-padding: 0.5em 0.5em 0.5em 0.1em;
+	-fx-border-color: -swatch-grey;
+	-fx-border-width: 0 0 2 0;
+	-fx-prompt-text-fill: derive(-dark, 50.0%);
+	-fx-highlight-fill: rgb(94.0, 203.0, 234.0);
+}
+
+.text-area .text, .text-field>*>.text {
+	-fx-effect: null;
+	-fx-fill: -dark;
+}
+
+.text-area {
+	-fx-padding: 0.15em;
+}
+
+.text-area .content {
+	-fx-padding: 0.7em;
+	-fx-border-width: 0.0;
+	-fx-background-color: transparent;
+}
+
+.text-area:focused  .content {
+	-fx-background-color: transparent;
+}
+
+.text-area:focused, .text-field:focused {
+	-fx-border-color: -swatch-500;
+}
+ */
+
+/*******************************************************************************
+ *                                                                             *
+ * Header                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+.header {   
+	-fx-background-color: -d2-color-gray-d5;  
+}
+.header-title {
+	/*-fx-font-family: "Roboto";*/
+	-fx-font-weight: BOLD;
+	-fx-font-size: 22;
+	-fx-text-fill: -d2-color-blue-a0; /*5rgb(0, 130, 203);*/ 	
+}
+.header-user {
+	/*-fx-font-family: "Roboto";*/
+	-fx-font-weight: BOLD;
+	-fx-font-size: 18;
+	-fx-text-fill: -d2-color-blue-a0; 
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Logout Button                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+.logout-button{
+	/*-fx-font-family: "Roboto";*/	
+	-fx-font-size:  15;
+	-fx-border-color: -d2-color-green-c4;
+	-fx-text-fill: -d2-color-green-c4;
+}
+.logout-button:hover {
+	-fx-background-color: derive(-d2-color-gray-d5, 20%) 
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Footer                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+.footer {
+	-fx-background-color: -d2-color-gray-d5;  
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * ProgressBar                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+/*
+.progress-bar>.track {
+	-fx-background-color: -d2-color-white;
+	-fx-background-radius: 2.0;
+	-fx-padding: 0.0;
+}
+
+.progress-bar>.bar {
+	-fx-background-color: -d2-color-orange-c2;
+	-fx-background-radius: 2.0;
+	-fx-background-insets: 0.0;
+	-fx-border-width: 0.0;
+	-fx-effect: null;
+}
+
+.progress-bar:indeterminate>.bar {
+	-fx-background-color: derive(-d2-color-orange-c2, 50.0%);
+	-fx-background-radius: 2.0;
+	-fx-background-insets: 0.0;
+	-fx-border-width: 0.0;
+	-fx-effect: null;
+}
+ */
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Basic Button                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+.basic-button {
+	/*-fx-font-size:  10pt;*/
+	-fx-background-color: -d2-color-blue-a0; 
+    -fx-text-fill: -d2-color-white;
+    -fx-font-weight: BOLD;
+}
+.basic-button > .jfx-svg-glyph {
+	-jfx-size: 10;
+	-fx-background-color: WHITE;
+}
+.basic-button:hover {
+	-fx-background-color: derive(-d2-color-blue-a0, 20%) 
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * Menu TabPane                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+.menu-tab-pane  {
+  -fx-tab-min-height:40;
+  -fx-tab-max-height:40;
+  
+  -fx-tab-min-width:120;
+  
+  background-color: -d2-color-blue-a0;
+  tab-default-color: -d2-color-blue-a0;
+  text-default-color: -d2-color-white;
+  tab-selected-color: -d2-color-green-a1;
+  text-selected-color: -d2-color-blue-a0;
+  
+  
+ }
+
+.menu-tab-pane > .depth-container {
+	-fx-effect: null;
+}
+
+.menu-tab-pane > .depth-container > .tab-header-area > .tab-header-background {
+	-fx-background-color: background-color;  
+}
+ 
+.menu-tab-pane .tab-selected-line {
+    /*-fx-background-color: -d2-color-blue-a0;*/
+    -fx-pref-height: 2;
+}
+
+.menu-tab-pane .menu-tab-null {
+	visibility: false;
+	-fx-min-width:0;
+  	-fx-max-width:0;
+}
+
+.menu-tab-pane .menu-tab {
+	-fx-background-color: tab-default-color;
+	-fx-border-color: background-color;		
+}
+.menu-tab-pane .menu-tab .tab-label { 
+    -fx-font-weight: BOLD;
+	-fx-font-size: 16;
+    -fx-text-fill: text-default-color;
+    -fx-graphic-text-gap: 10;
+}
+.menu-tab-pane .menu-tab:selected {
+    -fx-background-color: tab-selected-color;
+    -fx-border-color: tab-selected-color;  
+}
+.menu-tab-pane .menu-tab:selected .tab-label {
+    -fx-text-fill: text-selected-color; 
+}
+
+.menu-button-pane {
+	-fx-max-width: 100;
+	-fx-max-height: 40;
+	-fx-padding: 0 5 0 0;
+	-fx-spacing: 2;	
+}
+/******************************************************************************
+ *                                                                             
+ * custom tab pane                                                             
+ *                                                                             
+ ******************************************************************************/
+ .custom-tab-pane {
+  -fx-tab-min-width: 90; 	
+ }
+ 
+ .custom-tab-pane > .tab-header-area > .tab-header-background {
+  -fx-background-color:white;
+  -fx-border-color: lightgray;
+  -fx-border-width: 0 0 1 0;
+}
+
+.custom-tab-pane .tab{
+    -fx-background-insets: 0 1 0 1,0,0;
+    -fx-background-color: #e6e6e6;
+}
+
+.custom-tab-pane .tab .tab-label{
+	-fx-text-fill: -d2-color-blue-a0;
+} 
+
+.custom-tab-pane .tab:selected {
+    -fx-background-insets: 0 1 0 1,0,0;
+    -fx-background-color: -d2-color-blue-a0;
+}
+ 
+.custom-tab-pane .tab:selected .tab-label{
+	-fx-font-weight: BOLD;
+	-fx-text-fill: -d2-color-white;
+} 
+
+.custom-tab-pane .custom-content {
+	-fx-border-color: lightgray;
+	-fx-border-width: 0 1 1 1;
+} 
+
+/******************************************************************************
+ *                                                                             
+ * Child Window Style                                                             
+ *                                                                             
+ ******************************************************************************/
+.child-window {
+}
+
+.child-window .label {
+}
+
+.child-window .title-pane .label {
+	-fx-font-weight: BOLD;
+	-fx-text-fill: -d2-color-blue-a0;
+}
+
+.child-window .title-pane {
+	-fx-border-color: -d2-color-green-c4;
+	-fx-border-width: 0 0 1 0;	
+}
+
+.child-window .shadow-pane {
+	-fx-background-color: rgba(0,0,0,0.2);
+} 
+
+.child-window .main-pane {
+	-fx-background-color: -d2-color-white;
+	/*-fx-background-radius: 2;*/ 
+	-fx-border-color:  -d2-color-green-c4;
+	-fx-border-width: 1;
+	/*-fx-border-radius: 2;*/
+	/*-fx-effect: dropshadow(gaussian, black, 20, 0, 0, 0);*/
+
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * Close Button                                                                  *
+ *                                                                             *
+ ******************************************************************************/
+.close-button {
+	-fx-background-color: transparent;
+}
+.close-button .jfx-svg-glyph {
+	-fx-background-color: -d2-color-blue-a0;
+	-jfx-size: 12;
+}
+.close-button .jfx-rippler {
+	-jfx-rippler-fill: -d2-color-white ;
+}
+
+.close-button:hover{
+	-fx-background-color: -d2-color-red-c1; 	
+}
+.close-button:hover .jfx-svg-glyph {
+	-fx-background-color: -d2-color-white;
+}
+
+ 
+/*******************************************************************************
+ *                                                                             *
+ * Plate UI                                                   *
+ *                                                                             *
+ ******************************************************************************/
+ .plate {
+	-fx-background-color: -d2-color-white;
+ 	-fx-border-color: -d2-color-green-c4;	
+ }
+ 
+
+/*******************************************************************************
+ *                                                                             *
+ * Well Count Label
+ *                                                                             *
+ ******************************************************************************/
+.well-count-label {
+
+    -fx-pref-width: 25px;
+    -fx-pref-height: 25px;
+    
+    -fx-background-color: -d2-color-red-c1;    
+    -fx-background-radius: 25px;
+    
+    -fx-border-color: -d2-color-white;
+    -fx-border-radius: 25px;
+    -fx-border-width: 2px;
+    
+    -fx-text-fill: -d2-color-white !important;
+	-fx-font-weight: BOLD;
+	-fx-font-size: 9;
+	-fx-alignment: center;
+	
+}
+
+
+/*******************************************************************************
+ *                                                                             *
+ * SVG ICONS 
+ *                                                                             *
+ ******************************************************************************/
+.refresh-icon {
+	/* 
+    -fx-shape: "M512 682c-128.024-99.309-255.626-199.040-384-298l384-298 384 298c-128.375 98.958-255.974 198.693-384 298zM512 792l314-246 70 54-384 298-384-298 70-54z";
+*/
+	-fx-shape: "";
+}
+
+/*******************************************************************************
+ *                                                                             *
+ * titled pane
+ *                                                                             *
+ ******************************************************************************/
+.titled-pane > .title 
+{
+    -fx-background-color: -d2-color-white, -d2-color-dark-blue;
+    -fx-background-insets: 0, 1 0 0 0;
+    -fx-background-radius: 0 0 0 0;
+
+	-fx-alignment: center;
+
+}
+.titled-pane > .title > .text {
+	-fx-fill: -d2-color-white;
+} 
+
+.titled-pane > .title > .arrow-button .arrow {
+	-fx-background-color: -d2-color-white;
+}
+
+ 
+ /*******************************************************************************
+ *                                                                             *
+ * popup dialog
+ *                                                                             *
+ ******************************************************************************/
+ .popup-dialog {
+ 	 -fx-background-color: -d2-color-white;
+ 	 -fx-border-color:  -d2-color-gray-d3;
+ }
+ 
+ /******************************************************************************
+ *                                                                             *
+ * title-border
+ *                                                                             *
+ ******************************************************************************/
+ .title-border {
+ 	-fx-content-display: top; 
+
+    -fx-background-color: -d2-color-white;
+     
+    -fx-border-insets: 10 0 5 0; 
+    /*-fx-border-radius: 2;*/
+	-fx-border-color: -d2-color-green-c4;
+    -fx-border-width: 1; 
+
+ }
+ 
+ .title-border-title {
+ 	-fx-padding: 0 2 0 2;
+ 	-fx-background-color: -d2-color-white; 
+    -fx-translate-x: 5; 
+    -fx-translate-y: -10;
+    -fx-text-fill:  -d2-color-gray-d0; 
+    /*-fx-font-size: 13; */
+
+ }
+ 
+ .title-border-content {
+ 	-fx-padding: 10;
+ }
+ 
+
+  
+/*******************************************************************************
+ *                                                                             *
+ * Input Check                                                                 *
+ *                                                                             *
+ ******************************************************************************/
+.input-check:invalid-value {
+	-fx-background-color: lightcoral;
+	-fx-background-insets: 1;
+	-fx-text-fill: white;	
+    -fx-background-radius: 2;
+}
+
+
+ 
+ /******************************************************************************
+ *                                                                             *
+ * ComboBox Input Check
+ *                                                                             *
+ ******************************************************************************/
+.combo-box-input-check:invalid-value{
+	-fx-background-color: lightcoral;
+    -fx-background-radius: 2;
+    -fx-text-fill: white;
+}
+
+.combo-box-input-check:invalid-value .text-field{
+	-fx-background-color: lightcoral;
+    -fx-background-radius: 2;
+    -fx-text-fill: white;
+}
+ 
+/*******************************************************************************
+ *                                                                             *
+ * information-text
+ *                                                                             *
+ ******************************************************************************/
+ .info-title-vertical {
+ 	-fx-padding: 0 0 0 2;
+ 	-fx-text-fill: -d2-color-gray-d0;
+ }
+ 
+  .info-title {
+ 	-fx-text-fill: -d2-color-gray-d0;
+ }
+ 
+ /****************************************************************************** 
+ *
+ *  Plate Tool Bar
+ * 
+ *****************************************************************************/
+
+.platebar-toggle-node {
+	-jfx-toggle-color: -d2-color-blue-a0;
+	-fx-text-fill: gray;
+	-fx-font-weight: BOLD;
+}
+
+.platebar-toggle-node:selected  {
+	-fx-text-fill: -d2-color-white;
+}
+
+
+
+/**********************
+.text-field {
+	-fx-background-color: -d2-color-blue-a0, white;
+	-fx-background-radius:0;
+}
+
+
+.combo-box {
+	-fx-background-color: white,-d2-color-blue-a0;
+	-fx-background-radius:0;
+	
+}
+
+.combo-box:focused {
+	-fx-background-color: -d2-color-blue-a0;	
+}
+
+.combo-box .list-cell:selected .text {
+	-fx-fill: white;
+}
+
+.combo-box .arrow-button  {
+	-fx-background-color: -d2-color-blue-a0;
+	-fx-background-radius:0;
+}
+.combo-box .arrow-button .arrow  {
+	-fx-background-color: white;	
+}
+
+ ************************************/
+ 
+ .preview-btn .jfx-svg-glyph {
+ 	-fx-background-color: -d2-color-blue-a0;
+ }
+ 
+.status-bar {
+	-fx-min-height: 40;
+}
+
+.status-bar .status-label {
+	-fx-padding: 0 5 0 5;
+}
+.status-bar .right-items {
+    -fx-alignment: center-right ;
+    -fx-spacing: 5;
+    -fx-padding: 0 5 0 0;
+}
+
+.status-bar .left-items {
+    -fx-alignment: center-right ;
+    -fx-spacing: 5;
+    -fx-padding: 0 0 0 5;
+}
+
+.status-icon {
+ 	-fx-border-color: -d2-color-green-c4;
+ 	-fx-padding: 5;
+ 	-fx-border-radius:5;
+	-fx-border-width: 1; 	
+}
+
+.plate-guide {
+	-fx-background-color: -d2-color-white;
+	-fx-border-color: -d2-color-green-c4;
+}
+
+.plate-guide-image {
+	-fx-background-image: url("../images/analyze/guide.png");
+	-fx-background-repeat: no-repeat;
+	-fx-background-size: contain;
+	-fx-background-position: center;
+	
+}
+
+/******************************************************************************
+ * 
+ * Assay Status Icon
+ * 
+ ******************************************************************************/
+ .assay-status {
+	-fx-background-color: #7cb342;
+	-jfx-size: 18;
+}

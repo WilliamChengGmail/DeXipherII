@@ -1,0 +1,1 @@
+@java -classpath ./dexipher-crypto.jar tirc.ma.dexipher_crypto.CryptoTool e %1 %2

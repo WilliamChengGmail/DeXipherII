@@ -1,0 +1,1 @@
+java -jar .\tools\dexipher-langpack.jar .\locale\lang.xlsx .\locale

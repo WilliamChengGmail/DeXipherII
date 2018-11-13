@@ -1,0 +1,22 @@
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="
+	http://www.springframework.org/schema/beans	http://www.springframework.org/schema/beans/spring-beans-4.3.xsd
+	http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.3.xsd">
+ 	    
+	<!--	
+    dexipher-adapter version	
+    -->
+ 
+ 	<bean id="accountModel" class="tirc.ma.dexipher_adapter.AccountAdapterModelImpl"/>
+	<bean id="calibrationModel" class="tirc.ma.dexipher_adapter.CalibrationAdapterModelImpl"/>
+	<bean id="assayModel" class="tirc.ma.dexipher_adapter.AssayAdapterModelImpl"/>
+	<bean id="kitEncModel" class="tirc.ma.dexipher_adapter.KitEncAdapterModelImpl"/>
+	<bean id="rawAssayModel" class="tirc.ma.dexipher_adapter.RawAssayAdapterModelImpl"/>
+	<bean id="protocolModel" class="tirc.ma.dexipher_adapter.ProtocolAdapterModelImpl"/>
+	<bean id="panelModel" class="tirc.ma.dexipher_adapter.PanelAdapterModelImpl"/>
+	<bean id="piMaskModel" class="tirc.ma.dexipher_adapter.PiMaskAdapterModelImpl"/>
+	<bean id="logModel" class="tirc.ma.dexipher_adapter.LogAdapterModelImpl"/>
+
+</beans>

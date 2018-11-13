@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.jfoenix.controls.JFXButton?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="StackPane_root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.assay.PlateFuncBlockController">
+   <children>
+      <VBox spacing="10.0">
+         <children>
+            <GridPane fx:id="gdpane_btn" alignment="CENTER_LEFT" hgap="10.0" nodeOrientation="LEFT_TO_RIGHT">
+               <columnConstraints>
+                  <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints vgrow="SOMETIMES" />
+               </rowConstraints>
+               <children>
+                  <JFXButton fx:id="btn_left" minHeight="40.0" minWidth="100.0" mnemonicParsing="false" text="Left" />
+                  <JFXButton fx:id="btn_right" minHeight="40.0" minWidth="100.0" mnemonicParsing="false" styleClass="basic-button" text="Right" GridPane.columnIndex="1" />
+               </children>
+            </GridPane>
+            <GridPane fx:id="gdpane_func" vgap="5.0">
+               <children>
+                  <Label fx:id="lb_assayname" styleClass="info-title-vertical" text="Assay Name :" />
+                  <Label fx:id="lb_protocol" styleClass="info-title-vertical" text="Protocol :" GridPane.rowIndex="2">
+                     <GridPane.margin>
+                        <Insets top="5.0" />
+                     </GridPane.margin>
+                  </Label>
+                  <TextField fx:id="tf_assayname" GridPane.rowIndex="1" />
+                  <ComboBox fx:id="cb_protocol" GridPane.rowIndex="3" />
+               </children>
+               <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="25.0" minHeight="25.0" vgrow="SOMETIMES" />
+               </rowConstraints>
+            </GridPane>
+         </children>
+      </VBox>
+   </children>
+</StackPane>

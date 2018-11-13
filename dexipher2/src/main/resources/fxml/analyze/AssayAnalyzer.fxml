@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.jfoenix.controls.JFXButton?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+
+<AnchorPane fx:id="rootPane" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.analyze.AssayAnalyzerController">
+   <children>
+      <VBox fx:id="infoPane" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+         <children>
+            <GridPane styleClass="info-desc">
+              <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="110.0" minWidth="110.0" prefWidth="110.0" />
+              </columnConstraints>
+              <rowConstraints>
+                  <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" valignment="TOP" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                  <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" valignment="TOP" vgrow="SOMETIMES" />
+              </rowConstraints>
+               <children>
+                  <Label fx:id="assayNameLabel" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="info-title" text="Assay Name: ">
+                     <GridPane.margin>
+                        <Insets />
+                     </GridPane.margin>
+                  </Label>
+                  <Label fx:id="assayTypeLabel" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="info-title" text="Assay Type: " GridPane.rowIndex="2">
+                     <GridPane.margin>
+                        <Insets />
+                     </GridPane.margin>
+                  </Label>
+                  <VBox fx:id="buttonPane" alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="10.0" GridPane.columnIndex="1" GridPane.rowSpan="4">
+                     <children>
+                        <JFXButton fx:id="btnCtrl" alignment="CENTER" mnemonicParsing="false" prefHeight="42.0" prefWidth="100.0" styleClass="basic-button" text="Run" />
+                        <JFXButton fx:id="btnRawData" mnemonicParsing="false" prefHeight="42.0" prefWidth="100.0" styleClass="basic-button" text="Raw Data" />
+                     </children>
+                     <padding>
+                        <Insets top="5.0" />
+                     </padding>
+                  </VBox>
+                  <Label fx:id="assayName" maxWidth="1.7976931348623157E308" style="-fx-border-width: 0 0 1 0; -fx-border-color: lightgray;" GridPane.rowIndex="1" />
+                  <Label fx:id="assayType" maxWidth="1.7976931348623157E308" style="-fx-border-width: 0 0 1 0; -fx-border-color: lightgray;" GridPane.rowIndex="3" />
+               </children>
+            </GridPane>
+            <StackPane fx:id="sampleDescPane" VBox.vgrow="SOMETIMES" />
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

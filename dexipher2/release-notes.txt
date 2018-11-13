@@ -1,0 +1,26 @@
+=====================================================
+DEXIPHER2-CLIENT
+=====================================================
+
+HISTORY
+-----------------------------------------------------
+Release v1.6.9.10  
+-----------------------------------------------------
+DATE: 2018-09-06  
+CHANGES:
+* fix install issue - tomcat config not update 
+* update camera v0.65
+* update log database schema and log api
+* fix #340: import assay error
+* fix #345: update autoforcus retry and v6/v7 checking rule 
+* fix #346: 8/17CR(#6) 使用顏色會與原來機制衝突，改增加一個欄位來表示finished狀態
+* fix #347: 8/17CR(#16) 點擊上方的Assay Name Title可依據assay name排序，再重按則會反排序，同理，created time也是一樣
+* fix #348: 8/17CR(#13) - 根據ENC Header APP_NAME欄位，搜尋安裝目錄/exe檔案名稱 為一致之執行檔，若搜尋不到，將APP_NAME欄位名字從XXX_APP 改為 APP_XXXKit，再搜尋一次
+* fix #349: 8/17CR(#14) - Account Delete功能需要刪除, 使用Account Disable 取代此功能
+* fix #350: 8/17CR(#8)  - 定量protocal之最少 standard 數為7
+* fix #351: 8/17CR(#3)  - Change Object owner/group時,動作完成要做提示
+* fix GPU render abnormal (blank area) issues:  -Dprism.dirtyopts=false 
+* fix #342: license type is empty when license type is BASE
+* fix #329,#331: use new software version pattern, supported wildcard. (eg. 1.*.*.*)
+---
+  

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.jfoenix.controls.JFXButton?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane fx:id="root_pane" prefHeight="500.0" prefWidth="960.0"  xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.protocol.ProtocolController">
+   <children>
+      <GridPane AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="10.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="300.0" minWidth="1.0" prefWidth="1.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="200.0" minWidth="200.0" prefWidth="200.0" />
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="700.0" prefWidth="700.0" />
+            <ColumnConstraints hgrow="SOMETIMES" maxWidth="300.0" minWidth="1.0" prefWidth="1.0" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
+         </rowConstraints>
+         <children>
+            <VBox fx:id="buttonPane" alignment="TOP_CENTER" spacing="10.0" GridPane.columnIndex="1">
+               <children>
+                  <JFXButton fx:id="new_qualitative_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="New Qualitative" />
+                  <JFXButton fx:id="new_quantitative_pane" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="New Quantitative" />
+                  <Separator prefWidth="200.0" scaleX="0.6" />
+                  <JFXButton fx:id="clone_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="Clone" />
+                  <JFXButton fx:id="modify_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="Modify" />
+                  <JFXButton fx:id="delete_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="Delete" />
+                  <JFXButton fx:id="view_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="View" />
+                  <JFXButton fx:id="permission_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="Permission" />
+                  <Separator prefWidth="200.0" scaleX="0.6" />
+                  <JFXButton fx:id="import_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="Import" />
+                  <JFXButton fx:id="export_button" minWidth="150.0" mnemonicParsing="false" prefHeight="42.0" styleClass="basic-button" text="Export" />
+               </children>
+               <padding>
+                  <Insets top="10.0" />
+               </padding>
+            </VBox>
+            <GridPane vgap="10.0" GridPane.columnIndex="2">
+               <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints maxHeight="100.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="400.0" vgrow="SOMETIMES" />
+               </rowConstraints>
+               <children>
+                  <AnchorPane prefWidth="264.0" GridPane.rowIndex="1">
+                     <children>
+                        <TableView fx:id="protocolTable" prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                          <columns>
+                            <TableColumn fx:id="typeCol" prefWidth="75.0" text="Type" />
+                            <TableColumn fx:id="nameCol" maxWidth="7000.0" prefWidth="75.0" text="Protocol Name" />
+                              <TableColumn fx:id="descCol" prefWidth="75.0" text="Description" />
+                              <TableColumn fx:id="statusCol" prefWidth="75.0" text="Status" />
+                              <TableColumn fx:id="ctCol" prefWidth="75.0" text="Created Time" />
+                              <TableColumn fx:id="ownerCol" maxWidth="4000.0" prefWidth="75.0" text="Owner" />
+                              <TableColumn fx:id="groupCol" maxWidth="4000.0" prefWidth="75.0" text="Group" />
+                              <TableColumn fx:id="permCol" maxWidth="4000.0" prefWidth="75.0" text="Permission" />
+                          </columns>
+                           <columnResizePolicy>
+                              <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                           </columnResizePolicy>
+                        </TableView>
+                     </children></AnchorPane>
+                  <TitledPane fx:id="filterTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Filter">
+                    <content>
+                        <HBox alignment="CENTER_LEFT" prefWidth="200.0" spacing="5.0">
+                           <children>
+                              <ComboBox fx:id="filter_type" minWidth="100.0" HBox.hgrow="SOMETIMES" />
+                              <TextField fx:id="filter_protocol_name" minWidth="100.0" promptText="Protocol Name" HBox.hgrow="SOMETIMES" />
+                              <ComboBox fx:id="filter_owner" minWidth="100.0" HBox.hgrow="SOMETIMES" />
+                              <ComboBox fx:id="filter_group" minWidth="100.0" HBox.hgrow="SOMETIMES" />
+                              <Pane HBox.hgrow="SOMETIMES" />
+                              <JFXButton fx:id="filter_search" minHeight="30.0" minWidth="80.0" styleClass="basic-button" text="Search" />
+                              <JFXButton fx:id="filter_reset" minHeight="30.0" minWidth="80.0" styleClass="basic-button" text="Reset" />
+                           </children>
+                        </HBox>
+                    </content>
+                  </TitledPane>
+               </children>
+            </GridPane>
+         </children>
+      </GridPane>
+   </children>
+</AnchorPane>
