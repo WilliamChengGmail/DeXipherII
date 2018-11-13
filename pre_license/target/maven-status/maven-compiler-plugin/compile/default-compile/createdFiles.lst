@@ -1,0 +1,9 @@
+tirc\ma\service\model\LicenseListWrapper.class
+tirc\ma\service\MainApp.class
+tirc\ma\service\model\DateUtil.class
+tirc\ma\service\model\License.class
+tirc\ma\service\model\LocalDateTimeAdapter.class
+tirc\ma\service\VersionInfo$Item.class
+tirc\ma\service\VersionInfo.class
+tirc\ma\service\view\MainViewController.class
+tirc\ma\service\view\LicenseEditDialogController.class
