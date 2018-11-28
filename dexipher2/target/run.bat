@@ -1,1 +1,0 @@
-start javaw -splash:splash.jpg -Dfile.encoding=UTF-8 -Dprism.dirtyopts=false -classpath .;dexipher2.jar -Xms512M -Xmx2048M -XX:+HeapDumpOnOutOfMemoryError org.springframework.boot.loader.PropertiesLauncher
