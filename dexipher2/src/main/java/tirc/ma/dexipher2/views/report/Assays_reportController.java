@@ -1080,10 +1080,11 @@ public class Assays_reportController implements IChildWindowContent{
 		    				record.setSample(sample);
 		    				record.setSampleDesc(sample.getSampleDesc());
 		    				record.setBeadCode(beadCode);
-		    				record.setPiCode(server.bead2PiCode(beadCode, ver)); //#364 - v6/v7 coexistence
+		    				String picode = server.bead2PiCode(beadCode, ver); //#364 - v6/v7 coexistence
+		    				record.setPiCode(picode); //#364 - v6/v7 coexistence
 		    				record.setWellType(sample.getWellType().name()+" "+sample.getWellSN());
 		    				record.SampleDescProperty().set(sample.getSampleDesc());
-		    				ProtocolBeadDef beadDef = beadDefMap.get(beadCode);
+		    				ProtocolBeadDef beadDef = beadDefMap.get(picode); //#364 - v6/v7 coexistence
 		    				if (null != beadDef) {
 		    					record.setBeadType(beadDef.getBeadType().name());
 		    					record.setBeadDesc(beadDef.getBeadDesc());

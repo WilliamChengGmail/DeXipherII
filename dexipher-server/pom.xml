@@ -4,7 +4,7 @@
 
 	<groupId>tirc.ma</groupId>
 	<artifactId>dexipher-server</artifactId>
-	<version>1.7.10.13</version>
+	<version>1.7.10.13.1</version>
 	<packaging>war</packaging>
 
 	<name>dexipher-server</name>

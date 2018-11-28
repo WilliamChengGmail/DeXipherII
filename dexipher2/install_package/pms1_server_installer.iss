@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "DexipherII_Server"
-#define MyAppVersion "1.7.10.13"
+#define MyAppVersion "1.7.10.13.1"
 #define MyAppPublisher "Plexbio"
 #define MyAppURL "http://www.plexbio.com.tw/"
 #define MyAppExeName "run.bat"
@@ -538,6 +538,11 @@ begin
   	Log('copy war file');
     copyTomcatWarFile();
 
+	//#372 - set server jvm heap max size
+    Log('set jvm max memory size');
+    Exec('cmd.exe', '/c "'+tomcatPath+'\bin\Tomcat9.exe" //US//Tomcat9 --JvmMx 2048','', SW_HIDE,
+    	ewWaitUntilTerminated, retCode);
+    	
     //cmdStr := '/k '+ ExpandConstant('{sd}\d2sql\')+ 'CreateDatabase.bat' +' '+ ExpandConstant('{sd}\d2sql') + ' "' + ExpandConstant('{app}\db_insatll.log')+'"';
     //Log('do cmd:' + cmdStr);
     //Exec('cmd.exe', cmdStr, '', SW_SHOW,

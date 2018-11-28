@@ -93,6 +93,12 @@ public class ReportTableItem {
 		item.setAssayWell(well);
 		item.setBeads(beads);
 		
+		// #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
+		item.setSpecimenID(specimenID.get());
+		item.setCancerType(cancerType.get());
+		item.setPatientName(patientName.get());
+		item.setPatientDOB(patientDOB.get());
+		
 		childItems.add(item);
 	}
 	
