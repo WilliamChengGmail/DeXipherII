@@ -21,6 +21,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BackgroundImage;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.SVGIcons;
 import tirc.ma.dexipher2.components.plate.PlateScanProgressController;
 import tirc.ma.dexipher2.components.plate.PlateUI;
@@ -52,6 +53,16 @@ public class PlateScanLayoutController {
         
     @FXML
     private Button previewBtn;
+    
+    @FXML
+    private Label lbNoDisc; //#393: 多國語言修正
+    
+    @FXML
+    private Label lbCompleted; //#393: 多國語言修正
+    
+    @FXML
+    private Label lbSelected; //#393: 多國語言修正
+    
         
     //guide pane
     @FXML
@@ -120,6 +131,10 @@ public class PlateScanLayoutController {
 	}
 
 	private void init_language() {
+	    lbNoDisc.textProperty().bind(I18N.createStringBinding("plate.legend.no_disc"));  //#393: 多國語言修正
+	    lbCompleted.textProperty().bind(I18N.createStringBinding("plate.legend.completed"));  //#393: 多國語言修正
+	    lbSelected.textProperty().bind(I18N.createStringBinding("plate.legend.selected"));  //#393: 多國語言修正
+	    lbGuide.textProperty().bind(I18N.createStringBinding("plate.guide"));  //#393: 多國語言修正
 	}
 
 	private void init_guide() {

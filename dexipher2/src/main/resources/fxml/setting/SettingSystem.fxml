@@ -82,7 +82,7 @@
                               <HBox alignment="CENTER_LEFT" spacing="2.0">
                                  <children>
                                     <TextField fx:id="tf_photoPath" HBox.hgrow="SOMETIMES" />
-                                    <Button fx:id="btn_selectPhotoPath" mnemonicParsing="false" text="Select" />
+                                    <JFXButton fx:id="btn_selectPhotoPath" styleClass="basic-button" mnemonicParsing="false" text="Select" />
                                  </children>
                               </HBox>
                            </children>

@@ -59,7 +59,6 @@ public class KitEncChoiceItem {
 	}
 
 	public void load(KitEncCandidate data) {
-		
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 		
 		id = data.getId();
@@ -74,9 +73,13 @@ public class KitEncChoiceItem {
 		
 		kitEncList = data.getKitEncList();
 		options.clear();
-				
+		
 		//根據順序，加入至清單中
-		if (null==kitEncList || kitEncList.isEmpty()) {
+		if ("UNKNOWN".equalsIgnoreCase(this.id)) {
+			this.options.add(I18N.get("kit_confirm.unknown"));
+		} else if ("ERROR".equalsIgnoreCase(this.id)) {
+			this.options.add(I18N.get("kit_confirm.error"));  //#389: [CR20190104-8#5] Analyze Workspace畫面-MD type Assay， Submit規則改變
+		} else if (null==kitEncList || kitEncList.isEmpty()) {
 			this.options.add(I18N.get("kit_confirm.unknown"));
 		} else {
 			kitEncList.forEach(enc->{				
@@ -99,9 +102,9 @@ public class KitEncChoiceItem {
 		
 		 //#364 - v6/v7 coexistence
 		if (null==data.getVersion() || ERecognitionVersion.V7 != data.getVersion()) {
-			version.set("V6");
+			version.set(AssayConvUtil.getMicroDiscVersion(ERecognitionVersion.V6)); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		} else {
-			version.set("V7");
+			version.set(AssayConvUtil.getMicroDiscVersion(ERecognitionVersion.V7)); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		}
 	}
 

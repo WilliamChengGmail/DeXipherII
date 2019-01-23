@@ -3,12 +3,16 @@ package tirc.ma.dexipher2.tools;
 import java.io.File;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
@@ -21,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.SortedList;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.views.BeadDist;
 import tirc.ma.dexipher2.views.UICoordinator;
@@ -31,6 +34,7 @@ import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EAnalyzerType;
+import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.RawAssay;
 import tirc.ma.dexipher_model.ReportDataField;
@@ -52,10 +56,6 @@ public class AssayReportExcel {
 	private CellStyle ct_err;
 	private CellStyle ct_black;
 	
-	// raw report
-	private int rawReport_StartIdx = 8;
-	private int count_origin = 0;
-	
 	// Summary report
 	private int well_num 		= 0;
 	private int sample_num 		= 0;
@@ -63,8 +63,7 @@ public class AssayReportExcel {
 	private int negctrl_num 	= 0;
 	private int control_num 	= 0;
 	private int standard_num 	= 0;
-	private int cell_idx 		= 2;
-	private int item_count 		= 0;
+
 	private List<String> piCodeList = new ArrayList<>();
 	
 	// Data
@@ -140,12 +139,11 @@ public class AssayReportExcel {
 		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, well, ct);
 		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, picode, ct);
 		//#364 - v6/v7 coexistence
-		if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, version.name(), ct);
+		if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, AssayConvUtil.getMicroDiscVersion(version), ct); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		if(ctrlDataField.getFrameID())	ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, frameid, ct);
 		if(ctrlDataField.getFrameSeq())	ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, frameseq, ct);
 		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, mfi, ct);
 	}
-	
 	
 	public void RawReport_SingleWell_Create( 
 			int wellIdx, 
@@ -176,6 +174,8 @@ public class AssayReportExcel {
 		//採用streaming方式寫入大量資料
 		SXSSFWorkbook sxsswb = new SXSSFWorkbook(new_item);
 		
+		AtomicInteger rowIdx = new AtomicInteger(8);
+		
 		// fix issue:#320 - 修正輸出格式
 		filteredResult.forEach((beadCode,beadList)->{
 						
@@ -189,14 +189,14 @@ public class AssayReportExcel {
 				
 				add_RawReportDataRow(sxsswb, 
 						0,
-						rawReport_StartIdx+count_origin, 
+						rowIdx.get(), 
 						wellName, 
 						picode, 
 						bead.getFrameIdx(), 
 						bead.getBeadIdx(), 
 						(int)calib_mfi,
 						bead.getVersion()); //#364 - v6/v7 coexistence
-				count_origin++;
+				rowIdx.incrementAndGet();
 			}			
 		});
 
@@ -241,129 +241,133 @@ public class AssayReportExcel {
 		}
 	}
 	
-	private void set_SummaryReport_SummaryResult_addpiCodelist(XSSFWorkbook book, int sheetidx, List<String> picodelist) {
-		CellStyle cs_picode = book.getSheetAt(sheetidx).getRow(10).getCell(1).getCellStyle();
+	/*==================================
+	 * 
+	 * SummaryResult Sheet Functions 
+	 * 
+	 =================================*/
+	//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
+	private Function<ReportTableItem, String> groupKey_sampleType_sampleSn_wellIdx = (item)->{	
+    	String type = item.getSample().getWellType().name();
+    	int sn = item.getSample().getWellSN();
+    	int wellIdx = item.getAssayWell().getWellIdx();
+    	return type+"##"+sn+"##"+wellIdx;
+    };
+    //#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
+    private Comparator<String> cmp_sampleType_sampleSN_wellIdx = (item1, item2) -> {
+		
+		final List<String> typeOrderDef = Arrays.asList(
+				EAssayWellType.SAMPLE.name(),
+				EAssayWellType.STANDARD.name(),
+				EAssayWellType.CONTROL.name(),
+				EAssayWellType.POS_CTRL.name(),
+				EAssayWellType.NEG_CTRL.name(),
+				EAssayWellType.RAW.name());
+
+		int cmp = 0;
+		
+		String[] keys1 = item1.split("##");
+		String[] keys2 = item2.split("##");
+		
+		// compare sample type
+		int type1 = typeOrderDef.indexOf(keys1[0]);
+		int type2 = typeOrderDef.indexOf(keys2[0]);
+		cmp = type1 - type2;
+		if (0!=cmp) return cmp;
+		
+		// compare sample sn
+		int sn1 = Integer.valueOf(keys1[1]);
+		int sn2 = Integer.valueOf(keys2[1]);
+		cmp = sn1 - sn2;
+		if (0!=cmp) return cmp;
+		
+		// compare well idx
+		int idx1 = Integer.valueOf(keys1[2]);
+		int idx2 = Integer.valueOf(keys2[2]);
+		cmp = idx1 - idx2;
+		if (0!=cmp) return cmp;
+		
+		return 0;    	
+    };
+    //#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
+	private void summaryResult_create_header(XSSFSheet sheet, List<String> picodelist, int discCountHeaderRow, int mfiHeaderRow, int headerSize) {
+		
+		AtomicInteger piCodeBeginCol = new AtomicInteger(2);
+		
+		CellStyle cs_picode = sheet.getRow(discCountHeaderRow+1).getCell(1).getCellStyle();
 		
 		picodelist.forEach(picode->{
-			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(10), cell_idx, picode, cs_picode);
-			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(11), cell_idx, "", ct);
-			//#371 - excel output performance tunning
-			//ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(14), cell_idx, picode, cs_picode);
-			//ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(15), cell_idx, "", ct);
-			cell_idx++;
+			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+1), piCodeBeginCol.get(), picode, cs_picode);
+			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+2), piCodeBeginCol.get(), "", ct);
+			piCodeBeginCol.incrementAndGet();
 		});
-	}
-
-	//#371 - excel output performance tunning
-	/**
-	 * create the header rows of "mfi" from coping the header rows of "microdisc count".
-	 * @param book
-	 * @param sheetidx
-	 * @param rowIdx
-	 * @return
-	 */
-	private int set_SummaryReport_SummaryResult_mfi_header(XSSFWorkbook book, int sheetidx, int rowIdx) {
-
-		XSSFSheet sheet = book.getSheetAt(sheetidx);
 		
-		int srcIdx = 9;
-		
-		for (int i=0; i<3; i++) {
-			ExcelProduce.copyRow(sheet, sheet, srcIdx+i, rowIdx+i, new HashMap<>());
+		for (int i=0; i<headerSize; i++) {
+			ExcelProduce.copyRow(sheet, sheet, discCountHeaderRow+i, mfiHeaderRow+i, new HashMap<>());
 		}
-		sheet.getRow(rowIdx).getCell(0).setCellValue("MFI");
-		
-		return 3;
-		
+		sheet.getRow(mfiHeaderRow).getCell(0).setCellValue("MFI");
+	
 	}
-
-	//#371 - excel output performance tunning
+    
+	//#371: excel output performance tunning
+	//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 	private void set_SummaryReport_SummaryResult_Page(XSSFWorkbook book, int sheetidx, ObservableList<ReportTableItem> records) {
 		
-		//
-		set_SummaryReport_SummaryResult_addpiCodelist(book, sheetidx, piCodeList);
-
-		//
-		Map<Integer, List<ReportTableItem>> Data_Sort = new HashMap<Integer, List<ReportTableItem>>();
+		XSSFSheet sheet = book.getSheetAt(sheetidx);
 		
-		records.forEach(record->{
-			record.getChildItems().forEach(well_reocrd->{
-				int wellidx = well_reocrd.getAssayWell().getWellIdx();
-				if(Data_Sort.containsKey(wellidx)) {
-					Data_Sort.get(wellidx).add(well_reocrd);
+		Map<String, List<ReportTableItem>> map = records.stream()
+			.flatMap(record->record.getChildItems().stream())
+			.collect(Collectors.groupingBy(groupKey_sampleType_sampleSn_wellIdx));
+		
+		TreeMap<String, List<ReportTableItem>> sortedMap = new TreeMap<>(cmp_sampleType_sampleSN_wellIdx);
+		sortedMap.putAll(map);
+
+		int piCodeBeginColIdx = 2;
+		int headerSize = 3;
+		int discCountHeaderBeginRowIdx = 9;
+		int mfiHeaderBeginRowIdx = discCountHeaderBeginRowIdx+headerSize+sortedMap.size()+1;
+		
+		summaryResult_create_header(sheet, piCodeList, discCountHeaderBeginRowIdx, mfiHeaderBeginRowIdx, headerSize);
+		
+		int discCountDataBeginRowIdx = discCountHeaderBeginRowIdx+headerSize;
+		int mfiDataBeginRowIdx = mfiHeaderBeginRowIdx+headerSize;
+		
+		AtomicInteger dataRowIdx = new AtomicInteger(0);
+		
+		sortedMap.forEach((key, list)->{
+			
+			XSSFRow countRow = sheet.createRow(discCountDataBeginRowIdx + dataRowIdx.get());
+			XSSFRow mfiRow = sheet.createRow(mfiDataBeginRowIdx + dataRowIdx.get());
+			
+			for(int i=0;i<(piCodeBeginColIdx+piCodeList.size());i++) {
+				ExcelProc_Obj.setCellValueasStyle(countRow, i, 0, ct);
+				ExcelProc_Obj.setCellValueasStyle(mfiRow, i, 0, ct);
+			}
+			
+			for(int i=0;i<list.size();i++) {
+				ReportTableItem item = list.get(i);
+				if (0==i) {
+					ExcelProc_Obj.setCellValueasStyle(countRow, 0, item.getWellName(), ct);
+					ExcelProc_Obj.setCellValueasStyle(countRow, 1, item.getWellType(), ct);
+					
+					ExcelProc_Obj.setCellValueasStyle(mfiRow, 0, item.getWellName(), ct);
+					ExcelProc_Obj.setCellValueasStyle(mfiRow, 1, item.getWellType(), ct);
 				}
-				else {
-					List<ReportTableItem> list = new ArrayList<>();
-					list.add(well_reocrd);
-					Data_Sort.put(wellidx, list);
-				}
-			});
+				int colIdx = piCodeBeginColIdx + piCodeList.indexOf(item.getPiCode());
+				ExcelProc_Obj.setCellValueasStyle(countRow, colIdx, item.getBeadCount(), ct);
+				ExcelProc_Obj.setCellValueasStyle(mfiRow, colIdx, item.getMfi(), ct);
+			}
+			
+			dataRowIdx.incrementAndGet();
 		});
-
-		//#371 - excel output performance tunning
-		int curRowIdx = 12;
-		
-		//MicroDisc Count
-		for(int idx=0;idx<Plate96Info.TOTAL_NUM;idx++) {
-			if(Data_Sort.containsKey(idx)) {
-				//
-				XSSFRow new_row = book.getSheetAt(sheetidx).createRow(curRowIdx);
-				Data_Sort.get(idx).forEach(item->{
-					
-					int code_idx = piCodeList.indexOf(item.getPiCode());
-					
-					ExcelProc_Obj.setCellValueasStyle(new_row, 0, item.getWellName(), ct);
-					ExcelProc_Obj.setCellValueasStyle(new_row, 1, item.getWellType(), ct);
-					for(int i=2;i<(2+piCodeList.size());i++) {
-						if(i==(code_idx+2))
-							ExcelProc_Obj.setCellValueasStyle(new_row, i, item.getBeadCount(), ct);
-					}
-					
-				});
-				
-				//
-				for(int i=2;i<(2+piCodeList.size());i++) {
-					if(new_row.getCell(i)==null)
-						ExcelProc_Obj.setCellValueasStyle(new_row, i, 0, ct);
-				}
-				
-				curRowIdx++;
-			}
-		}
-		
-		//MFI		
-		curRowIdx++;
-		curRowIdx += set_SummaryReport_SummaryResult_mfi_header(book, sheetidx, curRowIdx);
-		for(int idx=0;idx<Plate96Info.TOTAL_NUM;idx++) {
-			if(Data_Sort.containsKey(idx)) {
-
-				//
-				XSSFRow new_row_1 = book.getSheetAt(sheetidx).createRow(curRowIdx);
-				
-				Data_Sort.get(idx).forEach(item->{
-					
-					int code_idx = piCodeList.indexOf(item.getPiCode());
-					//
-					ExcelProc_Obj.setCellValueasStyle(new_row_1, 0, item.getWellName(), ct);
-					ExcelProc_Obj.setCellValueasStyle(new_row_1, 1, item.getWellType(), ct);
-					for(int i=2;i<(2+piCodeList.size());i++) {
-						if(i==(code_idx+2))
-							ExcelProc_Obj.setCellValueasStyle(new_row_1, i, item.getMfi(), ct);
-					}
-				});
-				
-				//
-				for(int i=2;i<(2+piCodeList.size());i++) {
-					if(new_row_1.getCell(i)==null)
-						ExcelProc_Obj.setCellValueasStyle(new_row_1, i, 0, ct);
-				}
-								
-				//
-				curRowIdx++;
-			}
-		}
 	}
 	
+	
+	/*==================================
+	 * 
+	 * SummaryReport Sheet Functions 
+	 * 
+	 =================================*/
 	private String getDescText(String text) {
 		if (null==text || text.isEmpty()) 
 			return "-";
@@ -380,7 +384,7 @@ public class AssayReportExcel {
 		//#364 - v6/v7 coexistence
 		if (ctrlDataField.getScanType()) {
 			Bead bead = item.getBeads().get(0);
-			ExcelProc_Obj.setCellValueasStyle(row, index++, Objects.toString(bead.getVersion(), ""), ct);
+			ExcelProc_Obj.setCellValueasStyle(row, index++, AssayConvUtil.getMicroDiscVersion(bead.getVersion()), ct); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		}
 		
 		ExcelProc_Obj.setCellValueasStyle(row, index++, item.getWellName(), ct);
@@ -425,7 +429,6 @@ public class AssayReportExcel {
 	}
 	
 	private void set_SummaryReport_SummaryReport_Page(XSSFWorkbook book, int sheetidx, ObservableList<ReportTableItem> records, int minMicroDiscCount, float maxMfiCV) {
-		
 		//=================================================
 		// header 
 		//=================================================
@@ -461,21 +464,8 @@ public class AssayReportExcel {
 		//=================================================
 		// data 
 		//=================================================
-		
-		SortedList<ReportTableItem> sortedRecords = records.sorted((item1, item2) -> {
-			int cmp = 0;
-			cmp = item1.getWellType().compareTo(item2.getWellType());
-			if (0!=cmp) return cmp;
-			cmp = item1.getPiCode().compareTo(item2.getPiCode());
-			if (0!=cmp) return cmp;
-			cmp = item1.getWellName().compareTo(item2.getWellName());
-			if (0!=cmp) return cmp;
-			
-			return 0;    	
-	    });
-		
 		int itemRow = 10;	// start row
-		for (ReportTableItem record: sortedRecords) {
+		for (ReportTableItem record: records) { // #381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 			
 			// #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
 			if (record.getChildItems().size()>=2) {
@@ -490,6 +480,11 @@ public class AssayReportExcel {
 		};
 	}
 	
+	/*==================================
+	 * 
+	 * SampleInfo Sheet Functions 
+	 * 
+	 =================================*/
 	private void set_SummaryReport_SampleInfo_Page(XSSFWorkbook book, int sheetidx, ObservableList<ReportTableItem> records) {
 		// =================================================
 		// header
@@ -550,24 +545,15 @@ public class AssayReportExcel {
 		}
 	}
 	
+	/*==================================
+	 * 
+	 * RawData Sheet Functions 
+	 * 
+	 =================================*/
+	//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 	private SXSSFWorkbook set_SummaryReport_RawData_Page(XSSFWorkbook new_item,  int sheetidx, Assay assay, ObservableList<ReportTableItem> records) {
 		// Set Data to Raw Data Page
 		set_RawReportInfo(new_item, sheetidx, assay.getRawAssay().getAssayName(), assay.getCreatedTS());
-
-		Map<Integer, List<ReportTableItem>> wellData = new HashMap<Integer, List<ReportTableItem>>();
-		records.forEach(record->{
-			record.getChildItems().forEach(well_reocrd->{
-				int wellidx = well_reocrd.getAssayWell().getWellIdx();
-				if(wellData.containsKey(wellidx)) {
-					wellData.get(wellidx).add(well_reocrd);
-				}
-				else {
-					List<ReportTableItem> list = new ArrayList<>();
-					list.add(well_reocrd);
-					wellData.put(wellidx, list);
-				}
-			});
-		});
 		
 		//採用streaming方式寫入大量資料
 		SXSSFWorkbook sxsswb = new SXSSFWorkbook(new_item);
@@ -576,32 +562,32 @@ public class AssayReportExcel {
     	CalibrationParameter calibParam = new CalibrationParameter();
     	calibParam.setSlope(assay.getRawAssay().getCalibrationFactor());
     	calibParam.setIntercept(assay.getRawAssay().getCalibrationBlank());
-		
-		for(int idx=0;idx<Plate96Info.TOTAL_NUM;idx++) {
-			if(wellData.containsKey(idx)) {
-				wellData.get(idx).forEach(item->{
-					item.getBeads().forEach(bead->{
-						
-						// #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
-						double mfi = BeadConvUtil.getMfiValue(bead);
-						double calib_mfi = calibParam.calibrate(mfi);
-						
-						add_RawReportDataRow(sxsswb, sheetidx, rawReport_StartIdx+count_origin, 
-								item.getWellName(), 
-								item.getPiCode(), 
-								bead.getFrameIdx(), 
-								bead.getBeadIdx(), 
-								(int)calib_mfi, // #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
-								bead.getVersion()); //#364 - v6/v7 coexistence
-								
-						count_origin++;
-					});		
-				});
-			}
-		}
-		
+    	
+    	AtomicInteger rowIdx = new AtomicInteger(8);
+    	
+    	records.forEach(sampleRecord->{
+    		String piCode = sampleRecord.getPiCode();
+    		List<ReportTableItem> list = sampleRecord.getChildItems();
+    		list.forEach(wellRecord->{
+    			String wellName = wellRecord.getWellName();
+    			wellRecord.getBeads().forEach(bead->{
+					// #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
+					double mfi = BeadConvUtil.getMfiValue(bead);
+					double calib_mfi = calibParam.calibrate(mfi);
+					
+					add_RawReportDataRow(sxsswb, sheetidx, rowIdx.get(), 
+							wellName, 
+							piCode, 
+							bead.getFrameIdx(), 
+							bead.getBeadIdx(), 
+							(int)calib_mfi, // #370： Report excel report中，在raw sheet中mfi值應該是各bead的原始值;在summary report sheet中，一重複只需顯示一筆資料
+							bead.getVersion()); //#364 - v6/v7 coexistence
+							
+					rowIdx.incrementAndGet();
+    			});
+    		});
+    	});
 		return sxsswb;
-
 	}
 	
 	//

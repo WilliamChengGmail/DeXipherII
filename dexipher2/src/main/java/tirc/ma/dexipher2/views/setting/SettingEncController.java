@@ -31,9 +31,9 @@ import javafx.stage.FileChooser;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.TitleBorder;
+import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.KitEncHeaderBead;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.KitEnc;
@@ -169,7 +169,10 @@ public class SettingEncController extends WorkspaceController {
     private void registImportBtn() {
     	JavaFxObservable.actionEventsOf(btn_import)
     	.observeOn(JavaFxScheduler.platform())
-    	.map(ae->FileDirPathWindow_Open("Import Data", "*.enc", "Import files (*.enc)"))
+    	.map(ae->FileDirPathWindow_Open(
+    			I18N.get("filedialog.title.import_enc"), //#393: 多國語言修正
+    			"*.enc", 
+    			"Import files (*.enc)"))
     	.filter(file->file.isPresent())
 		.subscribe(file->{
 			if(kitENC_DecodeFunc(file.get())) {
@@ -209,57 +212,63 @@ public class SettingEncController extends WorkspaceController {
 	        is.read(getBytes);
 	        is.close();
 	        
-	        //
-	        byte[] KitName_Byte = new byte[200];
-	        for(int idx=0;idx<200-1;idx++) {
-	        	KitName_Byte[idx] = getBytes[idx];
-	        	if((getBytes[idx]==0) && (getBytes[idx+1]==0))
+	        // kit name
+	        int begin = 0;  
+	        byte[] kitNameBytes = new byte[200];
+	        for(int idx=0;idx<kitNameBytes.length-2;idx++) {
+	        	int offset = (begin + idx);
+	        	kitNameBytes[idx] = getBytes[offset];
+	        	if((getBytes[offset]==0) && (getBytes[offset+1]==0))
 	        		break;
 	        }
-	        String KitName = new String(KitName_Byte,"utf-16le");
-	        System.out.println("Kit Name : " + KitName);
+	        String KitName = new String(kitNameBytes,"utf-16le");
+	        logger.info("imported kitenc info, KitName:{}", KitName);
 	        
-	        //
-	        byte[] LotNumber_Byte = new byte[40];
-	        for(int idx=0;idx<40-1;idx++) {
-	        	LotNumber_Byte[idx] = getBytes[idx+200];
-	        	if((getBytes[idx]==0) && (getBytes[idx+1]==0))
+	        // lot number
+	        begin = 200;  
+	        byte[] lotNumberBytes = new byte[40];
+	        for(int idx=0;idx<lotNumberBytes.length-2;idx++) {
+	        	int offset = (begin + idx);
+	        	lotNumberBytes[idx] = getBytes[offset];
+	        	if((getBytes[offset]==0) && (getBytes[offset+1]==0))
 	        		break;
 	        }
-	        System.out.println("LotNumber : " + new String(LotNumber_Byte,"utf-16le"));
+	        logger.info("imported kitenc info, LotNumber:{}", new String(lotNumberBytes,"utf-16le"));
 	        
-	        //
-	        byte[] AppNumber_Byte = new byte[40];
-	        for(int idx=0;idx<40;idx++) {
-	        	AppNumber_Byte[idx] = getBytes[idx+240];
-	        	if((getBytes[idx]==0) && (getBytes[idx+1]==0))
+	        // app name
+	        begin = 240;
+	        byte[] appNameBytes = new byte[40];
+	        for(int idx=0;idx<appNameBytes.length-2;idx++) {
+	        	int offset = (begin + idx);
+	        	appNameBytes[idx] = getBytes[offset];
+	        	if((getBytes[offset]==0) && (getBytes[offset+1]==0)) //#378 - KRASPlus APP enc 解析 appname 缺少 _APP 字串
 	        		break;
 	        }
-	        System.out.println("AppName : " + new String(AppNumber_Byte,"utf-16le"));
+	        logger.info("imported kitenc info, AppName:{}", new String(appNameBytes,"utf-16le"));
 	        
-	        //
+	        // major version
 	        byte[] version_major1 = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	version_major1[idx] = getBytes[idx+280];
-	        System.out.println("Major1 version :" + BytetoInteger32(version_major1));
+	        logger.info("imported kitenc info, Major1 version:{}", BytetoInteger32(version_major1));
 	        
-	        //
+	        // minor version
 	        byte[] version_minor = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	version_minor[idx] = getBytes[idx+284];
-	        System.out.println("Minor version :" + BytetoInteger32(version_minor));
+	        logger.info("imported kitenc info, Minor version:{}", BytetoInteger32(version_minor));
 	        
-	        //
+	        // minor2 version
 	        byte[] version_minor2 = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	version_minor2[idx] = getBytes[idx+288];
-	        System.out.println("Minor2 version :" + BytetoInteger32(version_minor2));
+	        logger.info("imported kitenc info, Minor2 version:{}", BytetoInteger32(version_minor2));
 	        
-	        //
+	        // branch version
 	        byte[] version_branch = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	version_branch[idx] = getBytes[idx+292];
-	        System.out.println("Branch version :" + BytetoInteger32(version_branch));
+	        logger.info("imported kitenc info, Branch version:{}", BytetoInteger32(version_branch));
 	        
 	        // KIT
 	        byte[] KitID = new byte[4];
@@ -291,25 +300,25 @@ public class SettingEncController extends WorkspaceController {
 	        byte[] DeadLine_Year = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	DeadLine_Year[idx] = getBytes[idx+308];
-	        System.out.println("DeadLine Year :" + BytetoInteger32(DeadLine_Year));
+	        logger.info("DeadLine Year:{}", BytetoInteger32(DeadLine_Year));
 	        
 	        //
 	        byte[] DeadLine_Month = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	DeadLine_Month[idx] = getBytes[idx+312];
-	        System.out.println("DeadLine Month :" + BytetoInteger32(DeadLine_Month));
+	        logger.info("DeadLine Month:{}", BytetoInteger32(DeadLine_Month));
 	        
 	        //
 	        byte[] DeadLine_Day = new byte[4];
 	        for(int idx=0;idx<4;idx++)
 	        	DeadLine_Day[idx] = getBytes[idx+316];
-	        System.out.println("DeadLine Day :" + BytetoInteger32(DeadLine_Day));
+	        logger.info("DeadLine Day:{}", BytetoInteger32(DeadLine_Day));
 
 	        // new ENC Item
 	        KitEnc ke = new KitEnc();
 	        ke.setKitName(KitName);
-	        ke.setLotNumber(new String(LotNumber_Byte,"utf-16le"));
-	        ke.setAppName(new String(AppNumber_Byte,"utf-16le"));
+	        ke.setLotNumber(new String(lotNumberBytes,"utf-16le"));
+	        ke.setAppName(new String(appNameBytes,"utf-16le"));
 	        ke.setAppMajor1(BytetoInteger32(version_major1));
 	        ke.setAppMinor1(BytetoInteger32(version_minor));
 	        ke.setAppMinor2(BytetoInteger32(version_minor2));
@@ -337,7 +346,7 @@ public class SettingEncController extends WorkspaceController {
 				return true;
 			}
 			catch(Exception e) {
-				System.out.println("KitENC Create Error : " + e);
+				logger.error("failed to decode the kitenc file", e);
 				return false;
 			}
 		}
@@ -365,15 +374,15 @@ public class SettingEncController extends WorkspaceController {
     	KitEncInfo item = new KitEncInfo();
     	
     	item.setImportTime(enc.getCreatedTs());
-    	item.setExpirationDate(enc.getExpirationDate());
+    	item.setExpirationDate(enc.getExpirationDate().substring(0, enc.getExpirationDate().indexOf(" ")));
     	item.setKitName(enc.getKitName());
     	item.setLotNo(enc.getLotNumber());
     	
     	//#365 - support v7 kitEnc
     	if (null==enc.getVersion() ||  ERecognitionVersion.V7 != enc.getVersion()) {
-    		item.versionProperty().set("V6");
+    		item.versionProperty().set(AssayConvUtil.getMicroDiscVersion(ERecognitionVersion.V6)); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
     	} else {
-       		item.versionProperty().set("V7");    		
+       		item.versionProperty().set(AssayConvUtil.getMicroDiscVersion(ERecognitionVersion.V7)); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5 		
     	}
     	
     	KitEncInfoList.add(item);

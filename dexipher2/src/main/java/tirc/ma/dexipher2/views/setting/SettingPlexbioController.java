@@ -13,7 +13,6 @@ import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
 import javafx.scene.control.ToggleGroup;
@@ -23,9 +22,7 @@ import javafx.scene.layout.HBox;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
-import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.ServerSettings;
 
 
@@ -108,6 +105,12 @@ public class SettingPlexbioController  extends WorkspaceController {
 
     @FXML
     private RadioButton rb_mdsuspendyes;
+    
+    @FXML
+    private Label lb_expir_days;
+    
+    @FXML
+    private Label lb_reminder_days;
 
     //#364 - v6/v7 coexistence
     @FXML
@@ -149,7 +152,32 @@ public class SettingPlexbioController  extends WorkspaceController {
     	mdSuspendPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.md_suspend"));
     	reminderPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.calib_reminder"));
     	beadMixedOptionTitledPane.textProperty().bind(I18N.createStringBinding("setting.plexbio.bead_scan_option"));
-		
+    	//#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
+    	beadMixedOptionDescLabel.textProperty().bind(I18N.createStringBinding("quickread.bead_mixed_mode"));
+    	
+    	//#376: "Cancel" Typo
+    	btn_apply.textProperty().bind(I18N.createStringBinding("setting.system.apply_btn"));
+    	btn_cancel.textProperty().bind(I18N.createStringBinding("setting.system.cancel_btn"));
+    	
+    	//#393: 多國語言修正
+    	lb_calibraexpdays.textProperty().bind(I18N.createStringBinding("setting.plexbio.calib_expir_days"));
+    	lb_reminderstartdays.textProperty().bind(I18N.createStringBinding("setting.plexbio.calib_reminder_days"));
+    	lb_expir_days.textProperty().bind(I18N.createStringBinding("common.days"));
+    	lb_reminder_days.textProperty().bind(I18N.createStringBinding("common.days"));
+    	//#393: 多國語言修正
+    	disableBeadMixedOptionRadioButton.textProperty().bind(I18N.createStringBinding("common.no"));
+    	enableBeadMixedOptionRadioButton.textProperty().bind(I18N.createStringBinding("common.yes"));
+    	//#393: 多國語言修正
+    	lb_mdmsg.textProperty().bind(I18N.createStringBinding("setting.plexbio.suspend_option_desc"));
+    	rb_mdsuspendno.textProperty().bind(I18N.createStringBinding("common.no"));
+    	rb_mdsuspendyes.textProperty().bind(I18N.createStringBinding("setting.plexbio.suspend_option_yes"));
+    	lb_mdhours.textProperty().bind(I18N.createStringBinding("common.hours"));
+    	//#393: 多國語言修正
+    	lb_ruomsg.textProperty().bind(I18N.createStringBinding("setting.plexbio.suspend_option_desc"));
+    	rb_ruosuspendno.textProperty().bind(I18N.createStringBinding("common.no"));
+    	rb_ruosuspendyes.textProperty().bind(I18N.createStringBinding("setting.plexbio.suspend_option_yes"));
+    	lb_ruohours.textProperty().bind(I18N.createStringBinding("common.hours"));
+    	
 	}
 
 	//

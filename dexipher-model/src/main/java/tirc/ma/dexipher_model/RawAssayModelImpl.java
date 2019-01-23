@@ -153,8 +153,9 @@ public class RawAssayModelImpl implements RawAssayModel {
 		ECreateType createType = rawAssay.getCreateType();
 		boolean bAllowSuspend;
 		int expiredHour;
-
-		if(createType == ECreateType.MD_QUALITATIVE || createType == ECreateType.MD_QUALITATIVE) {
+		
+		//[#390] 設定md_suspend為yes，定性kit可以resume，但是定量kit無法resume
+		if(createType == ECreateType.MD_QUALITATIVE || createType == ECreateType.MD_QUANTITATIVE) {
 			bAllowSuspend = instance.isAllow_MD_suspend();
 			expiredHour = instance.getMD_expired_hours();
 		}else {

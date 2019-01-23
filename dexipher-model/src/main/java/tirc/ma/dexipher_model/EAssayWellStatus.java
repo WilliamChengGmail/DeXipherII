@@ -12,8 +12,9 @@ public enum EAssayWellStatus implements EnumCode {
 	FOCUS_ERROR(false,6),
 	RECOGNITION_ERROR(false,7),
 	DUPLICATE_INCONSISTENT(true,8),
-	UNKNOWN(true,9);
-
+	UNKNOWN(true,9),
+	ENC_MAPPING_ERROR(true,10);
+	
 	private final int sn ;
 	private final boolean hasPic;
 	private EAssayWellStatus( boolean hasPic, int sn ) {

@@ -27,6 +27,7 @@ import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.TitleBorder;
@@ -151,18 +152,12 @@ public class SettingPiCodeMarkController  extends WorkspaceController{
     //
     private void registImportBtn() {
     	JavaFxObservable.actionEventsOf(btn_import)
-    	.observeOn(JavaFxScheduler.platform())
 		.subscribe(ae->{			
-			File file = FileDirPathWindow_Open("Import Pi Mask", "*.d2x", "Import files (*.d2x)");
+			File file = FileDirPathWindow_Open(
+					I18N.get("filedialog.title.import_picode"),  //#393: 多國語言修正
+					"*.d2x", "Import files (*.d2x)");
 			if(file!=null) {
-				try {
-					UICoordinator.getInstance().showWaitingMasker(null, -1);
-					piCodeMarkUpdate(file);
-				} catch (Exception ex) {
-					logger.error("failed to import pi mask", ex);
-				} finally {
-					UICoordinator.getInstance().hideWaitingMasker();
-				}
+				piCodeMarkUpdate(file);
 			}
 		});
     }
@@ -195,27 +190,20 @@ public class SettingPiCodeMarkController  extends WorkspaceController{
     }
     
     private void piCodeMarkUpdate(File importFile) {
-    	String importTableData = "";
-		try {
-			importTableData = CryptoUtil.decryptFile(importFile.getAbsolutePath());
-		} catch (IOException e) {
-			logger.error("failed to decrtpt pimask file("+importFile.getPath()+")", e);
-		} 
-    	
-    	if(!importTableData.isEmpty()) {
-    		Observable.fromArray(importTableData.split("\r\n"))
-    		.subscribeOn(Schedulers.io())
-    		.map(piMarkString->transferPiCodeInfo(piMarkString))
-    		.doOnNext(info->{
-    			updatePiCodeInfo(info);
-    		})
-    		.doFinally(()->{
-    			server.refreshPiMasks();
-    			refreshTable();
-    			//System.out.println("Finally");
-    		})
+    	Observable.just(1)
+    		.observeOn(JavaFxScheduler.platform())
+    		.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
+    		.observeOn(Schedulers.io())
+    		.map(n->CryptoUtil.decryptFile(importFile.getAbsolutePath()))
+    		.flatMap(importTableData->Observable.fromArray(importTableData.split("\r\n"))
+    				.map(this::transferPiCodeInfo)
+    	    		.doOnNext(this::updatePiCodeInfo)
+    	    		.doOnComplete(()->server.refreshPiMasks()))
+    		.observeOn(JavaFxScheduler.platform())   
+    		.doOnError(ex->DeXipherUtil.logAndShowErrorDialog(logger, "failed to import the πCode file.", ex))
+    		.doOnComplete(()->refreshTable())
+    		.doFinally(()->UICoordinator.getInstance().hideWaitingMasker())
     		.subscribe();
-    	}
     }
     
     private PiCodeInfo transferPiCodeInfo(String data) {
@@ -228,48 +216,31 @@ public class SettingPiCodeMarkController  extends WorkspaceController{
     	
     	return info;
     }
-    
-    private Boolean piCodeInfoExist(PiCodeInfo newInfo) {
-    	for(PiCodeInfo info : PiCodeInfoList) {
-    		if(info.getID().equals(newInfo.getID())) {
-    			if((info.getMaskGroup().equals(newInfo.getMaskGroup())) && (info.getMaskId().equals(newInfo.getMaskId())))
-    				return true;
-    			else
-    				return false;
-    		}
-    	}
-    	
-    	//
-		System.out.println("New Info :" + newInfo.getID() + " " + newInfo.getMaskGroup() + " " + newInfo.getMaskId());
-    	return false;
-    }
-    
-    private void updatePiCodeInfo(PiCodeInfo newInfo) {
-    	if(!piCodeInfoExist(newInfo)) {
-    		
-    		Boolean flag = false;
-    		
-    		PiMask mask = new PiMask();
-    		mask.setId(newInfo.getMaskId());
-    		mask.setMaskGroup(newInfo.getMaskGroup());
-    		mask.setBeadCode(newInfo.getID());
-    		
-    		// Check the index is exist
-    		for(PiCodeInfo info : PiCodeInfoList) {
-    			if(info.getID().equals(newInfo.getID())) {
-    				flag = true;
-    				
-    				// update picode
-    				server.updatePiMask(mask);
-    			}
-    			break;
-    		}
-    		
-    		// create picode
-    		if(!flag)
-    			server.createPiMask(mask);
-    	}
-    }
+
+	private void updatePiCodeInfo(PiCodeInfo newInfo) {
+
+		Boolean existed = false;
+
+		PiMask mask = new PiMask();
+		mask.setId(newInfo.getMaskId());
+		mask.setMaskGroup(newInfo.getMaskGroup());
+		mask.setBeadCode(newInfo.getBeadCode());
+
+		// Check the index is exist
+		for (PiCodeInfo info : PiCodeInfoList) {
+			if (info.getMaskId().equals(newInfo.getMaskId())) {
+				existed = true;
+				// update picode
+				server.updatePiMask(mask);
+				break;
+			}
+		}
+
+		// create picode
+		if (!existed) {
+			server.createPiMask(mask);
+		}
+	}
     
     private void refreshTable() {
     	

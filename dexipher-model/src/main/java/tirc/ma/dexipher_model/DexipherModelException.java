@@ -33,7 +33,8 @@ public class DexipherModelException extends RuntimeException{
 		CONNECTION_ERROR("Connection error. {0}"),
 		ASSAY_NOT_FOUND("Assay not found.(id:{0})"),
 		RAW_ASSAY_NOT_FOUND("RawAssay not found.(id:{0})"),
-		SERVER_ERROR("Server error. (status:{0},error:{1},message:{2})");
+		SERVER_ERROR("Server error. (status:{0},error:{1},message:{2})"),
+		SPECIMEN_ID_EMPTY("Specimen id is empty.");
 		private String messageFormat;
 		
 		Reason(String fmt) {

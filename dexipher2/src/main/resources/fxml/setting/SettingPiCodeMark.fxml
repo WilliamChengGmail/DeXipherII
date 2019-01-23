@@ -23,8 +23,8 @@
             <JFXButton fx:id="btn_import" styleClass="basic-button" text="Import" />
             <TableView fx:id="tb_table" GridPane.rowIndex="1">
               <columns>
-                <TableColumn fx:id="tc_id" maxWidth="2500.0" prefWidth="75.0" text="ID" />
-                <TableColumn fx:id="tc_maskid" maxWidth="2500.0" prefWidth="75.0" text="Mask_ID" />
+                <TableColumn fx:id="tc_id" prefWidth="75.0" text="ID" />
+                <TableColumn fx:id="tc_maskid" prefWidth="75.0" text="Mask_ID" />
                   <TableColumn fx:id="tc_maskgroup" prefWidth="75.0" text="Mask_Group" />
               </columns>
                <columnResizePolicy>

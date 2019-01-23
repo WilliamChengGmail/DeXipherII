@@ -3,6 +3,26 @@ DEXIPHER2-SERVER
 =====================================================
 
 HISTORY
+
+-----------------------------------------------------
+Release v1.7.10.14
+-----------------------------------------------------
+DATE: 2019-01-21
+CHANGES:
+* #379: [CR20190104-7#1] Analyze Workspace畫面-MD type Assay，程式檢查specimen id欄位是否輸入
+* #380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
+* #382: [CR20190104-7#4] UserTab中raw data field enable中Scan Type, MicroDisc Type參數，預設值設為不顯示
+* #388: [CR20190104-8#4] Module Workspace的Protocol分頁 create 定量 Protocol時的規則變更
+* #390: 設定md_suspend為yes，定性kit可以resume，但是定量kit無法resume
+
+
+-----------------------------------------------------
+Release v1.7.10.13.2  
+-----------------------------------------------------
+DATE: 2018-12-26  
+CHANGES: 
+* #373: Submit kit assay時, 發生NullPointerException
+
 -----------------------------------------------------
 Release v1.7.10.13.1  
 -----------------------------------------------------

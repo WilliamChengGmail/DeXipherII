@@ -20,20 +20,33 @@ import tirc.ma.dexipher_model.EAction;
 import tirc.ma.dexipher_model.ELicense;
 import tirc.ma.dexipher_model.ELogType;
 import tirc.ma.dexipher_model.Log;
+import tirc.ma.dexipher_model.ZipModel;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.RBInfoGetType;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.ReaderModel;
 import tirc.ma.reader.ReaderManager;
 import tirc.ma.service.model.PreLicense;
 
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.Optional;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVPrinter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -69,6 +82,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
+import net.lingala.zip4j.exception.ZipException;
 
 public class SystemLogController extends WorkspaceController {
 	
@@ -278,6 +292,9 @@ public class SystemLogController extends WorkspaceController {
     private TableColumn<LogInfo, String> tc_readsn;
     
     @FXML
+    private  Button btnExportLog; //#386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    
+    @FXML
     private Tab tab_error;
     
     @FXML
@@ -407,10 +424,10 @@ public class SystemLogController extends WorkspaceController {
     	cb_dexiphersn.promptTextProperty().bind(I18N.createStringBinding("systemlog.dexipher_sn_combobox"));
     	cb_type.promptTextProperty().bind(I18N.createStringBinding("systemlog.type_combobox"));
     	cb_username.promptTextProperty().bind(I18N.createStringBinding("systemlog.user_name_combobox"));
-    	//cb_source.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_combobox"));
+    	tf_source.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_combobox")); //#393: 多國語言修正
     	tf_sourceid.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_id_textfeild"));
     	tf_detail.promptTextProperty().bind(I18N.createStringBinding("systemlog.detail_textfeild"));
-    	//lb_to.textProperty().bind(I18N.createStringBinding("systemlog.to_label"));
+    	this.cb_action.promptTextProperty().bind(I18N.createStringBinding("systemlog.action_tablecolumn")); //#393: 多國語言修正
     	btn_search.textProperty().bind(I18N.createStringBinding("systemlog.search_btn"));
     	btn_reset.textProperty().bind(I18N.createStringBinding("systemlog.reset_btn"));
     	
@@ -441,6 +458,14 @@ public class SystemLogController extends WorkspaceController {
     	btn_generate.textProperty().bind(I18N.createStringBinding("systemlog.generate_btn"));
     	
     	tab_monitor.textProperty().bind(I18N.createStringBinding("systemlog.monitor_tab"));
+    	
+    	//#386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    	btnExportLog.textProperty().bind(I18N.createStringBinding("systemlog.export_btn"));
+    	
+    	//#393: 多國語言修正
+    	lb_serverAddrTitle.textProperty().bind(I18N.createStringBinding("server_address"));
+    	lb_serverVerTitle.textProperty().bind(I18N.createStringBinding("server_version"));
+    	lb_serverFreeSpaceTitle.textProperty().bind(I18N.createStringBinding("server_freespace"));
     	
     }
     
@@ -516,6 +541,78 @@ public class SystemLogController extends WorkspaceController {
     	
     	//
     	UI_BarDown_init();
+    	
+    	// #386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    	registerAction_btnExportLog();
+    }
+    
+    // #386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    private void registerAction_btnExportLog() {
+    	
+    	btnExportLog.setDisable(true);
+    	
+    	JavaFxObservable.actionEventsOf(btnExportLog)
+    	.map(ae->{
+    		String defaultName = getExportLogFileName("zip");
+    		return DialogUtil.showSaveFileDialog("Export Log", defaultName, "*.zip", "Compressed Log File(*.zip)");
+    	})
+    	.filter(optional->optional.isPresent())
+    	.map(optional->optional.get())
+    	.observeOn(JavaFxScheduler.platform())
+    	.doOnNext(file->UICoordinator.getInstance().showWaitingMasker(null, -1))
+    	.observeOn(Schedulers.io())
+    	.doOnNext(this::exportLog)
+    	.observeOn(JavaFxScheduler.platform())
+    	.doOnNext(file->UICoordinator.getInstance().hideWaitingMasker())
+    	.doOnError(ex->{
+    		UICoordinator.getInstance().hideWaitingMasker();
+    		DeXipherUtil.logAndShowErrorDialog(logger, "failed to export log", ex);
+    	})
+    	.retry()
+ 		.subscribe();
+    }
+    // #386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    private String getExportLogFileName(String extName) {
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+		LocalDateTime now = LocalDateTime.now();
+		String filename = "dexipher2_log_"+ dtf.format(now);
+		if (null != extName) filename += ("."+extName);
+		return  filename;   	
+    }
+    // #386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    private void exportLog(File zipFile) throws Exception{
+    	
+    	String csvFileName = getExportLogFileName("csv");
+    	Path csvFilePath = Paths.get(zipFile.getParent(), csvFileName);
+    	
+    	BufferedWriter writer = Files.newBufferedWriter(csvFilePath);
+
+    	CSVPrinter csvPrinter = new CSVPrinter(writer, CSVFormat.DEFAULT
+            .withHeader("Time", "DeXipher Name", "DeXipher SN", "Instrument SN", "Type", 
+            		"User Name", "Source", "Source ID", "Action", "Detail"));
+    	
+    	for (int i=0; i<this.LogInfoRecord.size(); i++) {
+    		LogInfo log = LogInfoRecord.get(i);
+    		csvPrinter.printRecord(
+    				log.getTime(),
+    				log.getID(),
+		    		log.getSoftwareSN(),
+		    		log.getReaderSN(),
+		    		log.getType(),
+		    		log.getUserName(),
+		    		log.getSource(),
+		    		log.getSourceID(),
+		    		log.getAction(),
+		    		log.getDetail());
+    	}
+    	csvPrinter.flush();
+    	csvPrinter.close();
+    	
+    	File srcFile = csvFilePath.toFile();
+    	File destFile = zipFile;
+    	ZipModel.zip(srcFile.getCanonicalPath(), destFile.getCanonicalPath(), null);
+    	
+    	srcFile.delete();
     }
     
     private void UI_BarDown_init() {
@@ -767,21 +864,24 @@ public class SystemLogController extends WorkspaceController {
 		String action = cb_action.getValue();
 
 		// Assign to Search
-    	System.out.println("TimeFrom : " + dp_datefrom.getValue());
-    	System.out.println("TimeTo : " + dp_dateto.getValue());
-    	System.out.println("NickName : " + nickname);
-    	System.out.println("Reader SN : " + readerSN);
-    	System.out.println("Dexipher SE SN : " + dexipherSN);
-    	System.out.println("User Name : " + userName);
-    	System.out.println("Source ID : " + sourceID);
-    	System.out.println("Detail : " + detail);
-    	System.out.println("Type : " + type);
-    	System.out.println("Owner : " + source);
-    	System.out.println("Group : " + action);
+		logger.info("=== log search conditions ===");
+    	logger.info("TimeFrom : " + dp_datefrom.getValue());
+    	logger.info("TimeTo : " + dp_dateto.getValue());
+    	logger.info("NickName : " + nickname);
+    	logger.info("Reader SN : " + readerSN);
+    	logger.info("Dexipher SE SN : " + dexipherSN);
+    	logger.info("User Name : " + userName);
+    	logger.info("Source ID : " + sourceID);
+    	logger.info("Detail : " + detail);
+    	logger.info("Type : " + type);
+    	logger.info("Owner : " + source);
+    	logger.info("Group : " + action);
     	
     	//
     	LogInfoRecord.clear();
-
+    	//#386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+    	btnExportLog.setDisable(true);
+    	
     	//
     	Observable.just(1)
     	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
@@ -799,6 +899,8 @@ public class SystemLogController extends WorkspaceController {
 		.doFinally(()->{
 			//#368 - 在表格中，有時表頭與內容沒有對齊的現象
 			TableUtils.refreshTable(this.tb_table,50);
+			//#386: [CR20190104-8#2] System Info Workspace 中的 Log分頁，新增匯出Log 按鍵
+			if (LogInfoRecord.size()>0)  btnExportLog.setDisable(false);
 		})
 		.doOnError(ex->{    
 			UICoordinator.getInstance().hideWaitingMasker();

@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.Optional;
 
 import tirc.ma.dexipher2.components.plate.SelectedItem;
@@ -30,7 +29,8 @@ public class AssayConvUtil {
 	private static Map<EAnalyzerType, String> assayTypeMapping = new LinkedHashMap<>();
 	static {
 		assayTypeMapping.put(EAnalyzerType.RAW_ASSAY , "Raw Data");
-		assayTypeMapping.put(EAnalyzerType.RAW_ASSAY_MIX , "Raw Data(V6/V7)");  //#364 - v6/v7 coexistence
+		//#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
+		assayTypeMapping.put(EAnalyzerType.RAW_ASSAY_MIX , "Raw Data(V5/V8)");  //#364 - v6/v7 coexistence 
 		assayTypeMapping.put(EAnalyzerType.QUALITATIVE_KIT , "Qualitative Kit");
 		assayTypeMapping.put(EAnalyzerType.QUANTITATIVE_KIT , "Quantitative Kit");
 		assayTypeMapping.put(EAnalyzerType.QUALITATIVE_PROTOCOL , "Qualitative Protocol");
@@ -248,5 +248,21 @@ public class AssayConvUtil {
 			}
 		}
 		return retMap;
+	}
+	
+	//#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
+	public static String getMicroDiscVersion(ERecognitionVersion ver) {
+		if (null==ver) return "";
+		
+		String ret = ver.name();
+		switch (ver) {
+		case V6:
+			ret = "V5";
+			break;
+		case V7:
+			ret = "V8";
+			break;
+		}
+		return ret;
 	}
 }

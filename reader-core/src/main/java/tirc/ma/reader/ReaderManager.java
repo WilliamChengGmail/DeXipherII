@@ -60,6 +60,7 @@ import tirc.ma.modules.reader.bmb.intf.RBSetInformationReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetInformationReq.RBInfoSetType;
 import tirc.ma.modules.reader.bmb.intf.RBSetLidReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetServiceReq;
+import tirc.ma.modules.reader.bmb.intf.RBSetSystemLedReq;
 import tirc.ma.modules.reader.camera.intf.RCCameraGetResolutionDone;
 import tirc.ma.modules.reader.camera.intf.RCCameraGetResolutionReq;
 import tirc.ma.modules.reader.camera.intf.RCCameraGetStatusDone;
@@ -638,6 +639,12 @@ public class ReaderManager {
 					a1Home.setValue(stepInfo);					
 				}));				
 	}
+	
+	//==============================================================
+	//
+	// System Functions
+	//
+	//==============================================================
 	/**
 	 * 設定服務模式
 	 * @param state EnableState.ENABLE:啟動，EnableState.DISABLE:關閉
@@ -680,6 +687,16 @@ public class ReaderManager {
 	public Observable<ModuleResponse> setFLShutter(OpenState state){
 		return  Observable.defer(()->mm.execute(new RBSetFluorShutterReq(state.getValue())));
 	}	
+	
+	// #387: [CR20190104-8#3] DeXipher機台在讀取掃盤時，機台應顯示橘色燈號
+	/**
+	 * 開關System LED
+	 * @param state EnableState.ENABLE:啟動，EnableState.DISABLE:關閉
+	 * @return
+	 */
+	public Observable<ModuleResponse> setSystemLed(EnableState state) {
+		return Observable.defer(()->mm.execute(new RBSetSystemLedReq(state.getValue())));
+	}
 	
 	//==============================================================
 	//

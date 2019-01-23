@@ -781,6 +781,11 @@ public class PlateScanOperator {
 			//設定預設的bead版本檢查方式
 			//this.recogOperator.setBeadVersion(setting.getBeadVersion());
 			this.wellBeadVersion = setting.getBeadVersion();
+			
+			// reset unhandled list 
+			unhandled_frame_results.clear();
+			unhandled_frame_beads_v6.clear();
+			unhandled_frame_beads_v7.clear();
 						
 			// create root folder & set camera image storage path
 			String path = setting.getImageFolder();
@@ -950,7 +955,8 @@ public class PlateScanOperator {
 
 	private void convertImageFiles(FrameScanResult frameResult, boolean delRawImage){
 		//convert bright image
-		String stdImgPath = ImageUtil.tiff2Jpg(frameResult.getStdImgPath(), true, setting.getJpgQuality());
+		// #375 - when the dexipher_delete_raw_image option is false, the raw images are still deleted.   
+		String stdImgPath = ImageUtil.tiff2Jpg(frameResult.getStdImgPath(), delRawImage, setting.getJpgQuality());
 		System.out.println("new std image:"+stdImgPath);
 		frameResult.setStdImgPath(stdImgPath);
 		
@@ -958,7 +964,8 @@ public class PlateScanOperator {
 		int fluIdx = 1;
 		List<String> newFluImgList = new ArrayList<>();
 		for (String path:frameResult.getFluImgPath()) {
-			String fluImgPath = ImageUtil.tiff2Jpg(path, true, setting.getJpgQuality());
+			// #375 - when the dexipher_delete_raw_image option is false, the raw images are still deleted.  
+			String fluImgPath = ImageUtil.tiff2Jpg(path, delRawImage, setting.getJpgQuality());
 			System.out.println("new flu image "+fluIdx+":"+fluImgPath);
 			newFluImgList.add(fluImgPath);
 			fluIdx++;

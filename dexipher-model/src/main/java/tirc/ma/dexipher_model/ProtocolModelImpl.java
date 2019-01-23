@@ -84,10 +84,11 @@ public class ProtocolModelImpl implements ProtocolModel {
 					return false ;
 				}
 			}
-			if ( bd.getStandardUnit() == null )
-				return false ;
-			if ( bd.getControlUnit() == null )
-				return false ;
+			//#388: [CR20190104-8#4] Module Workspace的Protocol分頁 create 定量 Protocol時的規則變更
+			//if ( bd.getStandardUnit() == null )
+			//	return false ;
+			//if ( bd.getControlUnit() == null )
+			//	return false ;
 		}
 		if ( protocol.getProtocolType() == EProtocolType.QUANTITATIVE ) {
 			if ( standardCount == -1 )

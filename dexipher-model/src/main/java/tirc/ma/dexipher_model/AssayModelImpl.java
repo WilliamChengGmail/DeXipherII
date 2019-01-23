@@ -383,6 +383,14 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			AssaySample as = assay.getAssaySamples().get(i);
 
 			for (AssayWell aw : as.getAssayWells()) {
+				/*
+				 * setKitEncCandidateError(當對應過程發生錯誤時，則將該sample設定為ERROR type) 
+				 */
+				if(aw.getBeads() == null) {
+					setKitEncCandidateError(session, assayId, i, candidateMap, as);
+					break;
+				}
+				
 				// check every beadCode number more than four.
 				Map<String, List<Bead>> beadMap = aw.getBeads();
 				Set<String> beadCodeSet = aw.getBeads().keySet();
@@ -398,10 +406,8 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				if (sampleBeadCodeSet == null)
 					sampleBeadCodeSet = beadCodeSet;
 				else if (!sampleBeadCodeSet.containsAll(beadCodeSet) || !beadCodeSet.containsAll(sampleBeadCodeSet)) {
-					updateAssayWell(session, assayId, aw.getWellIdx(), "Different bead component.", null,
-							EAssayWellStatus.DUPLICATE_INCONSISTENT, aw.getVersion());
-					throw new DexipherModelException(Reason.SUBMIT_KIT_ERROR,
-							"Assay sample has different bead component.");
+					setKitEncCandidateError(session, assayId, i, candidateMap, as);
+					break;
 				}
 
 				// check match ZQ series，僅需比對V6 version
@@ -413,10 +419,8 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 						}
 					}
 					if (wellLotSet.size() != 2) {
-						updateAssayWell(session, assayId, aw.getWellIdx(), "ZQ count is not equal to two.", null,
-								EAssayWellStatus.ZQ_COUNT_ERROR, aw.getVersion());
-						throw new DexipherModelException(Reason.SUBMIT_KIT_ERROR,
-								"The lot number of Well with idx " + aw.getWellIdx() + " isn't equal to two! ");
+						setKitEncCandidateError(session, assayId, i, candidateMap, as);
+						break;
 					}
 				}
 				
@@ -498,10 +502,8 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				}
 				// KitA - none 的組合會產生這種exception (一個well有找到enc ，一個沒有找到)
 				else if (!bMatchKit && candidateMap.get(i) != null && !candidateMap.get(i).getId().equals("UNKNOWN")) {
-					updateAssayWell(session, assayId, aw.getWellIdx(), "Different bead component.", null,
-							EAssayWellStatus.DUPLICATE_INCONSISTENT, aw.getVersion());
-					throw new DexipherModelException(Reason.SUBMIT_KIT_ERROR,
-							"One assay sample contains two or more kit enc.");
+					setKitEncCandidateError(session, assayId, i, candidateMap, as);
+					break;
 				}
 			}
 		}
@@ -510,7 +512,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 
 		for (Integer sampleIdx : candidateMap.keySet()) {
 			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-			if (candidate.getId().equals("UNKNOWN"))
+			if (candidate.getId().equals("UNKNOWN") || candidate.getId().equals("ERROR"))
 				continue;
 
 			List<KitEnc> kitEncList = new ArrayList<KitEnc>();
@@ -523,7 +525,28 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 
 		return candidateMap;
 	}
-
+	private void setKitEncCandidateError(Session session, String assayId, 
+			int sampleIdx, Map<Integer, KitEncCandidate> candidateMap, AssaySample assaySample) {
+		KitEncCandidate candidate = new KitEncCandidate();
+		candidate.setId("ERROR");
+		candidate.setComparisonSet(new HashSet<String>());
+		candidate.setKitEncIdSet(new HashSet<String>());
+		candidate.setSampleIdxSet(new HashSet<Integer>());
+		candidate.setWellIdxSet(new HashSet<Integer>());
+		candidate.setKitEncList(new ArrayList<KitEnc>());
+		candidate.getSampleIdxSet().add(sampleIdx);
+		candidate.setWellSN(assaySample.getWellSN());
+		candidate.setWellType(assaySample.getWellType());
+	
+		for(AssayWell aw : assaySample.getAssayWells()) {
+			candidate.getWellIdxSet().add(aw.getWellIdx());
+			candidate.setVersion(aw.getVersion());
+			
+			updateAssayWell(session, assayId, aw.getWellIdx(), "Error happen when mapping kitEnc.", null,
+					EAssayWellStatus.ENC_MAPPING_ERROR, aw.getVersion());
+		}
+		candidateMap.put(sampleIdx, candidate);
+	}
 	@Override
 	@Transactional
 	public void createKitAssay(Session session, String assayId, EAnalyzerType type,
@@ -531,7 +554,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		// check KitEncCandidate kitId set size = 0 (若非0，則代表有多組kitId要選擇)
 		for (Integer sampleIdx : candidateMap.keySet()) {
 			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-			if (candidate.getId().equals("UNKNOWN"))
+			if (candidate.getId().equals("UNKNOWN") || candidate.getId().equals("ERROR"))
 				continue;
 
 			if (candidate.getKitEncList().size() != 1)
@@ -543,7 +566,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		List<KitEncCandidate> candidateList = new ArrayList<KitEncCandidate>();
 		for (Integer sampleIdx : candidateMap.keySet()) {
 			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-			if (candidate.getId().equals("UNKNOWN"))
+			if (candidate.getId().equals("UNKNOWN") || candidate.getId().equals("ERROR"))
 				continue;
 			// just only one data
 			String kitId = candidate.getKitEncList().get(0).getId();
@@ -566,7 +589,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		logger.debug("candidateList : " + new Gson().toJson(candidateList));
 
 		for (KitEncCandidate kitEncCandidate : candidateList) {
-			if (kitEncCandidate.getId().equals("UNKNOWN"))
+			if (kitEncCandidate.getId().equals("UNKNOWN") || kitEncCandidate.getId().equals("ERROR"))
 				continue;
 
 			Assay newAssay = new Assay();
@@ -861,7 +884,19 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		where.and("raw_assay_id=?", assay.getRawAssayId());
 		List<String> assayIds = assayDAO.findIDsByFilter(where);
 		for (String id : assayIds) {
-			Assay foundAssay = assayDAO.findByPK(Assay.class, id);
+			Assay foundAssay = findAssayByID(session, id);
+			
+			//[#379] check specimen id empty when analyzer type is KIT.
+			if(status == EAssayStatus.FINISHED && (foundAssay.getAnalyzerType() == EAnalyzerType.QUALITATIVE_KIT || 
+					foundAssay.getAnalyzerType() == EAnalyzerType.QUANTITATIVE_KIT)) {
+				for(AssaySample sample :foundAssay.getAssaySamples()) {
+					if(sample.getWellType() == EAssayWellType.SAMPLE 
+							&&(sample.getSpecimenId() == null || sample.getSpecimenId().equals(""))) {
+						throw new DexipherModelException(Reason.SPECIMEN_ID_EMPTY);
+					}
+				}
+			}
+			
 			foundAssay.setStatus(status);
 			assayDAO.update(foundAssay);
 		}

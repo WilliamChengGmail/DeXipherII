@@ -46,7 +46,7 @@ public class ProtocolParamController {
 		Stardard,
 		Control
 	}
-	private static int MAX_WELL_SIZE = 10; 
+	private static int MAX_WELL_SIZE = 20; // #388: [CR20190104-8#4] MAX_WELL_SIZE 10->20 
 	private static int BEAD_ROW_IDX = 0;
 	private static int UNIT_ROW_IDX = 1;
 	private static int WELL_ROW_IDX = 2;
@@ -55,7 +55,7 @@ public class ProtocolParamController {
 	
 	// fix #350 - 8/17CR(#8)  - 定量protocal之最少 standard 數為7
 	private static int STD_CONC_MIN_SIZE = 7;
-	private static int CTRL_CONC_MIN_SIZE = 1;
+	private static int CTRL_CONC_MIN_SIZE = 0; // #388: [CR20190104-8#4] CTRL_CONC_MIN_SIZE 1->0
 
 	@FXML
 	private AnchorPane rootPane;
@@ -434,7 +434,8 @@ public class ProtocolParamController {
 		int col = cell.getColumn();
 		boolean validation = false;
 		if (UNIT_ROW_IDX==row && col>=DATA_START_COL_IDX) {
-			validation = nonEmptyValidation(cell);
+			//validation = nonEmptyValidation(cell);  //#388: [CR20190104-8#4] remove unit nonempty check 
+			validation = true;
 		} else if (row>=WELL_ROW_IDX && col>=DATA_START_COL_IDX) {
 			validation = numberValidation(cell);
 		}
@@ -458,9 +459,11 @@ public class ProtocolParamController {
 		
 		try {	
 			// check format
-			Pattern pattern = Pattern.compile("^(\\d+(\\.\\d+)?)$");
-			Matcher matcher = pattern.matcher(cell.getText());
-       	   	if (!matcher.find()) return false;
+			//Pattern pattern = Pattern.compile("^(\\d+(\\.\\d+)?)$");
+			//Pattern pattern = Pattern.compile("^([0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?)$");
+			//Matcher matcher = pattern.matcher(cell.getText());
+       	   	//if (!matcher.find()) return false;
+			
        	    // finally check
 			float f = Float.valueOf(cell.getText());
 		} catch (Exception e) {
@@ -580,7 +583,7 @@ public class ProtocolParamController {
 				} else {
 					protocolBead.setControlUnit(null);
 				}
-				dataCompleted = false;
+				//dataCompleted = false; //#388: [CR20190104-8#4] remove unit nonempty check
 			}
 			//==========================================			
 			// Concentrations.

@@ -5,7 +5,7 @@
 
 	<groupId>tirc.ma</groupId>
 	<artifactId>dexipher2</artifactId>
-	<version>1.7.10.13.1</version>
+	<version>1.7.10.14</version>
 	<packaging>jar</packaging>
 
 	<name>DeXipher2</name>
@@ -153,6 +153,13 @@
 		    <version>3.9</version>
 		</dependency>
 				
+		<!-- https://mvnrepository.com/artifact/org.apache.commons/commons-csv -->
+		<dependency>
+		    <groupId>org.apache.commons</groupId>
+		    <artifactId>commons-csv</artifactId>
+		    <version>1.6</version>
+		</dependency>
+						
 		<!-- https://mvnrepository.com/artifact/com.github.afester.javafx/FranzXaver -->
 		<dependency>
 		    <groupId>com.github.afester.javafx</groupId>

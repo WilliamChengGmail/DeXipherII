@@ -9,7 +9,7 @@ public class ReportDataField extends ValueObject {
 	private Boolean sampleDesc = true ;
 	private Boolean microDiscCount = true ;
 	private Boolean mfi = true ;
-	private Boolean microDiscType = true ;
+	private Boolean microDiscType = false ; //#382: [CR20190104-7#4]UserTab中raw data field enable中MicroDisc Type參數，預設值設為不顯示
 	private Boolean microDiscDesc = true ;
 	private Boolean mfi_sd = true ;
 	private Boolean mfi_cv = true ;
@@ -20,7 +20,7 @@ public class ReportDataField extends ValueObject {
 	private Boolean patientName = true ;
 	private Boolean patientDOB = true ;
 	private Boolean dilution = true;
-	private Boolean scanType = true;
+	private Boolean scanType = false; //#382: [CR20190104-7#4]UserTab中raw data field enable中Scan Type參數，預設值設為不顯示
 	
 	public Boolean getWellType() {
 		return wellType;

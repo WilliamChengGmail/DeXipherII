@@ -19,8 +19,10 @@ import org.slf4j.LoggerFactory;
 import com.jfoenix.svg.SVGGlyph;
 
 import io.reactivex.Observable;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
+import io.reactivex.schedulers.Schedulers;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXMLLoader;
@@ -46,6 +48,7 @@ import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.tools.LogSummary;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.reader.ReaderManager;
+import tirc.ma.reader.ReaderManager.EnableState;
 
 public class UICoordinator {
 	private static final Logger logger = LoggerFactory.getLogger(UICoordinator.class);
@@ -545,5 +548,37 @@ public class UICoordinator {
 
 	public DateTimeFormatter getGeneralDateTimeFormat() {
 		return formatter;
+	}
+	
+	// #387: [CR20190104-8#3] DeXipher機台在讀取掃盤時，機台應顯示橘色燈號
+	private Disposable dispSystemBusyLed = null;
+	public void enableSystemBusyLed(boolean enable) {
+		if (!enable) {
+			if (null!=dispSystemBusyLed) dispSystemBusyLed.dispose();
+			dispSystemBusyLed = null;
+			return;
+		}
+		
+		if (null != dispSystemBusyLed) return;
+		
+		dispSystemBusyLed = Observable.merge(
+		    			JavaFxObservable.valuesOf(readerManager.motorAutoHomingProperty()),
+		    			JavaFxObservable.valuesOf(readerOccupiedProperty()))
+		.observeOn(Schedulers.io())
+		.map(i->{
+			return (readerManager.motorAutoHomingProperty().get() || readerOccupiedProperty().get());
+		})
+		.doOnNext(busy->{
+			try {
+				if (busy) {
+					readerManager.setSystemLed(EnableState.ENABLE).blockingSubscribe();					
+				} else {
+					readerManager.setSystemLed(EnableState.DISABLE).blockingSubscribe();		
+				}
+			}catch(Exception e) {
+				// nothing to do 
+			}
+		})
+		.subscribe();
 	}
 }

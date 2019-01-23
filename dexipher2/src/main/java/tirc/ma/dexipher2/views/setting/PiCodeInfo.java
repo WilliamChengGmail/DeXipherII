@@ -15,7 +15,7 @@ public class PiCodeInfo {
 		MaskGroup = new SimpleStringProperty("");
 	}
 	
-	public String getID() {
+	public String getBeadCode() {
 		return ID.get();
 	}
 	public void setID(String id) {

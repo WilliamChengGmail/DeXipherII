@@ -65,9 +65,13 @@ import tirc.ma.modules.reader.bmb.intf.RBInitSystemDone;
 import tirc.ma.modules.reader.bmb.intf.RBInitSystemReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetServiceDone;
 import tirc.ma.modules.reader.bmb.intf.RBSetServiceReq;
+import tirc.ma.modules.reader.bmb.intf.RBSetSystemLedDone;
+import tirc.ma.modules.reader.bmb.intf.RBSetSystemLedReq;
 
 import static org.junit.Assert.*;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.concurrent.TimeUnit;
 
 @RunWith(SpringRunner.class)
@@ -406,4 +410,32 @@ public class P100SystemTest_TS001 extends TestMethodCollector {
 
 	}
 
+	@Test 
+	@TestCaseInfo(input = "n/a", expected="no exception")
+	public void TC020_SystemLED_ON() throws Exception {		
+		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+		while (true) {
+			System.out.print("Please input system led status(0/1, 9:exit):");
+			try{
+				int i = Integer.parseInt(br.readLine());
+				
+				if (i==0||i==1) {
+					RBSetSystemLedReq req = new RBSetSystemLedReq(i);
+					ModuleResponse resp = bmbModule.execute(req).blockingLast();
+					assertTrue(resp instanceof RBSetSystemLedDone);	
+
+					RBGetStatusReq statusReq = new RBGetStatusReq();
+					resp = bmbModule.execute(statusReq).blockingLast();
+					
+					int status = ((RBGetStatusDone)resp).getStatus(RBGetStatusDone.RBStatusType.MASTER_SYSTEM);
+					assertTrue(i==status);		
+				} 
+				if (i==9) break;
+			}catch(Exception nfe){
+				System.err.println("Invalid Format!");
+			}
+		}
+		br.close();	
+	}
+		
 }

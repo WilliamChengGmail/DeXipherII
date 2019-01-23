@@ -1,6 +1,5 @@
 package tirc.ma.plexbio.p1000.bmb;
 
-import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
@@ -14,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import io.reactivex.Observable;
-import io.reactivex.exceptions.Exceptions;
 import tirc.lib.comm.codec.Command;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.modules.ModuleRequest;
@@ -35,6 +33,8 @@ import tirc.ma.modules.reader.bmb.intf.RBSetServiceDone;
 import tirc.ma.modules.reader.bmb.intf.RBSetFlourShutterDone;
 import tirc.ma.modules.reader.bmb.intf.RBSetFluorShutterReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetServiceReq;
+import tirc.ma.modules.reader.bmb.intf.RBSetSystemLedDone;
+import tirc.ma.modules.reader.bmb.intf.RBSetSystemLedReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetInformationDone;
 import tirc.ma.modules.reader.bmb.intf.RBSetInformationReq;
 import tirc.ma.modules.reader.bmb.intf.RBGetHealthReq;
@@ -130,6 +130,8 @@ public class P1000BmbModuleEntry extends ReaderBMBModule {
 		RBInitSystemReq.executeMethod			= this::system_waitReadyAndInit;
 		RBSetCalibrationDataReq.executeMethod 	= this::system_setCalibrationData;
 		RBGetCalibrationDataReq.executeMethod 	= this::system_getCalibrationData;
+		// #387: [CR20190104-8#3] DeXipher機台在讀取掃盤時，機台應顯示橘色燈號
+		RBSetSystemLedReq.executeMethod 		= this::systemled_setEnable;
 
 		MotorModule = new P1000BmbMotorModuleEntry();
 	}
@@ -738,6 +740,52 @@ public class P1000BmbModuleEntry extends ReaderBMBModule {
 					// set new status , keep other field values
 					WriteSystemControlRequest sysCtrl = new WriteSystemControlRequest(Bmb_Device);
 					sysCtrl.setFluorescenceShutterStatus(state); 
+					return dispatcher.rxSend(sysCtrl);
+				} else {
+					throw new RBSystemException("unknown response("+cmd.toString()+")");				
+				}
+			})
+			.flatMap(cmd -> {
+				if (cmd instanceof WriteSystemControlResponse ) {
+					return obChkTimer;
+				} else {
+					throw new RBSystemException("unknown response("+cmd.toString()+")");				
+				}
+			});
+
+		Observable<ModuleResponse> obExecutionCondCheck = MotorModule.checkExecutionCondition(); 
+		
+		return Observable.concat(obExecutionCondCheck, obExecuteCmd);
+		
+	}
+	
+	// #387: [CR20190104-8#3] DeXipher機台在讀取掃盤時，機台應顯示橘色燈號
+	public Observable<ModuleResponse> systemled_setEnable(ModuleRequest request) {
+		
+		boolean state =  (0!=((RBSetSystemLedReq)request).getState());
+				
+		Observable<RBSetSystemLedDone> obChkTimer = Observable.interval(10, TimeUnit.MILLISECONDS)
+				.flatMap(i->{
+					//logger.debug("obChkTimer:"+i);
+					return dispatcher.rxSend(new DeviceStatusRequest());
+				})
+				.cast(DeviceStatusResponse.class)
+				.filter(status->(status.getMasterWorkingStatus()==state))
+				.map(status->{ 
+					logger.debug("MasterWorkingStatus:{}"+status.getMasterWorkingStatus());
+					return new RBSetSystemLedDone();
+				})
+				.take(1)
+				.timeout(15, TimeUnit.SECONDS);;
+		
+		
+		// get current status
+		Observable<ModuleResponse> obExecuteCmd = dispatcher.rxSend(new DeviceStatusRequest())
+			.flatMap(cmd -> {  
+				if (cmd instanceof DeviceStatusResponse) {
+					// set new status , keep other field values
+					WriteSystemControlRequest sysCtrl = new WriteSystemControlRequest(Bmb_Device);
+					sysCtrl.setMasterSystemStatus(state);
 					return dispatcher.rxSend(sysCtrl);
 				} else {
 					throw new RBSystemException("unknown response("+cmd.toString()+")");				

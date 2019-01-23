@@ -523,7 +523,7 @@ public class QuickReadController extends WorkspaceController {
     private void openSameAsSubPage() {    	
     	QuickRead_SameAsController controller = QuickRead_SameAsController.create();
 		controller.setParentController(this);
-		StringBinding sb = Bindings.createStringBinding(()->"Same As"); //TODO: I18N
+		StringBinding sb = I18N.createStringBinding("quickread.same_as_btn"); //#393: 多國語言修正
 		showChildWindow(sb, controller);
     }
     

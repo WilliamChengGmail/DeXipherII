@@ -131,15 +131,18 @@ public class KitEncConfirmController implements IChildWindowContent {
 	private void registerAction_btn_confirm() {
 		JavaFxObservable.actionEventsOf(btn_confirm)
 		.doOnNext(ae->workspace.removeChildWindow(this))
-		.subscribeOn(Schedulers.io())
+		.doOnNext(ae->UICoordinator.getInstance().showWaitingMasker(null, -1))
+		.observeOn(Schedulers.io())
 		.doOnNext(ae->prepareResultData())
 		.doOnNext(ae->showResultData())
 		.doOnNext(ae->{			
 			ServerManager server = UICoordinator.getInstance().getServerManager();
 			server.createKitAssay(assayId, type, kitConfirmData);			
 		})
-		.subscribeOn(JavaFxScheduler.platform())
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(ae->UICoordinator.getInstance().hideWaitingMasker())
 		.doOnError(ex->{
+			UICoordinator.getInstance().hideWaitingMasker();
 			DeXipherUtil.logAndShowErrorDialog(logger, null, ex);
 		})
 		.subscribe(ae->{

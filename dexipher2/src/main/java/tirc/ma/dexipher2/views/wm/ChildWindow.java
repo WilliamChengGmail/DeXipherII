@@ -42,7 +42,7 @@ public class ChildWindow extends StackPane {
 	private AnchorPane contentPane = new AnchorPane();
 	private GridPane titleGrid = new GridPane();
 	
-	private Label titleLabel = new Label("title"); 
+	private Label titleLabel = new Label(""); 
 	private JFXButton closeButton = new JFXButton("");
 	
 	private Workspace workspace;

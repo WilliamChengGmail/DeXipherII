@@ -7,13 +7,11 @@ import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -77,6 +75,7 @@ import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EAnalyzerType;
+import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.EFrameType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.EViewType;
@@ -288,12 +287,36 @@ public class Assays_reportController implements IChildWindowContent{
     
     private Comparator<ReportTableItem> reportItemComparator = (item1, item2) -> {
 		int cmp = 0;
-		cmp = item1.getWellType().compareTo(item2.getWellType());
+		
+		//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
+		final List<EAssayWellType> wellTypeOrder = Arrays.asList(
+				EAssayWellType.SAMPLE,
+				EAssayWellType.STANDARD,
+				EAssayWellType.CONTROL,
+				EAssayWellType.POS_CTRL,
+				EAssayWellType.NEG_CTRL,
+				EAssayWellType.RAW);
+		
+		AssaySample sample1 = item1.getSample();
+		AssaySample sample2 = item2.getSample();
+		
+		int typeIdx1 = wellTypeOrder.indexOf(sample1.getWellType());		
+		int typeIdx2 = wellTypeOrder.indexOf(sample2.getWellType());
+		
+		cmp = typeIdx1 - typeIdx2;
 		if (0!=cmp) return cmp;
+		cmp = sample1.getWellSN() - sample2.getWellSN();
+		if (0!=cmp) return cmp;
+		
+		//cmp = item1.getWellType().compareTo(item2.getWellType());
+		//if (0!=cmp) return cmp;
+		
 		cmp = item1.getPiCode().compareTo(item2.getPiCode());
 		if (0!=cmp) return cmp;
-		cmp = item1.getWellName().compareTo(item2.getWellName());
-		if (0!=cmp) return cmp;
+		
+		//cmp = item1.getWellName().compareTo(item2.getWellName());
+		//if (0!=cmp) return cmp;
+		
 		
 		return 0;    	
     };
@@ -530,16 +553,35 @@ public class Assays_reportController implements IChildWindowContent{
     	//#360 -  dilution for RUO/MD quantitative
     	dilutionTableColumn.textProperty().bind(I18N.createStringBinding("assays.report.dilution_tablecolumn"));
     	//#364 - v6/v7 coexistence  
-    	scanTypeTableColumn.textProperty().bind(I18N.createStringBinding("assays.report.scan_type_tablecolumn")); 
+    	scanTypeTableColumn.textProperty().bind(I18N.createStringBinding("assays.report.scan_type_tablecolumn"));
+    	
+    	//#393: 多國語言修正
+        tc_specID.textProperty().bind(I18N.createStringBinding("run.sample_table_specimen_id"));
+        tc_cancertype.textProperty().bind(I18N.createStringBinding("run.sample_table_cancer_type"));
+        tc_patname.textProperty().bind(I18N.createStringBinding("run.sample_table_col_patient_name"));
+        tc_patDOB.textProperty().bind(I18N.createStringBinding("run.sample_table_col_dob"));
+        //#393: 多國語言修正
+        tc_detail_welltype.textProperty().bind(I18N.createStringBinding("assays.report.well_type_tablecolumn"));
+        tc_detail_ncodenumber.textProperty().bind(I18N.createStringBinding("assays.report.ncode_number_tablecolumn"));
+        tc_detail_well.textProperty().bind(I18N.createStringBinding("assays.report.well_tablecolumn"));
+        tc_detail_mdcount.textProperty().bind(I18N.createStringBinding("assays.report.microdisc_count_tablecolumn"));
+        tc_detail_mfi.textProperty().bind(I18N.createStringBinding("assays.report.mfi_tablecolumn"));
     	
         lb_minmdcount.textProperty().bind(I18N.createStringBinding("assays.report.min_microdisc_count_per_n_code_label"));
         lb_maxreplicate.textProperty().bind(I18N.createStringBinding("assays.report.maxreplicate_mfi_cv_label"));
         
-        //cb_rawdata.textProperty().bind(I18N.createStringBinding("assays.report.raw_data_checkbox"));
-        //cb_summary.textProperty().bind(I18N.createStringBinding("assays.report.summary_checkbox"));
+        //#393: 多國語言修正
+        lbRadiusGroup.textProperty().bind(I18N.createStringBinding("setting.system.radius_pixels_label"));
+        rbAllFrames.textProperty().bind(I18N.createStringBinding("common.all_frame"));
+        rbRadius.textProperty().bind(I18N.createStringBinding("common.radius"));
         
         btn_export.textProperty().bind(I18N.createStringBinding("assays.report.export_btn"));
-    }
+        //#393: 多國語言修正
+        btnSetting.textProperty().bind(I18N.createStringBinding("assays.report.setting_btn"));
+        btnSelectWell.textProperty().bind(I18N.createStringBinding("assays.report.select_well_btn"));
+        this.btnSettingApply.textProperty().bind(I18N.createStringBinding("common.apply"));
+        this.btnSettingCancel.textProperty().bind(I18N.createStringBinding("common.cancel"));
+	}
     
     private void init_settingPopup() {
     	ahpane_root.getChildren().remove(settingPane);
@@ -706,7 +748,7 @@ public class Assays_reportController implements IChildWindowContent{
 		//#364 - v6/v7 coexistence 
 		this.scanTypeTableColumn.setCellValueFactory(cellData -> {
 			Bead bead = cellData.getValue().getBeads().get(0);
-			return new SimpleStringProperty(Objects.toString(bead.getVersion(), ""));
+			return new SimpleStringProperty(AssayConvUtil.getMicroDiscVersion(bead.getVersion())); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		});
 		
 		// detail table
@@ -777,7 +819,7 @@ public class Assays_reportController implements IChildWindowContent{
     	.map(ae->{
     		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     		LocalDateTime now = LocalDateTime.now();
-    		File file = selectFilePath("Export Data",
+    		File file = selectFilePath(I18N.get("filedialog.title.export_excel"), //#393: 多國語言修正
     				assay.getRawAssay().getAssayName() + "-Report-" + dtf.format(now) + ".xlsx");
     		return Optional.ofNullable(file);
     	})
@@ -794,7 +836,7 @@ public class Assays_reportController implements IChildWindowContent{
     			radius = this.getSimpleRadius(this.protocol.getWellScope(), this.protocol.getRadius());
     		}			
     		AssayReportExcel obj_report = new AssayReportExcel(file.get(), radius);
-			obj_report.Report_Create(assay, reportRecords, 
+			obj_report.Report_Create(assay, this.sortedRecords,  // #381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 					Integer.parseInt(tf_minmdcount.getText().isEmpty()?"0":tf_minmdcount.getText()), 
 					Float.parseFloat(tf_maxreplicate.getText().isEmpty()?"0":tf_maxreplicate.getText()));
 			
@@ -927,9 +969,9 @@ public class Assays_reportController implements IChildWindowContent{
 			radius = this.getSimpleRadius(this.protocol.getWellScope(), this.protocol.getRadius());
 		}
 		if (radius<0) {
-			msg = MessageFormat.format("Report - {0} (Radius: 21 Frames)", assay.getRawAssay().getAssayName());
+			msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
 		} else {
-			msg = MessageFormat.format("Report - {0} (Raidus: {1} um)", assay.getRawAssay().getAssayName(), String.valueOf(radius));
+			msg = I18N.get("assays.report.title_radius", assay.getRawAssay().getAssayName(), String.valueOf(radius)); //#393: 多國語言修正
 		}
 
 		titleLabel.setText(msg);		

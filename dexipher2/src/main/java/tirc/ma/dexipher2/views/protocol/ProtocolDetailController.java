@@ -225,6 +225,9 @@ public class ProtocolDetailController implements IChildWindowContent {
 		//#362 - scope setting for protocol
 		wellScopeLabel.textProperty().bind(I18N.createStringBinding("protocol_detail.info_tab.well_scope"));
 		
+		allFrameRadioButton.textProperty().bind(I18N.createStringBinding("common.all_frame"));  //#393: 多國語言修正
+		radiusRadioButton.textProperty().bind(I18N.createStringBinding("common.radius"));  //#393: 多國語言修正
+		
 	}
 
 	

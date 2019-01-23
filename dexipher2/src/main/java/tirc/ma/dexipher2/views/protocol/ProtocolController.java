@@ -180,6 +180,8 @@ public class ProtocolController extends WorkspaceController  {
 		permission_button.textProperty().bind(I18N.createStringBinding("protocol.button.permission"));
 		filter_search.textProperty().bind(I18N.createStringBinding("protocol.button.filter_search"));
 	    filter_reset.textProperty().bind(I18N.createStringBinding("protocol.button.filter_reset"));
+		filter_protocol_name.promptTextProperty().bind(I18N.createStringBinding("protocol.table.col_name")); //#393: 多國語言修正
+
 	}
 
 	private void registerAction_exportBtn() {
@@ -187,7 +189,8 @@ public class ProtocolController extends WorkspaceController  {
 		
 		JavaFxObservable.actionEventsOf(export_button)
 		.doOnNext((ae)->{
-    		File file = UICoordinator.getInstance().openDirectoryChooser("Export Data");
+			//#393: 多國語言修正
+    		File file = UICoordinator.getInstance().openDirectoryChooser(I18N.get("filedialog.title.exprot_protocol"));
     		if(file!=null) {
     			AssayIO assayIO = new AssayIO(file);
     			ProtocolItem item = protocolTable.getSelectionModel().getSelectedItem();
@@ -204,7 +207,9 @@ public class ProtocolController extends WorkspaceController  {
 	private void registerAction_importBtn() {
 		JavaFxObservable.actionEventsOf(import_button)
     	.doOnNext((ae)->{
-    		File file = UICoordinator.getInstance().openFileChooser("Import Data", "*.zip", "Import files (*.zip)");
+    		File file = UICoordinator.getInstance().openFileChooser(
+    				I18N.get("filedialog.title.import_protocol"), //#393: 多國語言修正
+    				"*.zip", "Import files (*.zip)");
     		if(file!=null) {
 	    		AssayIO assayIO = new AssayIO();
 	    		assayIO.importProtocol(file);
@@ -628,21 +633,27 @@ public class ProtocolController extends WorkspaceController  {
 	}
 
 	private void init_FilterPane() {
-		filter_type.getItems().add("Type Select");
-		filter_owner.getItems().add("Owner Select");
-		filter_group.getItems().add("Group Select");
+		
+		filter_type.getItems().clear();
+		filter_owner.getItems().clear();
+		filter_group.getItems().clear();
+		
+		filter_type.getItems().add(I18N.get("common.select_type"));   //#393: 多國語言修正	
+		filter_owner.getItems().add(I18N.get("common.select_owner")); //#393: 多國語言修正	
+		filter_group.getItems().add(I18N.get("common.select_group")); //#393: 多國語言修正	
 		
 		filter_type.getSelectionModel().select(0);
 		filter_owner.getSelectionModel().select(0);
 		filter_group.getSelectionModel().select(0);
-		
 		
 	    // TYPE filter
 		EProtocolType[] protoTypes = EProtocolType.values();
 		for (int i=0; i < protoTypes.length; i++) {
 			filter_type.getItems().add(protoTypes[i].name());
 		}
-
+				
+		listUsers();
+		listGroups();
 	}
 
 	private void listProtocols(EProtocolType type, String protocolName, String ownerID, String dataGroupName) {
@@ -731,10 +742,9 @@ public class ProtocolController extends WorkspaceController  {
 		super.onSelected();
 		if (!init) {
 			listProtocols(null, null, null, null);
-			listUsers();
-			listGroups();
 			init = true;
 		}
+		init_FilterPane(); //#393: 多國語言修正	
 	}
 
 	public class ProtocolItem {

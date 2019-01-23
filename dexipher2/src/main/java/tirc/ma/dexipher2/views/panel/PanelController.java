@@ -121,6 +121,7 @@ public class PanelController extends WorkspaceController {
     	btn_modify.textProperty().bind(I18N.createStringBinding("Panel.modify_btn"));
     	btn_delete.textProperty().bind(I18N.createStringBinding("Panel.delete_btn"));
     	btn_view.textProperty().bind(I18N.createStringBinding("Panel.view_btn"));
+    	btn_reload.textProperty().bind(I18N.createStringBinding("common.reload")); //#393: 多國語言修正	
     	
     	tc_name.textProperty().bind(I18N.createStringBinding("Panel.panel_name_tablecolumn"));
     	tc_time.textProperty().bind(I18N.createStringBinding("Panel.created_time_tablecolumn"));

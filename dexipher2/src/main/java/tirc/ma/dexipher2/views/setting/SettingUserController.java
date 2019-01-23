@@ -11,6 +11,7 @@ import com.jfoenix.controls.JFXButton;
 
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
+import javafx.beans.binding.StringBinding;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -66,19 +67,19 @@ public class SettingUserController extends WorkspaceController {
 	
 	//#360 -  dilution for RUO/MD quantitative
     private enum DataFieldEnum {
-    	FIELD_SCAN_TYPE("Scan Type"),  //#364 - v6/v7 coexistence
-    	FIELD_MICRODISC_TYPE("MircoDisc Type"),
-    	FIELD_MICRODISC_DESC("MicoDisc Description"),
-    	FIELD_MFI_SD("MFI SD"),
-    	FIELD_MFI_CV("MFI CV"),
-    	FIELD_FRAME_ID("Frame ID"),
-    	FIELD_FRAME_SEQ("Frame Sequence"),
-    	FIELD_PATIENT_NAME("Patient Name"),
-    	FIELD_PATINET_DOB("Patient DOB"),
-    	FIELD_CANCER_TYPE("Cancer Type"),
-    	FIELD_SPECIMEN_ID("Specimen ID"),
-    	FIELD_DESC("Description"),
-    	FIELD_DILUTION("Dilution");	 //#360 -  dilution for RUO/MD quantitative
+    	FIELD_SCAN_TYPE("assays.report.scan_type_tablecolumn"),  //#364 - v6/v7 coexistence
+    	FIELD_MICRODISC_TYPE("assays.report.microdisc_type_tablecolumn"),
+    	FIELD_MICRODISC_DESC("assays.report.microdisc_description_tablecolumn"),
+    	FIELD_MFI_SD("assays.report.mfi_sd_tablecolumn"),
+    	FIELD_MFI_CV("assays.report.mfi_cv_tablecolumn"),
+    	FIELD_FRAME_ID("assays.report.frame_id"),
+    	FIELD_FRAME_SEQ("assays.report.frame_seq"),
+    	FIELD_PATIENT_NAME("run.sample_table_col_patient_name"),
+    	FIELD_PATINET_DOB("run.sample_table_col_dob"),
+    	FIELD_CANCER_TYPE("run.sample_table_cancer_type"),
+    	FIELD_SPECIMEN_ID("run.sample_table_specimen_id"),
+    	FIELD_DESC("run.sample_table_col_desc"),
+    	FIELD_DILUTION("run.sample_table_col_dilution");	 //#360 -  dilution for RUO/MD quantitative
     	
     	private String desc;
     	DataFieldEnum(String desc){
@@ -214,6 +215,16 @@ public class SettingUserController extends WorkspaceController {
     	btn_cancel.textProperty().bind(I18N.createStringBinding("setting.user.cancel_btn"));
     	btn_apply.textProperty().bind(I18N.createStringBinding("setting.user.apply_btn"));
     	btn_change.textProperty().bind(I18N.createStringBinding("setting.user.change_btn"));
+    	
+    	passwordPane.textProperty().bind(I18N.createStringBinding("setting.user.change_password_border")); //#393: 多國語言修正
+    	usersettingPane.textProperty().bind(I18N.createStringBinding("setting.user.user_setting_border")); //#393: 多國語言修正
+    	datafieldPane.textProperty().bind(I18N.createStringBinding("setting.user.data_field_border"));   //#393: 多國語言修正
+    	viewPane.textProperty().bind(I18N.createStringBinding("setting.user.view_border")); //#393: 多國語言修正
+    	tc_field.textProperty().bind(I18N.createStringBinding("common.field")); //#393: 多國語言修正
+    	
+    	lb_view.textProperty().bind(I18N.createStringBinding("setting.system.radius_pixels_label")); //#393: 多國語言修正
+    	rb_frames.textProperty().bind(I18N.createStringBinding("common.all_frame")); //#393: 多國語言修正
+    	rb_radius.textProperty().bind(I18N.createStringBinding("common.radius")); //#393: 多國語言修正
     }
 
     private void UI_Background_init() {
@@ -265,10 +276,10 @@ public class SettingUserController extends WorkspaceController {
     	tb_datafield.setItems(dataFields);
 
     	//
-    	tc_field.setCellValueFactory(cellData -> cellData.getValue().FieldNameProperty());
+    	tc_field.setCellValueFactory(cellData -> cellData.getValue().fieldNameProperty());
     	
     	//
-    	tc_select.setCellValueFactory(cellData -> cellData.getValue().SelectedProperty());
+    	tc_select.setCellValueFactory(cellData -> cellData.getValue().selectedProperty());
     	tc_select.setCellFactory(CheckBoxTableCell.forTableColumn(tc_select));
     	
     	//
@@ -637,24 +648,25 @@ public class SettingUserController extends WorkspaceController {
     
     private class DataFieldInfo {
     	
-    	private BooleanProperty Selected;
-    	private StringProperty 	FieldName;
+    	private BooleanProperty selected;
+    	private StringProperty 	fieldName;
     	private DataFieldEnum field;	
     	
     	public DataFieldInfo(Boolean select, DataFieldEnum field) {
     		this.field = field;
-    		Selected = new SimpleBooleanProperty(select);
-    		FieldName = new SimpleStringProperty(field.getDesc());
+    		selected = new SimpleBooleanProperty(select);
+    		fieldName = new SimpleStringProperty(); //#393: 多國語言修正
+    		fieldName.bind(I18N.createStringBinding(field.getDesc())); //#393: 多國語言修正
     	}
     	
     	public Boolean getSelected() {
-    		return Selected.get();
+    		return selected.get();
     	}
     	public void setSelected(Boolean value) {
-    		Selected.set(value);
+    		selected.set(value);
     	}
-    	public BooleanProperty SelectedProperty() {
-    		return Selected;
+    	public BooleanProperty selectedProperty() {
+    		return selected;
     	}
     	/***************************************
     	public String getFieldName() {
@@ -664,8 +676,8 @@ public class SettingUserController extends WorkspaceController {
     		FieldName.set(name);
     	}
     	****************************************/
-    	public StringProperty FieldNameProperty() {
-    		return FieldName;
+    	public StringProperty fieldNameProperty() {
+    		return fieldName;
     	}
     	public DataFieldEnum getField() {
     		return this.field;

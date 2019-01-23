@@ -250,9 +250,11 @@ public class SettingRoleManagerController extends WorkspaceController {
     	//
     	tb_program.setItems(ProgramInfoList);
 
-    	//
-    	tc_programname.setCellValueFactory(cellData -> cellData.getValue().ProgramNameProperty());
-    	tc_funcname.setCellValueFactory(cellData -> cellData.getValue().FunctionNameProperty());
+    	//mainFunctionProperty
+    	//tc_programname.setCellValueFactory(cellData -> cellData.getValue().ProgramNameProperty());
+    	tc_programname.setCellValueFactory(cellData -> cellData.getValue().mainFunctionProperty()); //#393: 多國語言修正
+    	//tc_funcname.setCellValueFactory(cellData -> cellData.getValue().FunctionNameProperty());
+    	tc_funcname.setCellValueFactory(cellData -> cellData.getValue().subFunctionProperty()); //#393: 多國語言修正
     	tc_programdesc.setCellValueFactory(cellData -> cellData.getValue().DescriptionProperty());
 
     	//
@@ -463,10 +465,15 @@ public class SettingRoleManagerController extends WorkspaceController {
     private void addPrivilege2Record(FunctionPrivilege item) {
     	ProgramRecord record = new ProgramRecord();
     	
-    	record.setProgramName(item.getMainMenu().name().replace("M_", ""));
-    	record.setFunctionName(item.getFunction().name().replace("F_", ""));
+    	//record.setProgramName(item.getMainMenu().name().replace("M_", ""));
+    	//record.setFunctionName(item.getFunction().name().replace("F_", ""));
+    	//#393: 多國語言修正
+    	record.setMainPrivilege(item.getMainMenu());
+    	record.setSubPrivilege(item.getFunction());
     	record.setDescription("");
     	record.setValue(item.isEnabled());
+    	
+
     	
     	ProgramInfoList.add(record);
     }
@@ -512,9 +519,10 @@ public class SettingRoleManagerController extends WorkspaceController {
     	.observeOn(Schedulers.io())
     	.doOnNext(menu->{
     		for(ProgramRecord record : ProgramInfoList) {
-    			if(record.getProgramName().equals(menu.getMainMenu().name().replace("M_", ""))
-    	    			&& record.getFunctionName().equals(menu.getFunction().name().replace("F_", "")))
-    	    	{
+    			//#393: 多國語言修正
+    			if ((record.getMainPrivilege()==menu.getMainMenu())
+    					&&(record.getSubPrivilege()==menu.getFunction()) ) 
+    			{
     				FunctionPrivilege func = new FunctionPrivilege();
     				func.setMainMenu(menu.getMainMenu());
     				func.setSubMenu(menu.getSubMenu());
@@ -523,6 +531,7 @@ public class SettingRoleManagerController extends WorkspaceController {
     				
     				menus.add(func);
     	    	}
+    	    	
     		}
     	})
     	.doFinally(()->{
@@ -576,6 +585,8 @@ public class SettingRoleManagerController extends WorkspaceController {
 			initRoleAndProgramTable();
 			init = true;
 		}
+		
+		tb_program.refresh(); //#393: 多國語言修正
 	}
 	
 }

@@ -6,7 +6,7 @@ public class FloatOutOfRangeError extends BaseErr{
 	
 	float input, lowerbound, upperbound;
 	public FloatOutOfRangeError(float input, float lowerbound, float upperbound) {
-		this("Input number %f is out of range [%f, %f]");
+		this("Input number %.2f is out of range [%.2f, %.2f]");
 		this.input = input;
 		this.lowerbound = lowerbound;
 		this.upperbound = upperbound;

@@ -34,6 +34,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
@@ -138,7 +139,7 @@ public class PictureDetailController implements IChildWindowContent {
 		wrapper.setPos(bead.getBeadIdx());
 		
 		//#364 - v6/v7 coexistence
-		wrapper.setVersion(bead.getVersion().name());
+		wrapper.setVersion(AssayConvUtil.getMicroDiscVersion(bead.getVersion())); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 	
 		Rectangle mark = wrapper.getMark();
 

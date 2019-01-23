@@ -306,8 +306,8 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     private void initialTypeBox() {
 
     	//
-    	Type_list.add("Type Select");
-    	//Type_list.addAll(AssayConvUtil.Assay_type);
+    	Type_list.add(I18N.get("common.select_type")); //#393: 多國語言修正
+
     	Type_list.addAll(AssayConvUtil.getAnalyzerTypeNames());
 
     	//
@@ -318,7 +318,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     	if(!Owner_list.isEmpty())
     		Owner_list.clear();
 
-    	Owner_list.add("Owner Select");
+    	Owner_list.add(I18N.get("common.select_owner")); //#393: 多國語言修正
 
     	Observable.just(1)
     	.observeOn(Schedulers.io())
@@ -335,7 +335,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     	if(!Group_list.isEmpty())
     		Group_list.clear();
 
-    	Group_list.add("Group Select");
+    	Group_list.add(I18N.get("common.select_group"));  //#393: 多國語言修正
     	
     	Observable.just(1)
     	.observeOn(Schedulers.io())
@@ -568,9 +568,9 @@ public class QuickRead_SameAsController implements IChildWindowContent {
 
     			//
     			String assay_name = tf_AssayName.getText().isEmpty()?null:tf_AssayName.getText();
-    			String type = cb_type.getValue().contains("Select")?null:cb_type.getValue();
-    			String owner = cb_owner.getValue().contains("Select")?null:cb_owner.getValue();
-    			String group = cb_group.getValue().contains("Select")?null:cb_group.getValue();
+    			String type =  (cb_type.getSelectionModel().getSelectedIndex()==0)?null:cb_type.getValue();
+    			String owner = (cb_owner.getSelectionModel().getSelectedIndex()==0)?null:cb_owner.getValue();
+    			String group = (cb_group.getSelectionModel().getSelectedIndex()==0)?null:cb_group.getValue();
     			String desc = tf_sampledesc.getText().isEmpty()?null:tf_sampledesc.getText();
 
     	    	// Clear Assay Table

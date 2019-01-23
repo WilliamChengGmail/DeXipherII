@@ -218,7 +218,9 @@ public class CalibrationController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_import)
     	.observeOn(JavaFxScheduler.platform())
     	.flatMap((ae)->{
-    		File file = FileDirPathWindow_Open("Import Data", "*.enc", "Import files (*.enc)");
+    		File file = FileDirPathWindow_Open(
+    				I18N.get("filedialog.title.import_calib_enc"),  //#393: 多國語言修正
+    				"*.enc", "Import files (*.enc)");
     		if(file!=null) {
 	    		CalibrationEncDecode decode_obj = new CalibrationEncDecode();
 	    		
@@ -271,7 +273,8 @@ public class CalibrationController extends WorkspaceController {
 			ImportKit kit = new ImportKit();
 			kit.setID(ENC_File.getId());
 			kit.setImportTime(ENC_File.getCreatedTs());
-			kit.setExpirationDate(ENC_File.getExpirationDate());
+			//#383: [CR20190104-7#5] Calibration Workspace 介面欄位調整
+			kit.setExpirationDate(ENC_File.getExpirationDate().substring(0, ENC_File.getExpirationDate().indexOf(" ")));
 			kit.setKitName(ENC_File.getKitId());
 			kit.setLotNumber(ENC_File.getLotNumber());
 			KitRecord.add(kit);	

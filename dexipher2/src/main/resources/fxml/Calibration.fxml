@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 
-<AnchorPane fx:id="ahpane_root" prefHeight="630.0" prefWidth="1024.0" xmlns="http://javafx.com/javafx/8.0.111" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.calib.CalibrationController">
+<AnchorPane fx:id="ahpane_root" prefHeight="630.0" prefWidth="1024.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.calib.CalibrationController">
    <children>
       <GridPane fx:id="gd_root" layoutX="-4.0" layoutY="20.0" prefHeight="542.0" prefWidth="883.0" AnchorPane.bottomAnchor="5.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
         <columnConstraints>
@@ -30,9 +30,9 @@
                <children>
                   <TableView fx:id="tb_history" AnchorPane.bottomAnchor="5.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
                     <columns>
-                        <TableColumn fx:id="tc_calibratime" maxWidth="7000.0" prefWidth="149.0" text="Calibration Time" />
-                      <TableColumn fx:id="tc_calibrakitname" prefWidth="152.0" text="Calibration Kit Name" />
-                      <TableColumn fx:id="tc_calibralotnumber" maxWidth="2000.0" minWidth="0.0" prefWidth="137.0" text="Lot No." />
+                        <TableColumn fx:id="tc_calibratime" prefWidth="149.0" text="Calibration Time" />
+                      <TableColumn fx:id="tc_calibrakitname" prefWidth="152.0" text="Calibration Kit Name" visible="false" />
+                      <TableColumn fx:id="tc_calibralotnumber" minWidth="0.0" prefWidth="137.0" text="Lot No." />
                         <TableColumn fx:id="tc_calibrafactor" minWidth="0.0" prefWidth="192.0" text="Calibration Factor" />
                         <TableColumn fx:id="tc_calibrablank" prefWidth="216.0" text="Calibration Blank" />
                     </columns>
@@ -51,8 +51,8 @@
                     <columns>
                       <TableColumn fx:id="tc_kitimporttime" prefWidth="227.0" text="Imported Time" />
                         <TableColumn fx:id="tc_kitexpirationdata" prefWidth="221.0" text="Expiration Data" />
-                        <TableColumn fx:id="tc_kitcalibrakitname" prefWidth="186.0" text="Calibration Kit Name" />
-                        <TableColumn fx:id="tc_kitlotnumber" maxWidth="6000.0" prefWidth="208.0" text="Lot No." />
+                        <TableColumn fx:id="tc_kitcalibrakitname" prefWidth="186.0" text="Calibration Kit Name" visible="false" />
+                        <TableColumn fx:id="tc_kitlotnumber" prefWidth="208.0" text="Lot No." />
                     </columns>
                      <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

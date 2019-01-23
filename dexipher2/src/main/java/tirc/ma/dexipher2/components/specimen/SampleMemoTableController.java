@@ -20,6 +20,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.Pane;
 import javafx.util.converter.DoubleStringConverter;
+import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
 import tirc.ma.dexipher2.components.table.ComboxCell;
@@ -159,6 +160,18 @@ public class SampleMemoTableController {
 		dilutionTableColumn.setMaxWidth(50000);		
 		
 		TableUtils.installKeyEventHandler(tbSample);
+		
+		// I18N 
+		tbcolName.textProperty().bind(I18N.createStringBinding("run.sample_table_col_name"));
+		tbcolWells.textProperty().bind(I18N.createStringBinding("run.sample_table_col_wells"));
+		tbcolDesc.textProperty().bind(I18N.createStringBinding("run.sample_table_col_desc"));
+		tbcolSpecimenType.textProperty().bind(I18N.createStringBinding("run.sample_table_specimen_id"));
+		tbcolPatName.textProperty().bind(I18N.createStringBinding("run.sample_table_col_patient_name"));
+		tbcolDOB.textProperty().bind(I18N.createStringBinding("run.sample_table_col_dob"));
+		tbcolCancerType.textProperty().bind(I18N.createStringBinding("run.sample_table_cancer_type"));
+		dilutionTableColumn.textProperty().bind(I18N.createStringBinding("run.sample_table_col_dilution"));
+		
+		
 	}
 	
 	// Public Function

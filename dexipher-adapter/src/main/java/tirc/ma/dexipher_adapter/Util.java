@@ -328,4 +328,9 @@ public class Util {
 			throw exception;
 		}
 	}
+	
+	//#391: 不合法的檔案字元，導致檔案路徑錯誤
+	public static String normalizeFilename(String filename) {
+		return filename.replaceAll("[\\\\/:*?\"<>|]", "_");
+	}
 }

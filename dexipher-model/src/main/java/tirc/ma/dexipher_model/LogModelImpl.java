@@ -124,6 +124,12 @@ public class LogModelImpl implements LogModel {
 	
 	@Override
 	public String getNickname(Session session, String dexipherSn) {
+		/*[FIX] GenericsDAOImpl throws runtime exception when dexipherSn is null.
+		 * <T> T findByPK( Class<T> type, Object... pkValues);  pkValues cannot be null.
+		 */
+		if(dexipherSn == null)
+			return null;
+		
 		Nickname obj = nicknameDAO.findByPK(Nickname.class, dexipherSn);
 		if(obj != null)
 			return obj.getValue();

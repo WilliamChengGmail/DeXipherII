@@ -96,5 +96,8 @@ public class DeXipherUtil {
 			DialogUtil.showErrorDialog(title, null, msg.getLocalizedMessage(), null, wait);
 		}
 	}
-	
+	//#391: 不合法的檔案字元，導致client端圖片路經錯誤
+	public static String normalizeFilename(String filename) {
+		return filename.replaceAll("[\\\\/:*?\"<>|]", "_");
+	}
 }

@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -295,7 +294,7 @@ public class WellDetailController implements IChildWindowContent {
 		dist.setBeadId(beadId);
 		dist.setPiMaskId(piMaskId);
 		//#364 - v6/v7 coexistence
-		dist.setVersion(ver.name());
+		dist.setVersion(AssayConvUtil.getMicroDiscVersion(ver)); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		
 		for (Bead bead: beads) { 
 			int frameIdx = bead.getFrameIdx();

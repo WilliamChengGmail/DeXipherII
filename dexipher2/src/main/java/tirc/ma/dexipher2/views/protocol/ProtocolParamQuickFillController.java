@@ -71,6 +71,27 @@ public class ProtocolParamQuickFillController {
     	
     	init_language();
     	
+    	//#388: [CR20190104-8#4] set applyBtn disable by user input
+    	Observable.merge(JavaFxObservable.valuesOf(initConcnText.textProperty()),
+    					JavaFxObservable.valuesOf(factorText.textProperty()))
+    	.doOnNext(n->{
+    		boolean disable = false;
+	   		try {
+				rule.initValue = Float.valueOf(initConcnText.getText());
+				if (0==rule.initValue) disable = true;
+			} catch (Exception e) {
+				disable = true;
+			}
+	   		try {
+    			rule.factorValue = Float.valueOf(factorText.getText());
+    			if (0==rule.factorValue) disable = true;
+    		} catch (Exception e) {
+    			disable = true;
+    		}
+	   		applyBtn.setDisable(disable);
+    	})
+    	.subscribe();
+    	
     	obApplyBtnAction = JavaFxObservable.actionEventsOf(applyBtn)
     	 .filter(ae->!initConcnText.getText().isEmpty())
     	 .filter(ae->{
@@ -92,7 +113,7 @@ public class ProtocolParamQuickFillController {
     		 }
     		 return true;    		 
     	 })
-    	 .filter(ae->!unitText.getText().isEmpty())
+    	 //.filter(ae->!unitText.getText().isEmpty())   //#388: [CR20190104-8#4] remove unit check
     	 .map(ae->{
     		rule.ascendingOrder = lastRadioBtn.isSelected();
     		rule.unit = unitText.getText().trim();

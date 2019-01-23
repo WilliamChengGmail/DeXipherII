@@ -130,6 +130,7 @@ public class SettingUserManagerController extends WorkspaceController {
     	btn_clone.textProperty().bind(I18N.createStringBinding("setting.usermanager.clone_btn"));
     	btn_view.textProperty().bind(I18N.createStringBinding("setting.usermanager.view_btn"));
     	btn_create.textProperty().bind(I18N.createStringBinding("setting.usermanager.create_btn"));
+    	btn_reload.textProperty().bind(I18N.createStringBinding("common.reload")); //#393: 多國語言修正
 
     	tc_username.textProperty().bind(I18N.createStringBinding("setting.usermanager.user_name_tablecolumn"));
     	tc_role.textProperty().bind(I18N.createStringBinding("setting.usermanager.role_tablecolumn"));

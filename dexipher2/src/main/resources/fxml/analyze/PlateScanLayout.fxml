@@ -65,7 +65,7 @@
                                           </RadialGradient>
                                        </fill>
                                     </Circle>
-                                    <Label alignment="CENTER" maxWidth="1.7976931348623157E308" text="No Bead">
+                                    <Label fx:id="lbNoDisc" alignment="CENTER" maxWidth="1.7976931348623157E308" text="No Disc">
                                        <padding>
                                           <Insets left="2.0" right="10.0" />
                                        </padding>
@@ -80,7 +80,7 @@
                                           </RadialGradient>
                                        </fill>
                                     </Circle>
-                                    <Label alignment="CENTER" maxWidth="1.7976931348623157E308" text="Complete">
+                                    <Label fx:id="lbCompleted" alignment="CENTER" maxWidth="1.7976931348623157E308" text="Completed">
                                        <padding>
                                           <Insets left="2.0" right="10.0" />
                                        </padding>
@@ -95,7 +95,7 @@
                                           </RadialGradient>
                                        </fill>
                                     </Circle>
-                                    <Label alignment="CENTER" maxWidth="1.7976931348623157E308" text="Selected">
+                                    <Label fx:id="lbSelected" alignment="CENTER" maxWidth="1.7976931348623157E308" text="Selected">
                                        <padding>
                                           <Insets left="2.0" right="10.0" />
                                        </padding>

@@ -222,7 +222,7 @@ public class Assays_exportController implements IChildWindowContent {
     	JavaFxObservable.actionEventsOf(btn_apply)
     	.doOnNext(ae->UICoordinator.getInstance().showWaitingMasker(null, -1)) 
     	.doOnNext((ae)->{
-    		File file = selectDirectoryPath("Export Data");
+    		File file = selectDirectoryPath(I18N.get("filedialog.title.export_assay")); //#393: 多國語言修正
     		if(file!=null) {    			
     			AssayIO assayIO = new AssayIO(file);
     			List<String> idList = new ArrayList<String>();

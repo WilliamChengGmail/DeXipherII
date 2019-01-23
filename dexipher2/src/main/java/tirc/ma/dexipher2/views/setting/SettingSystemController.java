@@ -1,6 +1,7 @@
 package tirc.ma.dexipher2.views.setting;
 
 import java.io.File;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -143,14 +144,16 @@ public class SettingSystemController extends WorkspaceController{
 		JavaFxObservable.actionEventsOf(btn_selectPhotoPath)
 		.map(ae->{
 			DirectoryChooser chooser = new DirectoryChooser();
-			chooser.setTitle("Set Photo Location");			
+			chooser.setTitle(I18N.get("setting.system.photo_location")); //#393: 多國語言修正
 			File defaultDirectory = new File(this.tf_photoPath.getText());
 			if (!defaultDirectory.exists() ||  !defaultDirectory.isDirectory()) {
 				defaultDirectory = new File("\\");
 			}		
 			chooser.setInitialDirectory(defaultDirectory);
-			return chooser.showDialog(UICoordinator.getInstance().getMainStage());
+			return Optional.ofNullable( chooser.showDialog(UICoordinator.getInstance().getMainStage()) );
 		})
+		.filter(o->o.isPresent())
+		.map(o->o.get())
 		.doOnError(ex->logger.error("failed to set the photo location", ex))
 		.retry()
 		.subscribe(destDir->{
@@ -222,7 +225,8 @@ public class SettingSystemController extends WorkspaceController{
     	//reportPane.textProperty().bind(I18N.createStringBinding("setting.system.quick_read_report_border"));
     	//systemPane.textProperty().bind(I18N.createStringBinding("setting.system.system_border"));
     	dexipherPane.textProperty().bind(I18N.createStringBinding("setting.system.dexipher_border"));
-    	photoPathPane.textProperty().set("Photo Location");
+    	photoPathPane.textProperty().bind(I18N.createStringBinding("setting.system.photo_location"));  //#393: 多國語言修正
+    	btn_selectPhotoPath.textProperty().bind(I18N.createStringBinding("common.select"));  //#393: 多國語言修正
     	
     }
     

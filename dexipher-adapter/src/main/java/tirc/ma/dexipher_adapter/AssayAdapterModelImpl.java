@@ -354,6 +354,7 @@ public class AssayAdapterModelImpl implements AssayModel{
 		    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 		    String formatDateTime = now.format(formatter);
 		    String assayName = findAssayByID(session, assayIds[0]).getRawAssay().getAssayName();
+		    assayName = Util.normalizeFilename(assayName); //#391: 濾除不合法的檔案字元
 			String zipName = folderName+File.separator+assayName+"_"+formatDateTime+".zip";
 			ZipModel.zip(exportPath,zipName,ZipModel.PASSWORD);
 			//delete export folder

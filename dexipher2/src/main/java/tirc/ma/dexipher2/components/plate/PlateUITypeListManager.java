@@ -16,6 +16,9 @@ public class PlateUITypeListManager {
 	
 	public PlateUITypeListManager(){}
 	
+	public final static int NEVER_USE = -1;
+	private int lastRepeatNum = NEVER_USE; //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
+	
 	/** 目前輸入的repeat次數會根據最後一個數字的重覆次數來決定下一個數字為何
 	 * @param type 哪一種type
 	 * @param repeat 重覆次數
@@ -39,14 +42,21 @@ public class PlateUITypeListManager {
 		}
 		int theSameCount = 1;
 		SelectedItem lastItem = typeList.get(typeList.size()-1);
-		//System.out.println("lastNum:" + lastNum);
-		for(int i = typeList.size()-2;i>=0;i--){
-			SelectedItem currItem = typeList.get(i);
-			if(currItem.sequenceIdx != lastItem.sequenceIdx)
-				break;
-			else
-				theSameCount++ ;
+		if( lastRepeatNum == NEVER_USE || lastRepeatNum == repeat ) { //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
+			//System.out.println("lastNum:" + lastNum);
+			for(int i = typeList.size()-2;i>=0;i--){
+				SelectedItem currItem = typeList.get(i);
+				if(currItem.sequenceIdx != lastItem.sequenceIdx)
+					break;
+				else
+					theSameCount++ ;
+			}
+		}else {
+			//System.out.println("repeat number change detected! Entering next number! lastRepeatNum:" + lastRepeatNum + ", input repeat:" + repeat);
+			theSameCount = Integer.MAX_VALUE; //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
 		}
+		
+		lastRepeatNum = repeat;
 		//System.out.println("theSameCount:" + theSameCount);
 		
 		if(theSameCount >= repeat){

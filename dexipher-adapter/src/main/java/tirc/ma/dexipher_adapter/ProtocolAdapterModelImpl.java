@@ -200,6 +200,7 @@ public class ProtocolAdapterModelImpl implements ProtocolModel{
 	        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 	        String formatDateTime = now.format(formatter);
 	        String protocolName = findByID(session, id).getProtocolName();
+	        protocolName = Util.normalizeFilename(protocolName); //#391: 濾除不合法的檔案字元
 			String zipName = folderName+File.separator+protocolName+"_"+formatDateTime+".zip";
 			ZipModel.zip(exportPath,zipName,ZipModel.PASSWORD);
 

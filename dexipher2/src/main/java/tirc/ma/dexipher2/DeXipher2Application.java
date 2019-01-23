@@ -299,6 +299,9 @@ public class DeXipher2Application extends Application {
 			DeXipherSettings.getInstance().save();
 		}		
 		
+		// #387: [CR20190104-8#3] DeXipher機台在讀取掃盤時，機台應顯示橘色燈
+		UICoordinator.getInstance().enableSystemBusyLed(true);
+		
 		hideSplashScreen(splash);
 		
 		launch(args);

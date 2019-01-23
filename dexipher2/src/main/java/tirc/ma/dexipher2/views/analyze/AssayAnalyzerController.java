@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +55,7 @@ import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
 import tirc.ma.dexipher2.components.specimen.SampleMemoTableController;
 import tirc.ma.dexipher2.components.specimen.SampleMemoTableItem;
+import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.views.StatusBarHelper;
@@ -415,8 +417,8 @@ public class AssayAnalyzerController  {
 		wellDetailController.setWellData(assayName, rawAssayId, wellIdx, patternName, calibParam, version, well.getBeads());
 
 		ChildWindow childWindow = new ChildWindow(this.workspace);
-		
-		String desc = String.format("%s(%s)", Plate96Info.Index2Name(wellIdx), version.name());
+		//#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
+		String desc = String.format("%s(%s)", Plate96Info.Index2Name(wellIdx), AssayConvUtil.getMicroDiscVersion(version));
 		childWindow.getTitleLabel().setText(I18N.get("well_detail.title", desc));
 		
 		childWindow.setContent(wellDetailController);
@@ -802,8 +804,34 @@ public class AssayAnalyzerController  {
 		}
 	}
 	
+	//#379: [CR20190104-7#1] Analyze Workspace畫面-MD type Assay，程式檢查specimen id欄位是否輸入
+	private List<String> getSampleNamesWithoutSpecimenId() {
+		List<String> sampleNames = this.sampleMemoTableController.getTableModel().stream()
+		.filter(item->(null==item.getSpecimenID())||(0==item.getSpecimenID().trim().length()))
+		.map(item->item.nameProperty().get())
+		.collect(Collectors.toList());
+		
+		return sampleNames;
+	}
+	//#379: [CR20190104-7#1] Analyze Workspace畫面-MD type Assay，程式檢查specimen id欄位是否輸入
+	private boolean isAllSpecimenIdWithValue() {
+		List<String> sampleNames = getSampleNamesWithoutSpecimenId();
+		if (sampleNames.size()>0) {
+			logger.error("failed to submit the assay(specimenId(sample:{}) not inputed)", sampleNames);
+			String title = I18N.get("dialog.title.error");
+			String names = sampleNames.stream().map(name->I18N.get("run.sample_table_col_name")+": "+name).collect(Collectors.joining("\n","\n","\n"));
+			String content = I18N.get("dialog.content.specimen_not_input", names);
+			DialogUtil.showErrorDialog(title, null, content, null);		
+			return false;
+		} else {
+			return true;
+		}	
+	}
+	
 	private Observable<?> submitKitAssay() {
 		return Observable.just(1)
+			//#379: [CR20190104-7#1] Analyze Workspace畫面-MD type Assay，程式檢查specimen id欄位是否輸入
+			.filter(n->isAllSpecimenIdWithValue()) 
 			.observeOn(Schedulers.io())
 			.map(n->server.checkKitAssayExisted(curAssay.getId()))
 			.observeOn(JavaFxScheduler.platform())
@@ -814,7 +842,7 @@ public class AssayAnalyzerController  {
 			});
 	}
 	
-	private Observable<?> submitGeneralAssay() {		
+	private Observable<?> submitGeneralAssay() {
 		return Observable.just(1)
 		.observeOn(Schedulers.io())
 		.doOnNext(n->server.updateAssayStatus(curAssay.getId(), EAssayStatus.FINISHED))
@@ -834,6 +862,7 @@ public class AssayAnalyzerController  {
 				DialogUtil.showErrorDialog(title, null, msg.getLocalizedMessage(), null);
 			}
 		});
+		
 	}
 	
 	private  List<Integer> checkHistoricalWellResult(Assay assay) {
@@ -1057,7 +1086,7 @@ public class AssayAnalyzerController  {
  		
  		String patternName = settings.getReader_frame_pattern();
 		FramePattern pattern = reader.getFramePatternFactory().get(patternName);
-		String imgFolderPath = curAssay.getRawAssay().getAssayName();
+		String imgFolderPath = curAssay.getRawAssayId(); //#391: 不合法的檔案字元，導致client端圖片路經錯誤
 
 		//複製使用中的pattern，稍後計算圓心距離使用
 		this.patternClone = cloneFramePattern(pattern);
@@ -1131,8 +1160,16 @@ public class AssayAnalyzerController  {
 		.map(i->{
 			DeXipherSettings settings = DeXipherSettings.getInstance();
 			String assayName = curAssay.getRawAssay().getAssayName();
-			File assayFolder = new File(settings.getReader_image_location(), assayName);
+			
+			//#391: 不合法的檔案字元，導致client端圖片路經錯誤
+			String rawAssayId = curAssay.getRawAssayId();
+			File assayFolder = new File(settings.getReader_image_location(), rawAssayId); 
 			assayFolder.mkdirs();
+
+			//#391: 建立一個 assayname.txt識別檔
+			File assayNameFile = new File(assayFolder, DeXipherUtil.normalizeFilename(assayName)+".txt");
+			assayNameFile.createNewFile();
+			
 			String timestamp = DeXipherUtil.Date2String("yyyyMMddHHmmss", System.currentTimeMillis());
 			String routeFileName = String.format("route_%s.png", timestamp);
 			File routeFile = new File(assayFolder, routeFileName);
@@ -1372,7 +1409,7 @@ public class AssayAnalyzerController  {
 						String rawAssayId = curAssay.getRawAssayId();
 						return uploadFrameImages(rawAssayId, frameResult)
 								.subscribeOn(Schedulers.io());
-					});
+					},5);  //limit upload thread to 5 //TODO: need to check .... 
 			}
 		}		
 		return Observable.just(true);

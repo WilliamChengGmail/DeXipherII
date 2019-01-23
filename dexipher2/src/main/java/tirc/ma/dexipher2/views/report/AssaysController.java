@@ -22,7 +22,6 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
-import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -260,6 +259,16 @@ public class AssaysController extends WorkspaceController {
     
     @FXML 
     private PropertySheet assayInfoPropertySheet;
+    
+    @FXML
+    private Label lbNoDisc;
+    
+    @FXML
+    private Label lbCompleted;
+ 
+    @FXML
+    private Label lbSelected;
+    
 
     private JFXPopup popup;
     private VBox vb_popupbtn;
@@ -495,18 +504,36 @@ public class AssaysController extends WorkspaceController {
     	dp_datefrom.promptTextProperty().bind(I18N.createStringBinding("assays.filter_date_from_textfield"));
     	dp_dateto.promptTextProperty().bind(I18N.createStringBinding("assays.filter_date_to_textfield"));
     	tf_sampledesc.promptTextProperty().bind(I18N.createStringBinding("assays.filter_sample_description_textfield"));
-    }
+   
+	    lbNoDisc.textProperty().bind(I18N.createStringBinding("plate.legend.no_disc"));  //#393: 多國語言修正	    
+	    lbCompleted.textProperty().bind(I18N.createStringBinding("plate.legend.completed"));  //#393: 多國語言修正
+	    lbSelected.textProperty().bind(I18N.createStringBinding("plate.legend.selected"));  //#393: 多國語言修正
+	    assayInfoPane.textProperty().bind(I18N.createStringBinding("assays.assay_information_border")); //#393: 多國語言修正
+	    btn_more.textProperty().bind(I18N.createStringBinding("assays.more_btn")); //#393: 多國語言修正
+	}
     
-    private void updateAssayInformation(AssayHistoryRecord item) {
-    	    	
-    	String assayName = (null==item)?"":item.getAssayName();
-    	String szSampleNum = (null==item)?"":String.valueOf(item.getSampleNumber());
-    	String protocolName = (null==item)?"":item.getProtocolName();
-    	String ownerName = (null==item)?"":item.getOwner();
-    	String groupName = (null==item)?"":item.getGroup();
-    	String status = (null==item)?"": item.getAssayStatus().name();
-    
-    	
+	//#393: 多國語言修正
+	private enum AssayInfoCacheEnum {
+		E_ASSAY_NAME,
+		E_SAMPLE_NUM,
+		E_PROTOCOL_NAME,
+		E_OWNER_NAME,
+		E_GROUP_NAME,
+		E_STATUS
+	}
+	//#393: 多國語言修正
+	private HashMap<AssayInfoCacheEnum, String> assayInfoCacheMap = new HashMap<>();
+	
+	//#393: 多國語言修正
+    private void updateAssayInformationFromCache() {
+
+		String assayName = assayInfoCacheMap.get(AssayInfoCacheEnum.E_ASSAY_NAME);
+		String szSampleNum = assayInfoCacheMap.get(AssayInfoCacheEnum.E_SAMPLE_NUM);
+		String protocolName = assayInfoCacheMap.get(AssayInfoCacheEnum.E_PROTOCOL_NAME);
+		String ownerName = assayInfoCacheMap.get(AssayInfoCacheEnum.E_OWNER_NAME);
+		String groupName = assayInfoCacheMap.get(AssayInfoCacheEnum.E_GROUP_NAME);
+		String status = assayInfoCacheMap.get(AssayInfoCacheEnum.E_STATUS);
+
        	this.assayInfoProperty.clear();
        	assayInfoProperty.put(I18N.get("assays.assay_name_label"), assayName);
        	assayInfoProperty.put(I18N.get("assays.sample_wells_label"), szSampleNum);
@@ -516,7 +543,37 @@ public class AssaysController extends WorkspaceController {
        	assayInfoProperty.put(I18N.get("assays.assay_status_label"), status);
 
        	assayInfoPropertySheet.getItems().setAll(this.assayInfoProperty.getItems());
+       	
+    }
+	
+    private void updateAssayInformation(AssayHistoryRecord item) {
+    	    	
+    	String assayName = (null==item)?"":item.getAssayName();
+    	String szSampleNum = (null==item)?"":String.valueOf(item.getSampleNumber());
+    	String protocolName = (null==item)?"":item.getProtocolName();
+    	String ownerName = (null==item)?"":item.getOwner();
+    	String groupName = (null==item)?"":item.getGroup();
+    	String status = (null==item)?"": item.getAssayStatus().name();
+    	
+    	//#393: 多國語言修正
+    	//暫存結果，更新語系時，可用此刷新畫面
+    	assayInfoCacheMap.put(AssayInfoCacheEnum.E_ASSAY_NAME, assayName);
+    	assayInfoCacheMap.put(AssayInfoCacheEnum.E_SAMPLE_NUM, szSampleNum);
+    	assayInfoCacheMap.put(AssayInfoCacheEnum.E_PROTOCOL_NAME, protocolName);
+    	assayInfoCacheMap.put(AssayInfoCacheEnum.E_OWNER_NAME, ownerName);
+    	assayInfoCacheMap.put(AssayInfoCacheEnum.E_GROUP_NAME, groupName);
+    	assayInfoCacheMap.put(AssayInfoCacheEnum.E_STATUS, status);
 
+       	this.assayInfoProperty.clear();
+       	assayInfoProperty.put(I18N.get("assays.assay_name_label"), assayName);
+       	assayInfoProperty.put(I18N.get("assays.sample_wells_label"), szSampleNum);
+       	assayInfoProperty.put(I18N.get("assays.assay_protocol_label"), protocolName);
+       	assayInfoProperty.put(I18N.get("assays.assay_owner_label"), ownerName);
+       	assayInfoProperty.put(I18N.get("assays.assay_group_label"), groupName);
+       	assayInfoProperty.put(I18N.get("assays.assay_status_label"), status);
+
+       	assayInfoPropertySheet.getItems().setAll(this.assayInfoProperty.getItems());
+       	
     }
     
 	private void UI_Function_Select() {
@@ -759,10 +816,12 @@ public class AssaysController extends WorkspaceController {
 
 	//
     private void initialTypeBox() {
-
+    	
+    	if(!Type_list.isEmpty())
+    		Type_list.clear();
     	//
-    	Type_list.add("Type Select");
-    	//Type_list.addAll(AssayConvUtil.Assay_type);
+    	Type_list.add(I18N.get("common.select_type")); //#393: 多國語言修正
+ 
     	Type_list.addAll(AssayConvUtil.getAnalyzerTypeNames());
 
     	//
@@ -773,7 +832,8 @@ public class AssaysController extends WorkspaceController {
     	if(!Owner_list.isEmpty())
     		Owner_list.clear();
 
-    	Owner_list.add("Owner Select");
+    	Owner_list.add(I18N.get("common.select_owner")); //#393: 多國語言修正
+
     	Observable.fromIterable(server.findAllUsers())
 		.subscribeOn(Schedulers.io())
 		.observeOn(JavaFxScheduler.platform())
@@ -788,7 +848,8 @@ public class AssaysController extends WorkspaceController {
     	if(!Group_list.isEmpty())
     		Group_list.clear();
 
-    	Group_list.add("Group Select");
+    	Group_list.add(I18N.get("common.select_group"));  //#393: 多國語言修正
+    	
     	Observable.fromIterable(server.findUsedDataGroups())
 		.subscribeOn(Schedulers.io())
 		.observeOn(JavaFxScheduler.platform())
@@ -1125,7 +1186,9 @@ public class AssaysController extends WorkspaceController {
 		})
 		// import zip
     	.doOnNext((ae)->{
-    		File file = FileDirPathWindow_Open("Import Data", "*.zip", "Import files (*.zip)");
+    		File file = FileDirPathWindow_Open(
+    				I18N.get("filedialog.title.import_assay"), //#393: 多國語言修正
+    				"*.zip", "Import files (*.zip)");
     		if(file!=null) {
 	    		AssayIO assayIO = new AssayIO();
 	    		assayIO.importAssayFile(file);
@@ -1198,6 +1261,8 @@ public class AssaysController extends WorkspaceController {
 			return false;
     	})
     	.map(ae->tb_DataList.getSelectionModel().getSelectedItem())
+    	// #385: [CR20190104-8#1] Report Wokspace中按下Report按鍵後，需顯示等待畫面提示使用者正在呼叫kit App程式
+    	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1)) 
     	.observeOn(Schedulers.io())
     	.doOnNext(item->{
 			EAnalyzerType kitType = item.getAnalyzerType();
@@ -1223,7 +1288,13 @@ public class AssaysController extends WorkspaceController {
 			runKitApp(kitApp, server.getServerAddress(), server.getLoginUserSession().getId(), item.getAssayID());
     	})
      	.observeOn(JavaFxScheduler.platform())
-     	.doOnError(ex->DeXipherUtil.logAndShowErrorDialog(logger, null, ex))
+     	// #385: [CR20190104-8#1] Report Workspace中按下Report按鍵後，需顯示等待畫面提示使用者正在呼叫kit App程式
+     	.doOnNext(n->UICoordinator.getInstance().hideWaitingMasker())
+     	.doOnError(ex->{
+     		// #385: [CR20190104-8#1] Report Workspace中按下Report按鍵後，需顯示等待畫面提示使用者正在呼叫kit App程式
+     		UICoordinator.getInstance().hideWaitingMasker();
+     		DeXipherUtil.logAndShowErrorDialog(logger, null, ex);
+     	})
      	.retry()
      	.subscribe();
     }
@@ -1326,9 +1397,9 @@ public class AssaysController extends WorkspaceController {
 
     			//
     			String assay_name = tf_AssayName.getText().isEmpty()?null:tf_AssayName.getText();
-    			String type = cb_type.getValue().contains("Select")?null:cb_type.getValue();
-    			String owner = cb_owner.getValue().contains("Select")?null:cb_owner.getValue();
-    			String group = cb_group.getValue().contains("Select")?null:cb_group.getValue();
+    			String type =  (cb_type.getSelectionModel().getSelectedIndex()==0)?null:cb_type.getValue();
+    			String owner = (cb_owner.getSelectionModel().getSelectedIndex()==0)?null:cb_owner.getValue();
+    			String group = (cb_group.getSelectionModel().getSelectedIndex()==0)?null:cb_group.getValue();
     			String desc = tf_sampledesc.getText().isEmpty()?null:tf_sampledesc.getText();
     			
     			// Clear Assay Table
@@ -1360,7 +1431,7 @@ public class AssaysController extends WorkspaceController {
     private void openApplyProtocolSubPage() {
     	Assays_applyprotocolController controller = Assays_applyprotocolController.create();
     	controller.setParentController(this);
-		StringBinding sb = Bindings.createStringBinding(()->"Apply Protocol"); //TODO: I18N
+		StringBinding sb = I18N.createStringBinding("assays.apply_protocol_btn"); //#393: 多國語言修正
 		showChildWindow(sb, controller);
     }
 
@@ -1419,7 +1490,7 @@ public class AssaysController extends WorkspaceController {
     				controller.addProtocolInfo(select_item,true);
     			}
     			
-    			StringBinding sb = Bindings.createStringBinding(()->"Export"); //TODO: I18N
+    			StringBinding sb = I18N.createStringBinding("assays.export_assay_title");  //#393: 多國語言修正
     			showChildWindow(sb, controller);
     		}
     }
@@ -1559,10 +1630,14 @@ public class AssaysController extends WorkspaceController {
 	@Override
 	public void onSelected() {
 		super.onSelected();
-
+		
+		initialTypeBox();
 		initialOwnerBox();
 		initialGroupBox();
 
 		tableItemUpdateReq.set(tableItemUpdateReq.get()+1);		
+		
+		//#393: 多國語言修正
+		updateAssayInformationFromCache();
 	}
 }
