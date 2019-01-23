@@ -1,0 +1,26 @@
+﻿Build started 2018/9/25 下午 02:12:34.
+     1>Project "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\UnitTest_CheckTimer\UnitTest_CheckTimer.vcxproj" on node 2 (Build target(s)).
+     1>ClCompile:
+         C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\bin\x86_amd64\CL.exe /c /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\LineAlgo /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\OpenCV /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ExtremumSearch /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher\zmq /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\tirc_ip\tirc_ip_header\CommDispatcher\command /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\zmqlib\inc /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\log4cplus\include /ID:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\opencv3\include /Zi /nologo /W3 /WX- /O2 /Oi /GL /D WIN32 /D NDEBUG /D _CONSOLE /D _LIB /D _CRT_SECURE_NO_WARNINGS /D _MBCS /Gm- /EHsc /MD /GS /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Fo"x64\Release\\" /Fd"x64\Release\vc120.pdb" /Gd /TP /errorReport:prompt /D CONFIG_LOG_DEBUG log_init.cpp Test.cpp TestStaticVar.cpp
+         log_init.cpp
+         Test.cpp
+     1>d:\sync\vsworkspace\pms1_camera_no_window\submodule\imageprocess\lib\tirc_ip\tirc_ip_header\imageprocessbasic\console\MenuItem.h(18): warning C4267: 'initializing' : conversion from 'size_t' to 'int', possible loss of data
+         TestStaticVar.cpp
+       Link:
+         C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\bin\x86_amd64\link.exe /ERRORREPORT:PROMPT /OUT:"D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\UnitTest_CheckTimer_0.1.exe" /INCREMENTAL:NO /NOLOGO /LIBPATH:D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\\x64\Release /LIBPATH:D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\zmqlib\lib\x64 /LIBPATH:D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\log4cplus\lib\release /LIBPATH:D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\opencv3\lib TIRC_IP_LIB_0.6.17.lib "libzmq-v120-mt-4_0_4.lib" log4cplus.lib log4cplusS.lib "log4cplus-CLFSAppender.lib" "log4cplus-MSTTSAppender.lib" opencv_world310.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\UnitTest_CheckTimer_0.1.pdb" /SUBSYSTEM:CONSOLE /OPT:REF /OPT:ICF /LTCG /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\UnitTest_CheckTimer_0.1.lib" /MACHINE:X64 x64\Release\log_init.obj
+         x64\Release\Test.obj
+         x64\Release\TestStaticVar.obj
+         Generating code
+         Finished generating code
+         UnitTest_CheckTimer.vcxproj -> D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\UnitTest_CheckTimer_0.1.exe
+       PostBuildEvent:
+         XCOPY "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\zmqlib"\bin\x64\release\*.DLL "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\" /D /K /Y & XCOPY "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\log4cplus\lib\release"\*.dll "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\" /D /K /Y & XCOPY "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\..\lib\opencv3"\bin\*.dll "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\x64\Release\" /D /K /Y
+         :VCEnd
+         已複製 0 個檔案
+         已複製 0 個檔案
+         已複製 0 個檔案
+     1>Done Building Project "D:\sync\VSworkspace\PMS1_Camera_no_window\submodule\imageprocess\TIRC_IP_LIB\UnitTest_CheckTimer\UnitTest_CheckTimer.vcxproj" (Build target(s)).
+
+Build succeeded.
+
+Time Elapsed 00:00:05.45

@@ -7,6 +7,7 @@
 #include "ICommController.h"
 #include "PMS1_Codec.h"
 #include "BetterIDController.h"
+#include "ImageShareWriter.h"
 
 
 class CommController : public ICommCmdReceiver, public IReceiver, public ICommController {
@@ -72,11 +73,15 @@ public:
 	void setSequenceInput(std::string const& cmd_id, std::string const& cmd_payload);
 	void outputWellCenterOffset(std::string const& cmd_id, std::string const& cmd_payload);	
 
+	void doEnableShareMemory(std::string const& cmd_id, std::string const& cmd_payload);
+	void doDisableShareMemory(std::string const& cmd_id, std::string const& cmd_payload);
+
 	virtual void onStart() override {};
 	virtual void onStop() override { b_got_img = true; };
 	virtual void imgInput(cv::Mat* img, std::string* metadata) override {};
 
 	void setCmdCodec(CmdCodec* codec){ m_cmd_codec = codec; }
+	void setImageShareWriter(ImageShareWriter* imageShareWriter){ m_imageShareWriter = imageShareWriter; }
 
 	//for my reporter to output the result
 	virtual void output(const std::string cmd_id, const int& errcode, const char *format, ...) override;
@@ -108,5 +113,7 @@ private:
 	int keep_alive_sn = 0;
 
 	bool b_executing = false;
+
+	ImageShareWriter* m_imageShareWriter = NULL;
 };
 #endif // end of ZMQ_CONTROLLER_H_

@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="原始程式檔">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="標頭檔">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="資源檔">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Camera">
+      <UniqueIdentifier>{17f00745-d725-4647-a7af-02b431599ceb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommDispatcher">
+      <UniqueIdentifier>{57198ffc-0c98-454d-878a-45749b6ad1a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommDispatcher\command">
+      <UniqueIdentifier>{9f5f7e95-cd7f-4c3f-99f3-925326cb530e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CommDispatcher\zmq">
+      <UniqueIdentifier>{53a79918-e109-4dd7-bf1b-5f3b95492e4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="console">
+      <UniqueIdentifier>{9ef29015-c07a-4563-b6ce-4b778a28fba5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ExetremumSearch">
+      <UniqueIdentifier>{9b34ff62-6ddb-45f1-bd83-6ea5556a7833}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImageProcessBasic">
+      <UniqueIdentifier>{9a4873ae-96e3-4585-b67d-fdc99e47dbb5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Camera\OpenCV">
+      <UniqueIdentifier>{82028b35-c642-4972-b75f-311d8a1aa162}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\ImageProcessBasic\WindowPowerMonitor.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\UIManager.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\TimeUtils.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\TimeCounter.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\SystemBroadcaster.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\ImageSaver.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\ImagePreviewer.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\ICapturerFactory.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\GeneralCamController.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\FrameRateCounter.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\FlowController.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\FlowControlConfig.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\FindRectEndPoint.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\FileReadUtils.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\FileReader.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\ConfigManager.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\CommandBuilder.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\BufferedReceiver.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\BranchReceiver.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\AlgorithmFactory.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\console\StructureDumper.cpp">
+      <Filter>console</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\CommDispatcher\KeepAliveSender.cpp">
+      <Filter>CommDispatcher</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\CommDispatcher\CmdExecutor.cpp">
+      <Filter>CommDispatcher</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\CommDispatcher\command\Command.cpp">
+      <Filter>CommDispatcher\command</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\Camera\OpenCV\ImageCapturerX64.cpp">
+      <Filter>Camera\OpenCV</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\Camera\OpenCV\ImageCapturerTimerX64.cpp">
+      <Filter>Camera\OpenCV</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\CommDispatcher\zmq\ZMQClient.cpp">
+      <Filter>CommDispatcher\zmq</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\CheckTimer.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\MemoryShareCreator.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\ImageShareWriter.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\ImageProcessBasic\MemoryShareReader.cpp">
+      <Filter>ImageProcessBasic</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\CheckTimer.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\FunctionExecutor.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\IChecker.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\MenuItem.h">
+      <Filter>console</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\MenuManager.h">
+      <Filter>console</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\StructureDumper.h">
+      <Filter>console</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\MainExecutor.h">
+      <Filter>console</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\UnitTestExecutor.h">
+      <Filter>console</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareCreator.h">
+      <Filter>ImageProcessBasic</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ImageShareWriter.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareReader.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

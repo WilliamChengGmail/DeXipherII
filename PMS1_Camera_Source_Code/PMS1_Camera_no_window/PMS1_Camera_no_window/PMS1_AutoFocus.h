@@ -6,6 +6,7 @@
 #include <opencv2/core/core.hpp>
 #include <opencv2/highgui/highgui.hpp>
 #include "ICommController.h"
+#include "ImageShareWriter.h"
 
 #define QUEUE_DEFAULT_CAPACITY 1000
 
@@ -25,6 +26,7 @@ public:
 	int getNextMotorZPos(int& iNextMotorPos);
 	void setCurrMotorZPos(int  pos);
 	void setCommController(ICommController* commController){ m_commController = commController; }
+	void setImageShareWriter(ImageShareWriter* imageShareWriter){ m_imageShareWriter = imageShareWriter; }
 
 private:
 	Mat m_displayImg;
@@ -34,5 +36,6 @@ private:
 	string m_window_name = "PMS1_AutoFocus View";
 	ICommController* m_commController;
 	int currMotorZPos;
+	ImageShareWriter* m_imageShareWriter;
 };
 #endif // end of PMS1_AUTOFOCUS_H_

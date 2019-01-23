@@ -7,14 +7,15 @@
   <PropertyGroup />
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(PMS1_LIB_ROOT)\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PMS1_LIB_ROOT)\Picode8\include\;$(PMS1_LIB_ROOT)\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(PMS1_LIB_ROOT)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(PMS1_LIB_ROOT)\Picode8\lib\;$(PMS1_LIB_ROOT)\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>AutoFocusProc_x64.lib;BetterId_x64.lib;WellCenterDet_x64.lib;Picode7.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>XCOPY "$(PMS1_LIB_ROOT)"\*.DLL "$(TargetDir)" /D /K /Y &amp; %(Command)</Command>
+      <Command>XCOPY "$(PMS1_LIB_ROOT)"\*.DLL "$(TargetDir)" /D /K /Y 
+XCOPY "$(PMS1_LIB_ROOT)"\Picode8\dll\*.* "$(TargetDir)" /D /K /Y &amp; %(Command)</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>

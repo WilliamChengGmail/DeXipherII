@@ -38,6 +38,7 @@
 #include "WindowPowerMonitor.h"
 #include "IVimbaCameraListenerHolder.h"
 #include "MainExecutor.h"
+#include "SystemSettings.h"
 
 using namespace std;
 
@@ -64,6 +65,12 @@ public:
 
 		betterIDController = new BetterIDController();
 		commController.setBetterIDController(betterIDController);
+		commController.setImageShareWriter(&imageShareWriter);
+		/*if (SystemSettings::getInstance()->isEnableMemoryShare()){
+			imageShareWriter.init(1388 / 2, 1038 / 2, "pms1_preview_mem");
+			imageShareWriter.setImageBitOver8Bit(12);
+			commController.setImageShareWriter(&imageShareWriter);
+		}*/
 	}
 
 	int init(ConfigProfile profile, std::string algoName, std::string cameraType){
@@ -262,6 +269,7 @@ public:
 		this->installPreinitFunction();
 		//start listen vimba camera
 		vimbaCameraListener = new AVT::VmbAPI::Examples::VimbaCameraListener();
+		vimbaCameraListener->init();
 
 		if (b_with_console){
 			MainExecutor::doMainThread();
@@ -305,6 +313,7 @@ public:
 			configProfile = NULL;
 		}
 		if (vimbaCameraListener){
+			vimbaCameraListener->deinit();
 			delete vimbaCameraListener;
 			vimbaCameraListener = NULL;
 		}
@@ -329,6 +338,8 @@ public:
 		broadcaster->unregisterEvent("WINDOWS_RESUME", this);
 		broadcaster->unregisterEvent("REOPEN_CAMERA", this);
 		delete broadcaster;
+
+		imageShareWriter.deinit();
 		LOG_TRACE(m_class_name, "Release all resources done!");
 	}
 
@@ -336,10 +347,22 @@ public:
 	bool b_vertical_flip = false;
 	bool b_horizontal_flip = false;
 
-	AVT::VmbAPI::Examples::VimbaCameraListener* resetVimbaCameraLitener(){
-		delete vimbaCameraListener;
-		vimbaCameraListener = new AVT::VmbAPI::Examples::VimbaCameraListener();
-		return vimbaCameraListener;
+	bool resetVimbaCameraLitener(){
+		bool ret = false;
+		ret = vimbaCameraListener->deinit();
+		if (!ret){
+			LOG_ERROR(m_class_name, "Vimba system deinit fail!");
+			return false;
+		}
+		ret = vimbaCameraListener->init();
+		if (!ret){
+			LOG_ERROR(m_class_name, "Vimba system init fail!");
+			return false;
+		}
+		return true;
+		//delete vimbaCameraListener;
+		//vimbaCameraListener = new AVT::VmbAPI::Examples::VimbaCameraListener();
+		//return vimbaCameraListener;
 	}
 
 private:
@@ -361,9 +384,12 @@ private:
 	boolean b_startNonStopCapture = false;
 	boolean b_startPreview = false;
 
+	ImageShareWriter imageShareWriter;
 
 	std::string m_algoName;
 	std::string m_cameraType;
+
+	bool b_exit_pressure_text = false;
 
 	void installFunctions(){
 		clearMenu();
@@ -455,6 +481,12 @@ private:
 			[&]() -> void {testVimba(); });
 		add(category, "testReset","testReset",
 			[&]() -> void {testReset(); });
+		add("Pressure Test", "PTTC001", "Camera system reset pressure test",
+			[&]() -> void {PTTC001(); });
+		add("Pressure Test", "vimbaPressureTest", "vimbaPressureTest",
+			[&]() -> void { vimbaPressureTest(); });
+		add("Pressure Test", "exitVimbaTest", "exitVimbaTest",
+			[&]() -> void { exitVimbaTest(); });
 	}
 
 	void installFileReaderFunction(string category){
@@ -929,6 +961,14 @@ private:
 		myController->resetSystem();
 	}
 
+	void PTTC001(){
+		for (int i = 0; i < 100000; i++){
+			myController->resetSystem();
+			LOG_INFO(m_class_name, "------ TestTime: %d ------", i);
+		}
+		LOG_INFO(m_class_name, "Finish test");
+	}
+
 	static double getEdgeValue(int x) {
 		while (true){
 
@@ -995,6 +1035,80 @@ private:
 		reporter->setReceiver(NULL);
 
 		LOG_DEBUG(m_class_name, "共拍攝 %d 次，未在時間內到達 %d 次", totalCount, failCount);
+	}
+
+	static void pressureTestThread(PMS1_MainExecutor* me){
+		int total = 100000;
+		int i = 0;
+		CaptureErrorType err = Success;
+
+		while (i < total && !me->b_exit_pressure_text){
+			err = me->myController->prepareToSetFeatureValue();
+			if (err != Success){
+				LOG_ERROR(me->m_class_name, "fail to do prepareToSetFeatureValue()");
+				break;
+			}
+			if (i % 2 == 0){
+				me->myController->setFeatureValue("PixelFormat", "17301505");
+				me->myController->setFeatureValue("ExposureTimeAbs", "250");
+				me->myController->setFeatureValue("Gain", "0");
+			}
+			else {
+				me->myController->setFeatureValue("PixelFormat", "17825797");
+				me->myController->setFeatureValue("ExposureTimeAbs", "500000");
+				me->myController->setFeatureValue("Gain", "0");
+			}
+			err = me->myController->afterSetFeatureValueDone();
+			if (err != Success){
+				LOG_ERROR(me->m_class_name, "fail to do afterSetFeatureValueDone()");
+				break;
+			}
+			int captureTimes = rand() % 10;
+			int captured = 0;
+			while (captured <= captureTimes){
+				err = me->myController->checkPicture(1);
+				if (err != Success){
+					LOG_ERROR(me->m_class_name, "fail to do checkPicture()");
+					break;
+				}
+				if (i % 2 == 0)
+					Sleep(250);
+				else
+					Sleep(1200);
+				captured++;
+			}
+			if (err != Success)
+				break;
+			i++;
+			LOG_TRACE(me->m_class_name, "test %d captureTimes: %d", i, captureTimes);
+		}
+
+		me->stopPreview();
+
+		LOG_TRACE(me->m_class_name, "==================================");
+		if (me->b_exit_pressure_text){
+			LOG_TRACE(me->m_class_name, "user cancel! executed %d times", i);
+		}
+		else {
+			if (i == 100000){
+				LOG_TRACE(me->m_class_name, "pass! executed %d times", i);
+			}
+			else {
+				LOG_ERROR(me->m_class_name, "fail! executed %d times, err:%s", i, ICapturer::errorCodeToString(err).c_str());
+			}
+		}
+		LOG_TRACE(me->m_class_name, "==================================");
+	}
+
+	void vimbaPressureTest(){
+		b_exit_pressure_text = false;
+
+		std::thread t(pressureTestThread, this);
+		t.detach();
+	}
+
+	void exitVimbaTest(){
+		b_exit_pressure_text = true;
 	}
 
 	void testBroadcast(){

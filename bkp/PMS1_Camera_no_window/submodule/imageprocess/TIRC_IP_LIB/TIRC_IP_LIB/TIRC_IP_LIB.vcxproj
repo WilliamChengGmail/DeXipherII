@@ -1,0 +1,188 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{DC4B5A03-FA9E-47F2-94E8-81C0E5926DA9}</ProjectGuid>
+    <RootNamespace>CMA1_Camera</RootNamespace>
+    <ProjectName>TIRC_IP_LIB</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\OpenCV_x64_debug.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\log4cplus_x64_debug.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\zmq_debug_x64.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\tirc_ip_build_source.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\OpenCV_release.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\log4cplus_x86_release.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\zmq_release.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\tirc_ip_build_source.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\OpenCV_x64_release.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\log4cplus_x64_release.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\zmq_release_x64.props" />
+    <Import Project="..\..\vs_prop_file_collection\v12\for_tirc_ip_lib\tirc_ip_build_source.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <TargetName>$(ProjectName)_0.6.17</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <TargetName>$(ProjectName)_0.6.17_debug</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <TargetName>$(ProjectName)x86_0.6.15</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\CommDispatcher\CmdExecutor.cpp" />
+    <ClCompile Include="..\..\CommDispatcher\command\Command.cpp" />
+    <ClCompile Include="..\..\CommDispatcher\KeepAliveSender.cpp" />
+    <ClCompile Include="..\..\CommDispatcher\zmq\ZMQClient.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\AlgorithmFactory.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\BranchReceiver.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\BufferedReceiver.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\Camera\OpenCV\ImageCapturerTimerX64.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\Camera\OpenCV\ImageCapturerX64.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\CheckTimer.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\CommandBuilder.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\ConfigManager.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\console\StructureDumper.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\FileReader.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\FileReadUtils.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\FindRectEndPoint.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\FlowControlConfig.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\FlowController.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\FrameRateCounter.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\GeneralCamController.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\ICapturerFactory.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\ImagePreviewer.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\ImageSaver.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\ImageShareWriter.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\MemoryShareCreator.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\MemoryShareReader.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\SystemBroadcaster.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\TimeCounter.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\TimeUtils.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\UIManager.cpp" />
+    <ClCompile Include="..\..\ImageProcessBasic\WindowPowerMonitor.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\CheckTimer.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\MainExecutor.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\MenuItem.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\MenuManager.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\StructureDumper.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\UnitTestExecutor.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\FunctionExecutor.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\IChecker.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ImageShareWriter.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareCreator.h" />
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareReader.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

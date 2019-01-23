@@ -6,7 +6,7 @@
 
 class IVimbaCameraListenerHolder {
 public:
-	virtual AVT::VmbAPI::Examples::VimbaCameraListener* resetVimbaCameraLitener() = 0;
+	virtual bool resetVimbaCameraLitener() = 0;
 };
 
 #endif //_I_VIMBA_CAMERA_LISTENER_HOLDER_H_

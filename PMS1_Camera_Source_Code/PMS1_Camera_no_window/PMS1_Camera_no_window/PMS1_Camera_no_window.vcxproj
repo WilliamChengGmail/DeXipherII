@@ -56,9 +56,11 @@
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\tirc_ip_lib_x64_release.props" />
   </ImportGroup>
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\tirc_ip_lib_x64_release.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
@@ -69,16 +71,18 @@
     <Import Project="tirc_ip_lib_x86_release.props" />
     <Import Project="tirc_ip_build_source.props" />
     <Import Project="pms1_lib_x86.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\tirc_ip_lib_x64_release.props" />
   </ImportGroup>
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <Import Project="OpenCV_x64_release.props" />
-    <Import Project="log4cplus_x64_release.props" />
-    <Import Project="zmq_release_x64.props" />
-    <Import Project="Vimba_release_x64.props" />
-    <Import Project="tirc_ip_lib_x64_release.props" />
-    <Import Project="tirc_ip_build_source.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\OpenCV_x64_release.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\log4cplus_x64_release.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\zmq_release_x64.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\Vimba_release_x64.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\tirc_ip_lib_x64_release.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\tirc_ip_build_source.props" />
     <Import Project="pms1_lib_x64.props" />
+    <Import Project="..\submodule\imageprocess\vs_prop_file_collection\v12\for_submodule\JsonCpp_x64_release.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -159,11 +163,12 @@
     <Text Include="ReadMe.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\ApiController.h" />
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\CameraPlugObserver.h" />
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\FrameObserver.h" />
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.h" />
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.h" />
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\ApiController.h" />
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\CameraPlugObserver.h" />
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\FrameObserver.h" />
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.h" />
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.h" />
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ImageShareWriter.h" />
     <ClInclude Include="..\lib\BetterId.h" />
     <ClInclude Include="..\lib\Picode7.h" />
     <ClInclude Include="AlgorithmNameDefine.h" />
@@ -188,15 +193,17 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="SingleFileReader.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="SystemSettings.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="version.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\ApiController.cpp" />
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\FrameObserver.cpp" />
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.cpp" />
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.cpp" />
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\FileReader.cpp" />
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\ApiController.cpp" />
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\FrameObserver.cpp" />
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.cpp" />
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.cpp" />
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\FileReader.cpp" />
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\ImageShareWriter.cpp" />
     <ClCompile Include="BetterIDController.cpp" />
     <ClCompile Include="log_init.cpp" />
     <ClCompile Include="MyAlgorithm.cpp" />
@@ -216,6 +223,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="SystemSettings.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PMS1_Camera_no_window.rc" />

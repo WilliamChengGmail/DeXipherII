@@ -190,10 +190,34 @@ CaptureErrorType MyController::reloadCameraSetting(){
 }
 
 CaptureErrorType MyController::resetSystem(){
+	LOG_INFO(class_name, "== ResetSystem start ==");
 	closeCamera();
-	AVT::VmbAPI::Examples::VimbaCameraListener* vimbaCameraListener = m_holder->resetVimbaCameraLitener();
-	openCamera();
-	setVimbaCameraListener(vimbaCameraListener);
+	//if (ensureResetVimba() != Success)
+	//	return OpenFail;
+	int retry_time = 0;
+	while (openCamera() != Success){
+		retry_time++;
+		LOG_ERROR(class_name, "openCamera fail! while resetSystem! %d", retry_time);
+		closeCamera();
+		//if (ensureResetVimba() != Success)
+		//	return OpenFail;
+		Sleep(1000);
+		if (retry_time > 1000)
+			return OpenFail;
+	}
+	//setVimbaCameraListener(vimbaCameraListener);
+	LOG_INFO(class_name, "== ResetSystem end ==");
+	return Success;
+}
+
+CaptureErrorType MyController::ensureResetVimba(){
+	int retry_time = 0;
+	while (!m_holder->resetVimbaCameraLitener()){
+		LOG_ERROR(class_name, "reset vimba fail! retry %d", retry_time);
+		Sleep(1000);
+		if (retry_time > 1000)
+			return OpenFail;
+	}
 	return Success;
 }
 

@@ -72,6 +72,8 @@ public:
 	void MyController::setupPreview(bool b_show_preview, bool b_send_preview);
 	void MyController::ignoreSomeCloseProcedure();
 
+	CaptureErrorType ensureResetVimba();
+
 	bool isCameraBusy();
 	void setCameraBusy(bool b);
 

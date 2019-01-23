@@ -78,21 +78,6 @@
     <ClInclude Include="version.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\CameraPlugObserver.h">
-      <Filter>Camera\Vimba</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.h">
-      <Filter>Camera\Vimba</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.h">
-      <Filter>Camera\Vimba</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\ApiController.h">
-      <Filter>Camera\Vimba</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\FrameObserver.h">
-      <Filter>Camera\Vimba</Filter>
-    </ClInclude>
     <ClInclude Include="PMS1_PropertyReader.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
@@ -116,6 +101,27 @@
     </ClInclude>
     <ClInclude Include="log_config.h">
       <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ImageShareWriter.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="SystemSettings.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\ApiController.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\CameraPlugObserver.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\FrameObserver.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.h">
+      <Filter>Camera\Vimba</Filter>
+    </ClInclude>
+    <ClInclude Include="..\submodule\ImageProcess\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.h">
+      <Filter>Camera\Vimba</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -152,28 +158,34 @@
     <ClCompile Include="PMS1_ImageSaveReporter.cpp">
       <Filter>原始程式檔</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\ApiController.cpp">
-      <Filter>Camera\Vimba</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\FrameObserver.cpp">
-      <Filter>Camera\Vimba</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.cpp">
-      <Filter>Camera\Vimba</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.cpp">
-      <Filter>Camera\Vimba</Filter>
-    </ClCompile>
     <ClCompile Include="PMS1_CmdExecutor.cpp">
       <Filter>原始程式檔</Filter>
     </ClCompile>
     <ClCompile Include="MyAlgorithm.cpp">
       <Filter>原始程式檔</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\ImageProcess\ImageProcessBasic\FileReader.cpp">
+    <ClCompile Include="log_init.cpp">
       <Filter>原始程式檔</Filter>
     </ClCompile>
-    <ClCompile Include="log_init.cpp">
+    <ClCompile Include="SystemSettings.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\ApiController.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\FrameObserver.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCamCapturer.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\Camera\Vimba\VimbaCameraListener.cpp">
+      <Filter>Camera\Vimba</Filter>
+    </ClCompile>
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\FileReader.cpp">
+      <Filter>原始程式檔</Filter>
+    </ClCompile>
+    <ClCompile Include="..\submodule\ImageProcess\ImageProcessBasic\ImageShareWriter.cpp">
       <Filter>原始程式檔</Filter>
     </ClCompile>
   </ItemGroup>

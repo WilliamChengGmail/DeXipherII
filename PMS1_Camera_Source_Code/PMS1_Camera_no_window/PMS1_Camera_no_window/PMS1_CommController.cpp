@@ -25,6 +25,8 @@ void CommController::doRegister(CommType registerCommType){
 		m_codec_utils = new PMS1_ZMQ_Codec(); //這個應該分每個專案不同的類別才對
 		CmdExecutor::doRegister("CAMERA.init", &CommController::doInit);
 		CmdExecutor::doRegister("CAMERA.shutdown", &CommController::doShutDown);
+		CmdExecutor::doRegister("CAMERA.enableShareMemory", &CommController::doEnableShareMemory);
+		CmdExecutor::doRegister("CAMERA.disableShareMemory", &CommController::doDisableShareMemory);
 		CmdExecutor::doRegister("CAMERA.setCameraShootFolder", &CommController::doSetReportFolderPath, &CommController::onlyCheckMyController);
 		CmdExecutor::doRegister("CAMERA.captureTest", &CommController::doCaptureTest, &CommController::mainChecker);
 		CmdExecutor::doRegister("CAMERA.getEdgeValue", &CommController::doGetEdgeValue, &CommController::mainChecker);
@@ -116,6 +118,10 @@ void CommController::onReceive(std::string const& cmd_str){
 	}
 	catch (exception& e){
 		LOG_ERROR(m_class_name, "execute cmd Exception! err:%s", e.what());
+		m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, OpenFail);
+	}
+	catch (...){
+		LOG_ERROR(m_class_name, "execute cmd Exception!");
 		m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, OpenFail);
 	}
 }
@@ -256,6 +262,7 @@ void CommController::initAutoFocus(std::string const& cmd_id, std::string const&
 	}
 	if (PMS1_AutoFocus* algo = dynamic_cast<PMS1_AutoFocus*>(myController->getAlgorithm())){
 		algo->setCommController(this);
+		algo->setImageShareWriter(m_imageShareWriter);
 		int iImgWidth, iImgHeight, iImgBits, iMotorZBasePos, iRelativeStartPos, iRelativeEndPos, iMotorMinMoveStep;
 		m_codec_utils->parseAutoFocusInitParams(cmd_payload, iImgWidth, iImgHeight, iImgBits, iMotorZBasePos, iRelativeStartPos, iRelativeEndPos, iMotorMinMoveStep);
 		//LOG_TRACE(m_class_name, "initAutoFocus %d, %d, %d, %d, %d, %d, %d", iImgWidth, iImgHeight, iImgBits, iMotorZBasePos, iRelativeStartPos, iRelativeEndPos, iMotorMinMoveStep);
@@ -434,6 +441,33 @@ void CommController::outputWellCenterOffset(std::string const& cmd_id, std::stri
 		m_codec_utils->sendCommandWithTwoDataAndPureErr(iSender, cmd_id, dllRet, iCenterMotorOffsetX, iCenterMotorOffsetY);
 	} else
 		m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, OpenFail);
+}
+
+void CommController::doEnableShareMemory(std::string const& cmd_id, std::string const& cmd_payload) {
+	void** arr = m_codec_utils->decode("iis", cmd_payload);
+	int width = m_codec_utils->getInt(arr, 0);
+	int height = m_codec_utils->getInt(arr, 1);
+	string name = m_codec_utils->getString(arr, 2);
+	LOG_INFO(m_class_name, "doEnableShareMemory width: %d, height: %d, name: %s", width, height, name.c_str());
+	m_codec_utils->releaseDecodeData("iis", arr);
+
+	bool ret = false;
+	if (m_imageShareWriter != NULL){
+		ret = m_imageShareWriter->init(width, height, name);
+		m_imageShareWriter->setImageBitOver8Bit(12);
+	}
+
+	if (ret)
+		m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, Success);
+	else
+		m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, OpenFail);
+}
+
+void CommController::doDisableShareMemory(std::string const& cmd_id, std::string const& cmd_payload){
+	LOG_INFO(m_class_name, "doDisableShareMemory");
+	if (m_imageShareWriter != NULL)
+		m_imageShareWriter->deinit();
+	m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, Success);
 }
 
 //End of PMS1
