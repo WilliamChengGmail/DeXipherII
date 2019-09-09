@@ -54,7 +54,7 @@
               <columns>
                 <TableColumn fx:id="selectCol" maxWidth="1500.0" prefWidth="75.0" sortable="false" />
                 <TableColumn fx:id="idCol" maxWidth="4000.0" prefWidth="75.0" text="πCode" />
-                  <TableColumn fx:id="versionTableColumn" prefWidth="75.0" text="Version" />
+                  <TableColumn fx:id="versionTableColumn" prefWidth="75.0" text="Version" visible="false" />
                   <TableColumn fx:id="posCol" maxWidth="4000.0" prefWidth="75.0" text="Position" />
                   <TableColumn fx:id="mfiCol" maxWidth="3000.0" prefWidth="75.0" text="MFI" />
               </columns>

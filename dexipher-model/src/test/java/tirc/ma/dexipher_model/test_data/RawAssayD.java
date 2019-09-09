@@ -51,9 +51,9 @@ public class RawAssayD implements TestDataCreator {
 		
 		Assay assay = new Assay() ;
 		assay.setId( rawAssayId + "0" );
-		assay.setRawAssayId( assay.getRawAssayId() );
+		assay.setRawAssayId( rawAssay.getId() );
 		assay.setRawAssay(rawAssay);
-		assay.setAnalyzerType( EAnalyzerType.RAW_ASSAY );
+		assay.setAnalyzerType( EAnalyzerType.LAYOUT_KIT );
 		List<AssaySample> assaySamples = new ArrayList<AssaySample>() ;
 		assay.setAssaySamples(assaySamples);
 
@@ -62,6 +62,7 @@ public class RawAssayD implements TestDataCreator {
 		assaySample.setWellSN(1);
 		assaySample.setSampleDesc("a");
 		assaySample.addAssayWells( 0, 12 );
+		assaySample.setSpecimenId("a1");
 		assaySamples.add(assaySample) ;
 
 		assaySample = new AssaySample() ;
@@ -69,6 +70,7 @@ public class RawAssayD implements TestDataCreator {
 		assaySample.setWellSN(2);
 		assaySample.setSampleDesc("b");
 		assaySample.addAssayWells( 1, 13 );
+		assaySample.setSpecimenId("b1");
 		assaySamples.add(assaySample) ;
 
 		assaySample = new AssaySample() ;
@@ -76,6 +78,7 @@ public class RawAssayD implements TestDataCreator {
 		assaySample.setWellSN(3);
 		assaySample.setSampleDesc("c");
 		assaySample.addAssayWells( 5, 17 );
+		assaySample.setSpecimenId("c1");
 		assaySamples.add(assaySample) ;
 
 		assaySample = new AssaySample() ;
@@ -83,6 +86,7 @@ public class RawAssayD implements TestDataCreator {
 		assaySample.setWellSN(4);
 		assaySample.setSampleDesc("d");
 		assaySample.addAssayWells( 7, 19 );
+		assaySample.setSpecimenId("d1");
 		assaySamples.add(assaySample) ;
 		
 		assaySample = new AssaySample() ;
@@ -127,7 +131,7 @@ public class RawAssayD implements TestDataCreator {
 		//Set Kit A
 		Collection<Bead> beads = new ArrayList<Bead>() ;
 		// add bead four time
-		for(int i=0;i<4;i++) {
+		for(int i=0;i<5;i++) {
 			Bead bead = new Bead() ;
 			bead.setFrameIdx(10);
 			bead.setBeadIdx(beadIdx++);
@@ -137,6 +141,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -148,6 +153,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -159,6 +165,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -170,20 +177,38 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 		} 
 
 		rawAssayModel.updateAssayWell(session, rawAssayId, 0, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
 		rawAssayModel.updateAssayWell(session, rawAssayId, 2, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
-		rawAssayModel.updateAssayWell(session, rawAssayId, 4, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
 		rawAssayModel.updateAssayWell(session, rawAssayId, 12, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
 		rawAssayModel.updateAssayWell(session, rawAssayId, 14, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
+		
+		//4,16 是多重複組合，但bead code組成卻不同
+		rawAssayModel.updateAssayWell(session, rawAssayId, 4, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
+		
+		
+		for(int i=0;i<5;i++) {
+			Bead bead = new Bead() ;
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("450");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+		}
 		rawAssayModel.updateAssayWell(session, rawAssayId, 16, "upload beads", beads, EAssayWellStatus.RECOGNITION_SUCCESS, ERecognitionVersion.V6);
 		
 		//Set Kit B
 		beads = new ArrayList<Bead>() ;
 		// add bead four time
-		for(int i=0;i<4;i++) {
+		for(int i=0;i<5;i++) {
 			Bead bead = new Bead() ;
 			bead.setFrameIdx(10);
 			bead.setBeadIdx(beadIdx++);
@@ -193,6 +218,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -204,6 +230,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -215,6 +242,43 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("281");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("450");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("518");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 		} 
 		
@@ -226,7 +290,7 @@ public class RawAssayD implements TestDataCreator {
 		//Set Kit C
 		beads = new ArrayList<Bead>() ;
 		// add bead four time
-		for(int i=0;i<4;i++) {
+		for(int i=0;i<5;i++) {
 			Bead bead = new Bead() ;
 			bead.setFrameIdx(10);
 			bead.setBeadIdx(beadIdx++);
@@ -236,6 +300,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -247,6 +312,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -258,6 +324,55 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("48");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("268");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("151");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
+			beads.add(bead) ;
+			
+			bead = new Bead();
+			bead.setFrameIdx(10);
+			bead.setBeadIdx(beadIdx++);
+			bead.setBeadCode("844");
+			bead.setX(0);
+			bead.setY(0);
+			bead.setFl1(100);
+			bead.setFl2(32);
+			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 		} 
 		
@@ -269,7 +384,7 @@ public class RawAssayD implements TestDataCreator {
 		//Set UNKNOWN
 		beads = new ArrayList<Bead>() ;
 		// add bead four time
-		for(int i=0;i<4;i++) {
+		for(int i=0;i<5;i++) {
 			Bead bead = new Bead() ;
 			bead.setFrameIdx(10);
 			bead.setBeadIdx(beadIdx++);
@@ -279,6 +394,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -290,6 +406,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -301,6 +418,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 		} 
 		
@@ -310,7 +428,7 @@ public class RawAssayD implements TestDataCreator {
 		//Set V7 beads
 		beads = new ArrayList<Bead>() ;
 		// add bead four time
-		for(int i=0;i<4;i++) {
+		for(int i=0;i<5;i++) {
 			Bead bead = new Bead() ;
 			bead.setFrameIdx(10);
 			bead.setBeadIdx(beadIdx++);
@@ -320,6 +438,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -331,6 +450,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 			
 			bead = new Bead();
@@ -342,6 +462,7 @@ public class RawAssayD implements TestDataCreator {
 			bead.setFl1(100);
 			bead.setFl2(32);
 			bead.setFront(true);
+			bead.setDistance(1600);
 			beads.add(bead) ;
 		} 
 		

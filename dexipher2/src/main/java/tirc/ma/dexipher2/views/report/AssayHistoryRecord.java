@@ -1,16 +1,22 @@
 package tirc.ma.dexipher2.views.report;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
+import tirc.ma.dexipher2.tools.DateUtil;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayStatus;
 import tirc.ma.dexipher_model.EProtocolType;
@@ -24,7 +30,7 @@ public class AssayHistoryRecord {
 	private StringProperty	ProtocolName;
 	private StringProperty 	Owner;
 	private StringProperty 	Group;
-	private StringProperty CreateTime;
+	private ObjectProperty<LocalDateTime> createdTime;
 	
 	private String AssayID;
 	private String ProtocolID;
@@ -47,7 +53,7 @@ public class AssayHistoryRecord {
 		ProtocolName = new SimpleStringProperty("");
 		Owner = new SimpleStringProperty("");
 		Group = new SimpleStringProperty("");
-		CreateTime = new SimpleStringProperty("");
+		createdTime = new SimpleObjectProperty<LocalDateTime>();
 		
 		AssayID = new String();
 		ProtocolID = new String();
@@ -57,7 +63,7 @@ public class AssayHistoryRecord {
 		SelectChangeFlag = false;
 		registSelectChange();
 	}
-	
+	/****************************
 	public AssayHistoryRecord(String assay_name, int sn, String type, String protocol,
 			String owner, String group, String time,
 			String rawassayid, String protocolid) 
@@ -79,7 +85,7 @@ public class AssayHistoryRecord {
 		SelectChangeFlag = false;
 		registSelectChange();
 	}
-	
+	*********************************************/
 	public Boolean getSelected() {
 		return Selected.get();
 	}
@@ -149,15 +155,17 @@ public class AssayHistoryRecord {
 	public StringProperty GroupProperty() {
 		return Group;
 	}
-	
+	/*
 	public String getCreateTime() {
 		return CreateTime.get();
 	}
 	public void setCreateTime(String localDateTime) {
 		CreateTime.set(localDateTime);
 	}
-	public StringProperty CreateTimeProperty() {
-		return CreateTime;
+	*/
+	
+	public ObjectProperty<LocalDateTime> createdTimeProperty() {
+		return createdTime;
 	}
 	
 	public List<SelectedItem> getButtonSelectedList() {

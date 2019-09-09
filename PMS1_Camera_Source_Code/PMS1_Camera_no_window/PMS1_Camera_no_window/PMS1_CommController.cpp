@@ -225,6 +225,10 @@ void CommController::doSetReportFolderPath(std::string const& cmd_id, std::strin
 	if (b_need_return){
 		m_codec_utils->sendCmdIDWithErrorCode(iSender, cmd_id, ret);
 	}
+	if (PMS1_WellCenterDet* algo = dynamic_cast<PMS1_WellCenterDet*>(myController->getAlgorithm()))
+		algo->setImageShareWriter(m_imageShareWriter);
+	if (PMS1_AutoFocus* algo = dynamic_cast<PMS1_AutoFocus*>(myController->getAlgorithm()))
+		algo->setImageShareWriter(m_imageShareWriter);
 }
 
 void CommController::doChangeAlgo(std::string const& cmd_id, std::string const& cmd_payload){
@@ -394,6 +398,7 @@ void CommController::initWellCenterDet(std::string const& cmd_id, std::string co
 	if (PMS1_WellCenterDet* algo = dynamic_cast<PMS1_WellCenterDet*>(myController->getAlgorithm())){
 		algo->setCommController(this);
 		algo->setImageSaver(myController->getImageSaver());
+		algo->setImageShareWriter(m_imageShareWriter);
 		int iImgWidth, iImgHeight, iImgBit, iWellDiameter_Micrometer;
 		float fImage_MicrometerPerPixel, fMotor_MicrometerPerStep;
 		m_codec_utils->parseWellCenterDetInitParams(cmd_payload, iImgWidth, iImgHeight, iImgBit, iWellDiameter_Micrometer, fImage_MicrometerPerPixel, fMotor_MicrometerPerStep);

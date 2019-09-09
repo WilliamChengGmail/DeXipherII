@@ -33,7 +33,7 @@ public class RawAssay extends ValueObject {
 	private String softwareVersion ;
 	private String imageLibVersion ;
 	private String firmwareVersion ;
-
+	
 	private Map<Integer, RawAssayWell> wells ;
 
 	private int pauseCount = 0;
@@ -42,6 +42,7 @@ public class RawAssay extends ValueObject {
 	private EViewType viewType = EViewType.TWENTY_ONE_FRAME;
 	private int radius = 0;
 	private ECreateType createType = ECreateType.QUICK_READ;
+	private int expiredDay;
 	
 	public String getInstrumentModel() {
 		return instrumentModel;
@@ -224,5 +225,13 @@ public class RawAssay extends ValueObject {
 
 	public void setAssayTS(String assayTS) {
 		this.assayTS = assayTS;
+	}
+
+	public int getExpiredDay() {
+		return expiredDay;
+	}
+
+	public void setExpiredDay(int expiredDay) {
+		this.expiredDay = expiredDay;
 	}
 }

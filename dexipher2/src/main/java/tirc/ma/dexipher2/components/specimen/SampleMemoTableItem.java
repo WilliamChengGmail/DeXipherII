@@ -1,5 +1,6 @@
 package tirc.ma.dexipher2.components.specimen;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -9,7 +10,9 @@ import org.apache.poi.util.ArrayUtil;
 import com.graphhopper.jsprit.core.util.ArrayUtils;
 
 import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import tirc.ma.reader.Plate96Info;
@@ -20,7 +23,7 @@ public class SampleMemoTableItem {
 	private StringProperty wells = new SimpleStringProperty("");
 	private StringProperty desc = new SimpleStringProperty("");
 	private StringProperty patientname = new SimpleStringProperty("");
-	private StringProperty dayofbirth = new SimpleStringProperty("");
+	private ObjectProperty<LocalDate> dayofbirth = new SimpleObjectProperty<>();
 	private StringProperty cancertype = new SimpleStringProperty("");
 	private StringProperty specimentype = new SimpleStringProperty("");
 	//#360 -  dilution for RUO/MD quantitative
@@ -33,7 +36,7 @@ public class SampleMemoTableItem {
 	private String sampleId;
 	private String last_desc = "";
 	private String last_patientname = "";
-	private String last_dayofbirth = "";
+	private LocalDate last_dayofbirth;
 	private String last_cancertype = "";
 	private String last_specimentype = "";
 	//#360 -  dilution for RUO/MD quantitative
@@ -72,7 +75,7 @@ public class SampleMemoTableItem {
 		return patientname;
 	}
 	
-	public StringProperty dayofbirthProperty() {
+	public ObjectProperty<LocalDate> dayofbirthProperty() {
 		return dayofbirth;
 	}
 	
@@ -160,13 +163,14 @@ public class SampleMemoTableItem {
 	public void setParientName(String name) {
 		patientname.set(name);
 	}
-	
+	/*
 	public String getPatientDOB() {
 		return dayofbirth.get();
 	}
 	public void setPatientDOB(String date) {
 		dayofbirth.set(date);
 	}
+	*/
 	
 	public String getCancerType() {
 		return cancertype.get();

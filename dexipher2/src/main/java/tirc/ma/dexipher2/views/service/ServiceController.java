@@ -25,6 +25,7 @@ public class ServiceController extends WorkspaceController {
 	
     private ServiceBasicController basicController;
     private ServiceWellCenterController wellCenterController;
+    private FluorCheckController fluorCheckController;
     
     @FXML
 	private void initialize() {
@@ -48,6 +49,7 @@ public class ServiceController extends WorkspaceController {
 		tab.setContent(pane);
 		rootPane.getTabs().add(tab);
 		tab.getStyleClass().add("custom-tab-pane");
+		basicController.setWorkspaceController(this);
 		
 		// =================================
 		// Calib Tab
@@ -60,6 +62,19 @@ public class ServiceController extends WorkspaceController {
 		tab.setContent(pane);
 		rootPane.getTabs().add(tab);
 		tab.getStyleClass().add("custom-tab-pane");
+		
+		// =================================
+		// Fluorescence Tab
+		// =================================
+		fluorCheckController = UICoordinator.createFXController(FluorCheckController.FXML_PATH);
+		pane = fluorCheckController.getRootPane();
+		
+		tab = new Tab();
+		tab.setText("Fluorescence");
+		tab.setContent(pane);
+		rootPane.getTabs().add(tab);
+		tab.getStyleClass().add("custom-tab-pane");
+		
 	}
 
 	@Override

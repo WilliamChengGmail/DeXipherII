@@ -13,6 +13,7 @@ public class Calibration extends ValueObject {
 	private String creatorName ;
 	private String createdTS ;
 	private String lotId;
+	private String detail; 
 	
 	public String getId() {
 		return id;
@@ -73,5 +74,11 @@ public class Calibration extends ValueObject {
 	}
 	public void setLotId(String lotId) {
 		this.lotId = lotId;
+	}
+	public String getDetail() {
+		return detail;
+	}
+	public void setDetail(String detail) {
+		this.detail = detail;
 	}
 }

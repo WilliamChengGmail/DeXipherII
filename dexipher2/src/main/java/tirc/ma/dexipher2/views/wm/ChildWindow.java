@@ -50,6 +50,8 @@ public class ChildWindow extends StackPane {
 	
 	private Map<MarginRule, Double> marginRules = new HashMap<>();
 	
+	private IEventListener listener = null;
+	
 	public ChildWindow(Workspace workspace) {
 		super();
 		
@@ -233,8 +235,13 @@ public class ChildWindow extends StackPane {
 		
 	}
 	
+	public void setEventListener(IEventListener listener) {
+		this.listener = listener;
+	}
 	
-	
+	public  void sendEvent(Enum<?> event, Object msg) {
+		if (null != listener) listener.onNotify(event, msg);
+	}
 	
 	
 }

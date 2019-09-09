@@ -1,5 +1,6 @@
 package tirc.ma.dexipher2.views.wm;
 
+import java.awt.Insets;
 import java.io.IOException;
 import java.util.Optional;
 
@@ -13,6 +14,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 
@@ -23,12 +25,23 @@ public abstract class WorkspaceController extends Workspace{
 	private Tab	ownerTab = null;  //設定此controller附屬於哪個tab中
 	private TabPane childTabPane = new TabPane();
 	private Disposable d;
+	private boolean  bFirstSelected = false;
+	private WorkspaceController parentController;
 	
 	public void onCreated() {
 		logger.debug("{}({}) onCreated", this.getClass().getSimpleName(), this.getWorkspaceId().name());		
 	}
-
+	
+	public void onFirstSelected() {
+		logger.debug("{}({}) onFirstSelected", this.getClass().getSimpleName(), this.getWorkspaceId().name());				
+	}
+	
 	public void onSelected() {
+		if (!bFirstSelected) {
+			onFirstSelected();
+			bFirstSelected = true;
+		}
+		
 		logger.debug("{}({}) onSelected", this.getClass().getSimpleName(), this.getWorkspaceId().name());
 		childTabPane.getTabs().forEach(tab->{
 			if (tab.isSelected()) {
@@ -47,7 +60,7 @@ public abstract class WorkspaceController extends Workspace{
 	public void onClosed() {
 		logger.debug("{}({}) onClosed", this.getClass().getSimpleName(), this.getWorkspaceId().name());
 		
-		if (null != d && !d.isDisposed()) d.isDisposed();
+		if (null != d && !d.isDisposed()) d.dispose(); //fix bugs
 
 		childTabPane.getTabs().forEach(tab->{
 			WorkspaceController controller = getWorkspaceController(tab);
@@ -91,7 +104,16 @@ public abstract class WorkspaceController extends Workspace{
 	}	
 	public void addChildTab(Tab tab) {
 		childTabPane.getTabs().add(tab);
+		WorkspaceController childController = getWorkspaceController(tab);
+		if (null!=childController) {
+			childController.parentController = this;
+		}
 	}
+	
+	public WorkspaceController getParentController() {
+		return this.parentController;
+	}
+	
 	
 	public Tab findChildTab(WorkspaceID wsId) {
 		Optional<Tab> result = childTabPane.getTabs().stream()

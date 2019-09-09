@@ -1,7 +1,10 @@
 package tirc.ma.dexipher2.components.specimen;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -9,17 +12,23 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.reactivex.rxjavafx.observables.JavaFxObservable;
+import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TreeItem;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.Pane;
+import javafx.util.StringConverter;
 import javafx.util.converter.DoubleStringConverter;
+import javafx.util.converter.LocalDateStringConverter;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
@@ -29,25 +38,19 @@ import tirc.ma.dexipher2.components.table.EditCell;
 import tirc.ma.dexipher2.components.table.TableUtils;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.report.AssayHistoryRecord;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
+import tirc.ma.dexipher_model.EAssayWellType;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class SampleMemoTableController {
     
 	public static String FXML_PATH = "fxml/components/SampleMemoTable.fxml";
 	
 	private static final Logger logger = LoggerFactory.getLogger(SampleMemoTableController.class);
-	
-	//private ServerManager server = UICoordinator.getInstance().getServerManager();
-	
-	/*
-	ObservableList<String> canceritems = FXCollections.observableArrayList(
-			  "Bladder", "Bone", "Breast", "Central nervous system", "Colorectal", 
-			  "Esophageal", "Gastric", "Head and neck", "Hepatobiliary", "Kidney",
-			  "Leukemia", "Lymphoma", "Melanoma", "Neuroendocrine", "Non-small cell lung",
-			  "Ovarian", "Pancreatic", "Prostate", "Soft tissue sarcoma/GIST", "Thymic",
-			  "Thyroid", "Unknown");
-	*/
+		
 	ObservableList<String> cancerItems = FXCollections.observableArrayList();
 	
 	private ObservableList<SampleMemoTableItem> sampleMemoItems = FXCollections.observableArrayList(
@@ -60,7 +63,8 @@ public class SampleMemoTableController {
 	    			item.dilutionProperty()   //#360 -  dilution for RUO/MD quantitative
 	    			}
 	    );
-	    
+	private SortedList<SampleMemoTableItem> sortedData;  
+			
 	private Pane rootPane = null;
 	
 	@FXML
@@ -79,7 +83,7 @@ public class SampleMemoTableController {
     private TableColumn<SampleMemoTableItem, String> tbcolPatName;
     
     @FXML
-    private TableColumn<SampleMemoTableItem, String> tbcolDOB;
+    private TableColumn<SampleMemoTableItem, LocalDate> tbcolDOB;
     
     @FXML
     private TableColumn<SampleMemoTableItem, String> tbcolCancerType;
@@ -91,9 +95,42 @@ public class SampleMemoTableController {
     @FXML
     private TableColumn<SampleMemoTableItem, Double> dilutionTableColumn;
     
+    private static StringConverter localDateStringConverter =  new LocalDateStringConverter(DeXipherSettings.getInstance().getDateFormatter(), null);
+        
+    private final Comparator<SampleMemoTableItem> default_cmp = (item1, item2) -> {
+		
+		final List<String> typeOrderDef = Arrays.asList(
+				EAssayWellType.SAMPLE.name(),
+				EAssayWellType.STANDARD.name(),
+				EAssayWellType.CONTROL.name(),
+				EAssayWellType.POS_CTRL.name(),
+				EAssayWellType.NEG_CTRL.name(),
+				EAssayWellType.RAW.name());
+
+		int cmp = 0;
+				
+		// compare sample type
+		int type1 = typeOrderDef.indexOf(item1.getPrefix());
+		int type2 = typeOrderDef.indexOf(item1.getPrefix());
+		cmp = type1 - type2;
+		if (0!=cmp) return cmp;
+		
+		// compare sample sn
+		int sn1 = item1.getSn();
+		int sn2 = item2.getSn();
+		cmp = sn1 - sn2;
+		if (0!=cmp) return cmp;
+				
+		return 0;    	
+    };
+    
     @FXML
 	private void initialize() {
 		init_tbSample();
+		//#534 - IntelliPlex /New Assay - 表格內容目前為靠左，改為置中
+		tbSample.getStyleClass().add("sample-desc-table");
+
+		
 	}
 
     public static SampleMemoTableController create() {
@@ -127,7 +164,11 @@ public class SampleMemoTableController {
 		
 		//
 		tbSample.setPlaceholder(new Label(""));
-		tbSample.setItems(sampleMemoItems);
+		
+		//set default sorter 
+		sortedData = new SortedList<>(sampleMemoItems);
+		sortedData.setComparator(default_cmp);		
+		tbSample.setItems(sortedData);		
 		
 		tbSample.setEditable(true);
 		
@@ -138,7 +179,8 @@ public class SampleMemoTableController {
 		tbcolPatName.setCellValueFactory(v->v.getValue().patientnameProperty());
 		tbcolPatName.setCellFactory(column-> EditCell.createStringEditCell());
 		tbcolDOB.setCellValueFactory(v->v.getValue().dayofbirthProperty());
-		tbcolDOB.setCellFactory(column-> DatePickerCell.createDatePickerCell());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		tbcolDOB.setCellFactory(column-> DatePickerCell.createLocalDatePickerCell(localDateStringConverter, DeXipherSettings.getInstance().getDateFormatter()));
 		tbcolCancerType.setCellValueFactory(v->v.getValue().cancertypeProperty());
 		tbcolCancerType.setCellFactory(column-> ComboxCell.createStringComboxCell(cancerItems));
 		tbcolSpecimenType.setCellValueFactory(v->v.getValue().specimenProperty());
@@ -171,7 +213,18 @@ public class SampleMemoTableController {
 		tbcolCancerType.textProperty().bind(I18N.createStringBinding("run.sample_table_cancer_type"));
 		dilutionTableColumn.textProperty().bind(I18N.createStringBinding("run.sample_table_col_dilution"));
 		
-		
+		//register sort behavior
+		tbSample.setOnSort(event -> {
+			sortedData.comparatorProperty().unbind();
+			
+			if (tbSample.getSortOrder().size()==0) {
+				sortedData.setComparator(default_cmp);
+				tbSample.setSortPolicy(param -> true);
+			} else {
+	            // sorting on column defined, use comparator from table
+	            sortedData.comparatorProperty().bind(tbSample.comparatorProperty());
+			}
+		});		
 	}
 	
 	// Public Function
@@ -260,7 +313,14 @@ public class SampleMemoTableController {
 		sampleMemo.setSpecimenID(Objects.toString(sample.getSpecimenId(), ""));
 		sampleMemo.setCancerType(Objects.toString(sample.getCancerType(),""));
 		sampleMemo.setParientName(Objects.toString(sample.getPatientName(),""));
-		sampleMemo.setPatientDOB(Objects.toString(sample.getPatientDOB(),""));
+		
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		try {
+			sampleMemo.dayofbirthProperty().set(ObjectConverter.convert(sample.getPatientDOB(), LocalDate.class));
+		} catch (Exception ex) {
+			sampleMemo.dayofbirthProperty().set(null);
+		}
+		
 		//#360 -  dilution for RUO/MD quantitative
 		sampleMemo.setDilution(sample.getDilution());
 		
@@ -308,7 +368,14 @@ public class SampleMemoTableController {
 		sampleMemo.setSpecimenID(Objects.toString(sample.getSpecimenId(), ""));
 		sampleMemo.setCancerType(Objects.toString(sample.getCancerType(),""));
 		sampleMemo.setParientName(Objects.toString(sample.getPatientName(),""));
-		sampleMemo.setPatientDOB(Objects.toString(sample.getPatientDOB(),""));
+		
+		//sampleMemo.setPatientDOB(Objects.toString(sample.getPatientDOB(),""));		
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		try {
+			sampleMemo.dayofbirthProperty().set(ObjectConverter.convert(sample.getPatientDOB(), LocalDate.class));
+		} catch (Exception ex) {
+			sampleMemo.dayofbirthProperty().set(null);
+		}
 
 		sampleMemo.setSampleId(sample.getId());
 		
@@ -378,4 +445,14 @@ public class SampleMemoTableController {
 	public void setDilutionColumnVisible(boolean visible) {
 		this.dilutionTableColumn.setVisible(visible);
 	}
+	
+	//#481 - [CR20190417-2.10.4]  新增 Activate Portal Service欄位
+	public void setCompactMode(boolean bCompact) {
+		tbcolPatName.setVisible(!bCompact);
+	    tbcolDOB.setVisible(!bCompact);
+	    tbcolCancerType.setVisible(!bCompact);
+	    dilutionTableColumn.setVisible(!bCompact);
+	}
+	
+	
 }

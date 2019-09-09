@@ -1,10 +1,13 @@
 package tirc.ma.dexipher2.views.panel;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import tirc.ma.dexipher_model.EPanelStatus;
@@ -13,7 +16,7 @@ public class PanelRecord {
 
 	private BooleanProperty Selected;
 	private StringProperty 	Name;
-	private StringProperty  CreateTime;
+	private ObjectProperty<LocalDateTime>  createdTime;
 	private StringProperty  Description;
 	private StringProperty  Status_info;
 	
@@ -25,7 +28,7 @@ public class PanelRecord {
 		Selected = new SimpleBooleanProperty(false);
 		
 		Name = new SimpleStringProperty("");
-		CreateTime = new SimpleStringProperty("");
+		createdTime = new SimpleObjectProperty<LocalDateTime>();
 		Description = new SimpleStringProperty("");
 		Status_info = new SimpleStringProperty("");
 		
@@ -55,15 +58,16 @@ public class PanelRecord {
 	public StringProperty NameProperty() {
 		return Name;
 	}
-	
+	/*
 	public String getCreateTime() {
-		return CreateTime.get();
+		return createdTime.get();
 	}
 	public void setCreateTime(String localDateTime) {
-		CreateTime.set(localDateTime);
+		createdTime.set(localDateTime);
 	}
-	public StringProperty CreateTimeProperty() {
-		return CreateTime;
+	*/
+	public ObjectProperty<LocalDateTime> createdTimeProperty() {
+		return createdTime;
 	}
 	
 	public String getDescription() {

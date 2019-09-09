@@ -36,11 +36,13 @@ import javafx.scene.shape.Rectangle;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EFrameType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
+import tirc.ma.modules.reader.camera.intf.BeadInfo;
 import tirc.ma.reader.CalibrationParameter;
 
 public class PictureDetailController implements IChildWindowContent {
@@ -122,6 +124,18 @@ public class PictureDetailController implements IChildWindowContent {
 				
 	}
 	
+	private BeadInfoWrapper createBeadInfoWrapper(BeadInfo bead) {
+    	BeadInfoWrapper wrapper = new BeadInfoWrapper();
+    	wrapper.setPiCode(String.valueOf(bead.getId()));
+    	wrapper.setCx(bead.getCx());
+    	wrapper.setCy(bead.getCy());
+    	wrapper.setPos(bead.getPos());    	
+		Rectangle mark = wrapper.getMark();
+		frameImagePane.getChildren().add(mark);				
+		registerAction_beadInfoWrapper(wrapper);					
+		return wrapper;
+	}
+	
 	private BeadInfoWrapper createBeadInfoWrapper(Bead bead, CalibrationParameter calibParam, ERecognitionVersion wellVersion) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 
@@ -149,6 +163,20 @@ public class PictureDetailController implements IChildWindowContent {
 		
 		return wrapper;
 	}
+	
+
+	public void setFrameData(Image image, List<BeadInfo> beadData) {
+		brImageButton.setDisable(true);
+		fluImage1Button.setDisable(true); 
+	    fluImage2Button.setDisable(true);
+	    this.frameImageView.setImage(image);
+	    
+	    for (BeadInfo bead: beadData) {
+	    	BeadInfoWrapper beadWrapper = createBeadInfoWrapper(bead);
+	    	beadWrapperList.add(beadWrapper);
+	    }
+	}
+		
 	
 	public void setFrameData(String rawAssayId, int wellIdx, int frameIdx, CalibrationParameter calibParam, ERecognitionVersion wellVersion, Map<String, List<Bead>> beadData) {
 		this.rawAssayId = rawAssayId;
@@ -297,7 +325,10 @@ public class PictureDetailController implements IChildWindowContent {
 			} else {
 				is = server.getFrameImage(rawAssayId, wellIdx, frameIdx, EFrameType.WL);
 			}
-			if (null != is) frameImageView.setImage( new Image(is));			
+			if (null != is) {
+				frameImageView.setImage( new Image(is));
+				is.close(); //bug fix - stream should be closed
+			}
 		});
 	}
 	
@@ -390,10 +421,9 @@ public class PictureDetailController implements IChildWindowContent {
 	//====================================================	
 	private Workspace workspace;
         
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+	//@Override
+	//public void setWorkspace(Workspace workspace) {
+	//}
 
 	@Override
 	public Node getContentNode() {
@@ -401,9 +431,8 @@ public class PictureDetailController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;		
 	}
 
 	@Override

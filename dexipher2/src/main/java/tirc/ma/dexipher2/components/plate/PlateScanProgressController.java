@@ -96,13 +96,13 @@ public class PlateScanProgressController {
 		this.totalWellNum = totalWellNum;
 		
 		topText1.setText("");
-		topText1.setAlignment(Pos.CENTER_LEFT);
+		//topText1.setAlignment(Pos.CENTER_LEFT);
 		topText2.setText(MessageFormat.format("0/{0}", totalWellNum));
-		topText2.setAlignment(Pos.CENTER_RIGHT);
+		//topText2.setAlignment(Pos.CENTER_RIGHT);
 		bottomText1.setText(I18N.get("progress.time_left","00:00:00"));
-		bottomText1.setAlignment(Pos.CENTER_LEFT);
+		//bottomText1.setAlignment(Pos.CENTER_LEFT);
 		bottomText2.setText(I18N.get("progress.time_elapsed","00:00:00"));
-		bottomText2.setAlignment(Pos.CENTER_RIGHT);
+		//bottomText2.setAlignment(Pos.CENTER_RIGHT);
 	}
 	
 	public void startTimer() {

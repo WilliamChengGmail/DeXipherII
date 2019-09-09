@@ -3,6 +3,7 @@ package tirc.ma.dexipher2.views.quickread;
 import java.io.IOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,10 +40,13 @@ import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.report.AssayHistoryRecord;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.AssayAbstract;
 import tirc.ma.dexipher_model.EAnalyzerType;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class QuickRead_SameAsController implements IChildWindowContent {
 
@@ -50,7 +54,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
 	
 	private static final Logger logger = LoggerFactory.getLogger(QuickRead_SameAsController.class);
 	
-	private QuickReadController parent_Controller;
+	//private QuickReadController parent_Controller;
 
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
@@ -108,7 +112,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     private TableColumn<AssayHistoryRecord, String> tc_group;
 
     @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_createdtime;
+    private TableColumn<AssayHistoryRecord, LocalDateTime> tc_createdtime;
 
     @FXML
     private GridPane gp_filter;
@@ -231,7 +235,8 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     	dp_dateto.pseudoClassStateChanged(errorCss, false);
     	
     	dp_datefrom.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -253,7 +258,8 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     	});
     	
     	dp_dateto.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -293,7 +299,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     	tc_protocol.setCellValueFactory(cellData -> cellData.getValue().ProtocolNameProperty());
     	tc_owner.setCellValueFactory(cellData -> cellData.getValue().OwnerProperty());
     	tc_group.setCellValueFactory(cellData -> cellData.getValue().GroupProperty());
-    	tc_createdtime.setCellValueFactory(cellData -> cellData.getValue().CreateTimeProperty());
+    	tc_createdtime.setCellValueFactory(cellData -> cellData.getValue().createdTimeProperty());
 
     	//
     	tc_selected.setCellValueFactory(cellData -> cellData.getValue().SelectedProperty());
@@ -362,7 +368,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     		for(int index=0;index<AssayRecord.size();index++) {
     			if(AssayRecord.get(index).getSelected()) {
     				if(AssayRecord.get(index).getAnalyzerType() == EAnalyzerType.RAW_ASSAY) {
-    					parent_Controller.setSameAsRawAssay(AssayRecord.get(index).getAssayID());
+    					//parent_Controller.setSameAsRawAssay(AssayRecord.get(index).getAssayID());
     					flag = true;
     				}
     				else {
@@ -378,7 +384,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
         				if(AssayRecord.get(index).getAnalyzerType() != EAnalyzerType.RAW_ASSAY) {
         					List<AssayAbstract> list_tmp = server.getAssayAbstracts(AssayRecord.get(index).getAssayName(), null, null, EAnalyzerType.RAW_ASSAY, null, null, null);
         					if((list_tmp!=null) && (list_tmp.size()!=0)) {
-        						parent_Controller.setSameAsRawAssay(list_tmp.get(0).getAssayID());
+        						//parent_Controller.setSameAsRawAssay(list_tmp.get(0).getAssayID());
         					}
         					break;
         				}
@@ -386,7 +392,7 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     			}
     		}
 
-    		parent_Controller.setSubAssays(subAssays);
+    		//parent_Controller.setSubAssays(subAssays);
     		workspace.removeChildWindow(this);
 		})
 		.subscribe();
@@ -533,7 +539,11 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     	data.setTypeDesc(AssayConvUtil.getAnalyzerTypeName(info.getAnalyzerType()));
     	data.setOwner(info.getOwner());
     	data.setGroup(info.getDataGroup());
-    	data.setCreateTime(info.getCreatedTS());
+    	//data.setCreatedTime(info.getCreatedTS());
+    	
+    	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	data.createdTimeProperty().set(ObjectConverter.convert(info.getCreatedTS(), LocalDateTime.class));
+    	    	
 
     	data.setAssayID(info.getAssayID());
     	data.setAnalyzerType(info.getAnalyzerType());
@@ -608,19 +618,19 @@ public class QuickRead_SameAsController implements IChildWindowContent {
     }
     
     //
-    public void setParentController(QuickReadController parentCtrl) {
-    	parent_Controller = parentCtrl;
-    }
+   // public void setParentController(QuickReadController parentCtrl) {
+    	//parent_Controller = parentCtrl;
+  //  }
 
     //====================================================
   	//
   	// implement IChildWindowContent interface
   	//
   	//====================================================	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -628,9 +638,8 @@ public class QuickRead_SameAsController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
 	}
 
 	@Override

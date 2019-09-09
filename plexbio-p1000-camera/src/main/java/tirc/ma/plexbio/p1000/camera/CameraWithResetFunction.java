@@ -58,36 +58,48 @@ public class CameraWithResetFunction extends Camera {
 		return ret;
 	}
 	
-//	private int doSWReset(){
-//		if(cameraProcessController == null)
-//			return CAMERA_SW_RESET_FAIL;
-//		
-//		cameraProcessController.shutdown();
-//		try {
-//			Thread.sleep(CAMERA_SW_RESET_INTERVAL);
-//		} catch (InterruptedException e) {
-//			e.printStackTrace();
-//		}
-//		cameraProcessController.open();
-//		return SUCCESS;
-//	}
+	private int doSWReset(){
+		if(cameraProcessController == null)
+			return CAMERA_SW_RESET_FAIL;
+		
+		cameraProcessController.shutdown();
+		try {
+			Thread.sleep(CAMERA_SW_RESET_INTERVAL);
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+		}
+		cameraProcessController.open();
+		return SUCCESS;
+	}
 	
 	private int doResetVimba(){
 		return super.resetCamera();
 	}
 	
-//	private int waitForResetDone(int timeout){
-//		long startTime = System.currentTimeMillis();	
-//		while(!this.b_camera_initial_done){
-//			if ( System.currentTimeMillis() - startTime >= timeout) return TIMEOUT_EXCEPTION;
-//			try {
-//				Thread.sleep(100);
-//			} catch (InterruptedException e) {
-//				e.printStackTrace();
-//			}
-//		}
-//		return SUCCESS;
-//	}
+	private int waitForResetDone(int timeout){
+		long startTime = System.currentTimeMillis();	
+		while(!this.b_camera_initial_done){
+			if ( System.currentTimeMillis() - startTime >= timeout) return TIMEOUT_EXCEPTION;
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+		return SUCCESS;
+	}
+	
+	public int doSoftWareResetCamera() {
+		b_doing_reset = true;
+		b_camera_initial_done = false;
+		int ret = doSWReset();
+		if(checkError(ret)) return ret;
+		
+		ret = waitForResetDone(CAMERA_SW_RESET_TIMEOUT);
+		if(checkError(ret)) return ret;
+		b_doing_reset = false;
+		return SUCCESS;
+	}
 	
 	private int reloadConfig(Map<String, String> configs){
 		super.cleanFeatureValueCache();

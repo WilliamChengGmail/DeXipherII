@@ -18,9 +18,11 @@ import tirc.ma.plexbio.p1000.camera.cmd.CameraAfterSetFeatureValueDone;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraCaptureTest;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraChangeAlgo;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraCloseAlgoView;
+import tirc.ma.plexbio.p1000.camera.cmd.CameraDisableShareMemory;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraDoAutoFocus;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraDoFluRecog;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraDoWhiteRecog;
+import tirc.ma.plexbio.p1000.camera.cmd.CameraEnableShareMemory;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraExitAutoFocus;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraExitBetterId;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraExitWellCenterDet;
@@ -54,6 +56,8 @@ import tirc.ma.plexbio.p1000.camera.cmd.CameraStartNonStop;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraStartPreview;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraStopNonStop;
 import tirc.ma.plexbio.p1000.camera.cmd.CameraStopPreview;
+import tirc.memoryshare.MemoryShareJNI;
+import tirc.memoryshare.ImageMemoryReader;
 
 public class Camera extends PeripheralObject implements IOnlineListener {
 	public static int RESOLUTION_WIDTH = 1388;
@@ -113,6 +117,10 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 	protected boolean b_previewing = false;
 	protected boolean b_is_CameraWithResetFunction = false;
 	// end of "for camera reset"
+	
+	// "for memory share"
+	private boolean b_mem_share = true;
+	// end of "for memory share"
 	
 	public class BoundLimitInfo{
 		public int lowerBoundFocusValue = -9999;
@@ -174,7 +182,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setCameraShootFolder.setBlockMode(blockMode);
 		int ret = commDisp.send(setCameraShootFolder);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -222,7 +230,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setFeatureValue.setBlockMode(blockMode);
 		int ret = commDisp.send(setFeatureValue);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -262,7 +270,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setFeatureValue.setBlockMode(blockMode);
 		int ret = commDisp.send(setFeatureValue);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -288,7 +296,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		prepareToSetFeatureValue.setBlockMode(blockMode);
 		int ret = commDisp.send(prepareToSetFeatureValue);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -311,7 +319,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		afterSetFeatureValueDown.setBlockMode(blockMode);
 		int ret = commDisp.send(afterSetFeatureValueDown);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -342,7 +350,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setFocusRegion.setBlockMode(blockMode);
 		int ret = commDisp.send(setFocusRegion);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -451,7 +459,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		cameraShootTest.setBlockMode(BlockMode.Block);
 		int ret = commDisp.send(cameraShootTest);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -473,7 +481,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraShootCmd cameraShoot = new CameraShootCmd();
 		int ret = commDisp.send(cameraShoot);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -497,7 +505,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraGetEdgeValueCmd getEdgeValueCmd = new CameraGetEdgeValueCmd();
 		int ret = commDisp.send(getEdgeValueCmd);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -517,7 +525,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setFocusAndGetEdgeValueCmd.setFocusValue(focusValue);
 		int ret = commDisp.send(setFocusAndGetEdgeValueCmd);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -537,7 +545,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraGetFocusLimitCmd getFocusLimit = new CameraGetFocusLimitCmd();
 		int ret = commDisp.send(getFocusLimit);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -557,7 +565,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		resetCamera.setBlockMode(BlockMode.Block);
 		int ret = commDisp.send(resetCamera);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -579,7 +587,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		startPreview.setBlockMode(BlockMode.Block);
 		int ret = commDisp.send(startPreview);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -603,7 +611,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		stopPreview.setBlockMode(BlockMode.Block);
 		int ret = commDisp.send(stopPreview);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -627,7 +635,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		changeAlgo.setAlgoName(algoName);
 		int ret = commDisp.send(changeAlgo);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -646,7 +654,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraStartNonStop cameraStartNonStop = new CameraStartNonStop();
 		int ret = commDisp.send(cameraStartNonStop);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -665,7 +673,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraStopNonStop cameraStopNonStop = new CameraStopNonStop();
 		int ret = commDisp.send(cameraStopNonStop);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -684,7 +692,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraCloseAlgoView cameraCloseAlgoView = new CameraCloseAlgoView();
 		int ret = commDisp.send(cameraCloseAlgoView);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -703,7 +711,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraOpenAlgoView cameraOpenAlgoView = new CameraOpenAlgoView();
 		int ret = commDisp.send(cameraOpenAlgoView);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -725,7 +733,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			CameraGetImgMaxCmd getImgMax = new CameraGetImgMaxCmd();
 			int ret = commDisp.send(getImgMax);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				this.setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -753,7 +761,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			cameraAbortShoot.setBlockMode(BlockMode.Block);
 			int ret = commDisp.send(cameraAbortShoot);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -779,7 +787,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraGetFocusCmd getFocus = new CameraGetFocusCmd();
 		int ret = commDisp.send(getFocus);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -816,7 +824,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		initAutoFocus.setiMotorMinMoveStep(iMotorMinMoveStep);
 		int ret = commDisp.send(initAutoFocus);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -835,7 +843,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraExitAutoFocus exitAutoFocus = new CameraExitAutoFocus();
 		int ret = commDisp.send(exitAutoFocus);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -854,7 +862,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraGetNextMotorZPos getNextMotorZPos = new CameraGetNextMotorZPos();
 		int ret = commDisp.send(getNextMotorZPos);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -874,7 +882,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		doAutoFocus.setiCurrMotorZPos(currMotorZPos);
 		int ret = commDisp.send(doAutoFocus);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -896,7 +904,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			initBetterId.setiImgHeight(iImgHeight);
 			int ret = commDisp.send(initBetterId);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -915,7 +923,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			CameraExitBetterId exitBetterId = new CameraExitBetterId();
 			int ret = commDisp.send(exitBetterId);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -935,7 +943,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			setBetterIdMode.setEngineType(type);
 			int ret = commDisp.send(setBetterIdMode);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -970,7 +978,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			doWhiteRecog.setImageBits(imageBits);
 			int ret = commDisp.send(doWhiteRecog);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -992,7 +1000,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			doFluRecog.setImagePath(imagePath);;
 			int ret = commDisp.send(doFluRecog);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -1011,7 +1019,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			CameraQueryBetterIdResult cameraQueryBetterIdResult = new CameraQueryBetterIdResult();
 			int ret = commDisp.send(cameraQueryBetterIdResult);
 			if(ret != SUCCESS){
-				logger.trace("zmq has problem! errorCode:" + ret);
+				logger.error("zmq has problem! errorCode:" + ret);
 				setState(E_STATE.READY);
 				return CAMERA_COMM_FAIL;
 			}
@@ -1062,7 +1070,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		wellCenterDet.setfMotor_MicrometerPerStep(fMotor_MicrometerPerStep);
 		int ret = commDisp.send(wellCenterDet);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -1081,7 +1089,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraExitWellCenterDet exitWellCenterDet = new CameraExitWellCenterDet();
 		int ret = commDisp.send(exitWellCenterDet);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -1102,7 +1110,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setInitialCenterPos.setiCenterMotorPosY(iCenterMotorPosY);
 		int ret = commDisp.send(setInitialCenterPos);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -1125,7 +1133,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		setSequenceInput.setNeed_save_img(bNeedSave);
 		int ret = commDisp.send(setSequenceInput);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -1144,7 +1152,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraOutputWellCenterOffset outputWellCenterOffset = new CameraOutputWellCenterOffset();
 		int ret = commDisp.send(outputWellCenterOffset);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return CAMERA_COMM_FAIL;
 		}
@@ -1165,7 +1173,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraShutdown shutDown = new CameraShutdown();
 		int ret = commDisp.send(shutDown);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return ret;
 		}
@@ -1181,11 +1189,52 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		CameraInit initCmd = new CameraInit();
 		int ret = commDisp.send(initCmd);
 		if(ret != SUCCESS){
-			logger.trace("zmq has problem! errorCode:" + ret);
+			logger.error("zmq has problem! errorCode:" + ret);
 			setState(E_STATE.READY);
 			return ret;
 		}
 		setState(E_STATE.READY);
+		return this.getErrorCode();
+	}
+	
+	public synchronized int enableShareMemory(int width, int height, String name){
+		if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
+		if (!isCameraSystemOnline()) return CAMERA_OFF_LINE;
+		initExecution(SUCCESS);
+		
+		CameraEnableShareMemory cmd = new CameraEnableShareMemory();
+		cmd.setImgWidth(width);
+		cmd.setImgHeight(height);
+		cmd.setMemName(name);
+		int ret = commDisp.send(cmd);
+		if(ret != SUCCESS){
+			logger.trace("zmq has problem! errorCode:" + ret);
+			setState(E_STATE.READY);
+			return CAMERA_COMM_FAIL;
+		}
+		
+		waitForReady(1000, null); // 如果 timeout 則狀態會保持在BUSY
+		if(getState() == E_STATE.BUSY)
+			return TIMEOUT_EXCEPTION;
+		return this.getErrorCode();
+	}
+	
+	public synchronized int disableShareMemory(){
+		if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
+		if (!isCameraSystemOnline()) return CAMERA_OFF_LINE;
+		initExecution(SUCCESS);
+		
+		CameraDisableShareMemory cmd = new CameraDisableShareMemory();
+		int ret = commDisp.send(cmd);
+		if(ret != SUCCESS){
+			logger.trace("zmq has problem! errorCode:" + ret);
+			setState(E_STATE.READY);
+			return CAMERA_COMM_FAIL;
+		}
+		
+		waitForReady(1000, null); // 如果 timeout 則狀態會保持在BUSY
+		if(getState() == E_STATE.BUSY)
+			return TIMEOUT_EXCEPTION;
 		return this.getErrorCode();
 	}
 	
@@ -1267,7 +1316,7 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 	public void onReceive(Command command) {
 		keepAliveReceiver.reset();
 		if(!(command instanceof CameraKeepAlive)) //不顯示keepalive
-			logger.debug("onReceive:" + command.attributeDump());
+			logger.info("onReceive:" + command.attributeDump());
 		else{
 			logger.trace("***onReceive:" + command.attributeDump());
 			checkCameraStatus((CameraKeepAlive)command);
@@ -1388,6 +1437,8 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 			this.iCenterMotorOffsetX = outputWellCenterOffset.getiCenterMotorOffsetX();
 			this.iCenterMotorOffsetY = outputWellCenterOffset.getiCenterMotorOffsetY();
 			this.finishExecution(outputWellCenterOffset.getErrorCode());
+		}else if(command instanceof CameraEnableShareMemory) {
+			this.finishExecution(((CameraEnableShareMemory)command).getErrorCode());
 		}
 	}
 
@@ -1400,11 +1451,31 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 	public void online() { // for camera_system
 		if(cameraProcessController != null)
 			cameraProcessController.setCameraSystemStatus(true);
+		if(b_mem_share) {
+			new Thread() {
+				public void run() {
+					logger.trace("enable c++ share memory");
+					int ret = enableShareMemory(694, 519, "pms1_preview_mem");
+					if(ret == Camera.SUCCESS) {
+						logger.trace("start open file mapping");
+						ImageMemoryReader.getInstance().openFileMapping(694, 519, "pms1_preview_mem");
+						ImageMemoryReader.getInstance().startMonitor();
+					}else {
+						logger.trace("enable c++ share memory failed! errcode: {}", ret);
+					}
+				}
+			}.start();
+		}
 	}
 
 	@Override
 	public void offline() { // for camera_system
+		camera_offline();
 		b_is_camera_online = false;
+		if(b_mem_share) {
+			logger.trace("deinit file mapping");
+			ImageMemoryReader.getInstance().deinit();
+		}
 		if(cameraProcessController != null)
 			cameraProcessController.setCameraSystemStatus(false);
 	} 

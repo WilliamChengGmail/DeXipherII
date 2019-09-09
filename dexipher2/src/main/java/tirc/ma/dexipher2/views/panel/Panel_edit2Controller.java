@@ -38,6 +38,7 @@ import tirc.ma.dexipher2.components.table.ComboxCell;
 import tirc.ma.dexipher2.components.table.EditCell;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.EBeadType;
@@ -433,13 +434,13 @@ public class Panel_edit2Controller implements IChildWindowContent {
   	// implement IChildWindowContent interface
   	//
   	//====================================================	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-		
-		//
-		UpdatePiMaskNameList();
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//		
+//		//
+//		UpdatePiMaskNameList();
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -447,9 +448,9 @@ public class Panel_edit2Controller implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
+		UpdatePiMaskNameList();
 	}
 
 	@Override

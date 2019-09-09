@@ -91,7 +91,7 @@ GrantRole2Privilege ADMIN,F_UserManager_View
 GrantRole2Privilege ADMIN,F_User_ChangePasswd
 GrantRole2Privilege ADMIN,F_User_Apply
 GrantRole2Privilege ADMIN,F_ENC_Import
-GrantRole2Privilege ADMIN,F_PiCodeMark_Import
+#GrantRole2Privilege ADMIN,F_PiCodeMark_Import
 GrantRole2Privilege ADMIN,F_DataTransfer_Transfer
 #GrantRole2Privilege ADMIN,F_Plexbio_Apply
 GrantRole2Privilege ADMIN,F_About_View
@@ -142,7 +142,7 @@ GrantRole2Privilege MANAGER,F_SystemSetting_Apply
 GrantRole2Privilege MANAGER,F_User_ChangePasswd
 GrantRole2Privilege MANAGER,F_User_Apply
 GrantRole2Privilege MANAGER,F_ENC_Import
-GrantRole2Privilege MANAGER,F_PiCodeMark_Import
+#GrantRole2Privilege MANAGER,F_PiCodeMark_Import
 #GrantRole2Privilege MANAGER,F_DataTransfer_Transfer
 #GrantRole2Privilege MANAGER,F_Plexbio_Apply
 GrantRole2Privilege MANAGER,F_About_View
@@ -193,7 +193,7 @@ GrantRole2Privilege USER,F_SystemSetting_Apply
 GrantRole2Privilege USER,F_User_ChangePasswd
 GrantRole2Privilege USER,F_User_Apply
 GrantRole2Privilege USER,F_ENC_Import
-GrantRole2Privilege USER,F_PiCodeMark_Import
+#GrantRole2Privilege USER,F_PiCodeMark_Import
 #GrantRole2Privilege USER,F_DataTransfer_Transfer
 #GrantRole2Privilege USER,F_Plexbio_Apply
 GrantRole2Privilege USER,F_About_View

@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import io.reactivex.Observable;
 import tirc.authority.DataObject;
 import tirc.authority.Session;
+import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.panel.PanelInfo;
 import tirc.ma.dexipher_model.AccountModel;
 import tirc.ma.dexipher_model.Assay;
@@ -70,6 +71,10 @@ import tirc.ma.modules.reader.camera.intf.BeadVersionEnum;
 public class ServerManager {
 	private static final Logger logger = LoggerFactory.getLogger(ServerManager.class);
 
+    public static String CONST_ALL_DATA_GROUP = "ALLDATA";
+    public static String CONST_USER_ROLE_NAME = "USER";
+    public static String CONST_ADMIN_ROLE_NAME = "ADMIN";
+	
 	@Autowired
 	private AccountModel accountModel;
 	@Autowired
@@ -129,24 +134,12 @@ public class ServerManager {
 		return accountModel.findAllRoles(loginUserSession);
 	}
 
-	public Boolean createUser(User user_data) {
-		try {
-			accountModel.createUser(loginUserSession, user_data);
-			return true;
-		}
-		catch(Exception e) {
-			return false;
-		}
+	public void createUser(User user_data) {
+		accountModel.createUser(loginUserSession, user_data);
 	}
 
-	public Boolean updateUser(User user_data) {
-		try {
-			accountModel.updateUser(loginUserSession, user_data);
-			return true;
-		}
-		catch(Exception e) {
-			return false;
-		}
+	public void updateUser(User user_data) {
+		accountModel.updateUser(loginUserSession, user_data);
 	}
 
 	public void removeUser(String user_id) {
@@ -232,6 +225,10 @@ public class ServerManager {
 		});
 	}
 	
+	public boolean isAssayNameExisted(String name) {
+		return rawAssayModel.existsByName(loginUserSession, name );
+	}
+	
 	public InputStream getFrameImage(String rawAssayID,  int wellIdx, int frameIdx, EFrameType type)  {
 		try {
 			return rawAssayModel.getFrame(loginUserSession, rawAssayID, EFrameFormat.JPEG_80, wellIdx, frameIdx, type);
@@ -276,7 +273,12 @@ public class ServerManager {
 	public Assay findAssayResult(String assayId, int radius, int validCount) {
 		return assayModel.findAssayResult(loginUserSession, assayId, radius, validCount);
 	}
-
+	
+	//#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+	public void deleteAssay(String rawAssayId) {
+		assayModel.deleteTempAssay(loginUserSession, rawAssayId);
+	}
+	
 	public Assay createAssay(RawAssay newRawAssay, EAnalyzerType type, String analyzerId,  List<AssaySample> samples) {
 
 		String assayId = UUID.randomUUID().toString();
@@ -319,7 +321,8 @@ public class ServerManager {
 	}
 
 	public AssayAbstract findAbstractAssayById(String assayId) {
-		List<AssayAbstract> list = assayModel.findAssayAbstract(loginUserSession, null, null, null, null, null, null, null, assayId);		
+		List<AssayAbstract> list = null;
+		list = assayModel.findAssayAbstract(loginUserSession, null, null, null, null, null, null, null, assayId);
 		if (null==list || list.isEmpty()) return null;
 		return list.get(0);
 	}
@@ -695,6 +698,20 @@ public class ServerManager {
 		accountModel.setServerSettings(loginUserSession, setting);
 	}
 	
+	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+	public int getViewScope(ServerSettings settings, EAnalyzerType type) {
+		int distance = 0;
+		switch (type) {
+		case QUANTITATIVE_KIT:
+		case QUANTITATIVE_PROTOCOL:
+			distance = settings.getQuantitativeRadius();
+			break;
+		default:
+			distance = settings.getGenericRadius();
+			break;		
+		}
+		return distance;
+	}	
 	//=================================================
 	//
 	// Protocol APIs
@@ -739,16 +756,8 @@ public class ServerManager {
 	// Calibration APIs
 	//
 	//=================================================
-	public Observable<Boolean> rxcreateEncCalibration(CalibrationEnc enc_file) {
-		return Observable.fromCallable(()-> {
-			try {
-				calibrationModel.createEnc(loginUserSession, enc_file);
-				return true;
-			}
-			catch(Exception e) {
-				return false;
-			}
-		});
+	public void createCalibrationEnc(CalibrationEnc enc_file) {
+		calibrationModel.createEnc(loginUserSession, enc_file);
 	}
 
 	public List<String> getCalibrationEncIDList() {

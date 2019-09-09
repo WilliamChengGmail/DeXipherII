@@ -3,6 +3,7 @@ package tirc.ma.dexipher2.views.report;
 import java.io.IOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import org.slf4j.Logger;
@@ -23,9 +24,12 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TitledPane;
+import javafx.scene.control.TreeTableCell;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
@@ -34,17 +38,21 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.util.StringConverter;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.TitleBorder;
 import tirc.ma.dexipher2.components.UIModule;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.EProtocolStatus;
 import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.ProtocolAbstract;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class Assays_applyprotocolController implements IChildWindowContent {
 
@@ -52,9 +60,11 @@ public class Assays_applyprotocolController implements IChildWindowContent {
 	
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
-	private AssaysController ParentController;
+	//private AssaysController ParentController;
 	
 	private Workspace workspace;
+	private ChildWindow myWindow;
+	
 	
 	// the data as an observable list of Assay Record
     private ObservableList<AssayHistoryRecord> ProtocolRecord = FXCollections.observableArrayList();
@@ -62,7 +72,7 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     private Disposable protocolDisposable;
 	
 	private static final Logger logger = LoggerFactory.getLogger(AssaysController.class);
-	
+		
     @FXML
     private AnchorPane ahpane_root;
     
@@ -75,8 +85,6 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     @FXML
     private Button btn_apply;
     
-    @FXML
-    private Button btn_cancel;
 
     @FXML
     private DatePicker dp_datefrom;
@@ -88,11 +96,8 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     private TextField tf_protocolname;
 
     @FXML
-    private GridPane gd_filter;
-
-    @FXML
-    private GridPane gd_ctrlbar;
-
+    private TitledPane filterTitledPane;
+    
     @FXML
     private TableView<AssayHistoryRecord> tb_data;
     
@@ -103,7 +108,7 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     private TableColumn<AssayHistoryRecord, String> tc_type;
 
     @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_time;
+    private TableColumn<AssayHistoryRecord, LocalDateTime> tc_time;
     
     @FXML
     private TableColumn<AssayHistoryRecord, String> tc_group;
@@ -157,57 +162,19 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     	tf_protocolname.promptTextProperty().bind(I18N.createStringBinding("assays.applyprotocol.filter_protocol_name_textfield"));
     	dp_datefrom.promptTextProperty().bind(I18N.createStringBinding("assays.applyprotocol.filter_date_from_textfield"));
     	dp_dateto.promptTextProperty().bind(I18N.createStringBinding("assays.applyprotocol.filter_date_to_textfield"));
+    	
+    	filterTitledPane.textProperty().bind(I18N.createStringBinding("assays.applyprotocol.filter_border"));
+
     }
     
-    // 
-    private void UI_BackgroundSetting() {
-    	ahpane_root.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
-    	
-    	AnchorPane.setRightAnchor(ahpane_root, 125.0);
-		AnchorPane.setLeftAnchor(ahpane_root, 125.0);
-		AnchorPane.setBottomAnchor(ahpane_root, 25.0);
-		AnchorPane.setTopAnchor(ahpane_root, 15.0);
-    	
-		ahpane_root.setStyle(UIModule.SubPageBackground_StyleSetting());
-		ahpane_root.setEffect(UIModule.SubPageBackground_ShadowEffectSetting());
-    }
     
     private void UI_FilterBar_init() {
-    	
-    	lb_to = new Label("To :");
-    	
-    	TitleBorder Filter_Border = new TitleBorder();
-    	Filter_Border.titleProperty().bind(I18N.createStringBinding("assays.applyprotocol.filter_border"));
-    	Filter_Border.setContent(gd_filter,0);
-    	
-    	gd_ctrlbar.add(Filter_Border, 0, 0);
-    	
-    	//
-    	gd_filter.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(0.10));
-    	
-    	tf_protocolname.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(0.3));
-    	tf_protocolname.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(0.065));
-    	
-    	dp_datefrom.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(0.25));
-    	dp_datefrom.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(0.065));
-    	
-    	dp_dateto.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(0.25));
-    	dp_dateto.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(0.065));
-    	
-    	btn_search.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(0.25));
-    	btn_search.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(0.065));
-    	
-    	btn_apply.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(0.25));
-    	btn_apply.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(0.08));
-    	//UIModule.SimpleButton_UISetting(btn_apply);
-    	
-    	// Cancel Button Setting
-    	//btn_cancel.setStyle(UIModule.SubPageExitButton_StyleSetting());
-    	ahpane_root.getChildren().remove(btn_cancel);
+    	    	
     	
     	//
     	dp_datefrom.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -229,7 +196,8 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     	});
     	
     	dp_dateto.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -266,7 +234,22 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     	tc_type.setCellValueFactory(cellData -> cellData.getValue().typeDescProperty());
     	tc_owner.setCellValueFactory(cellData -> cellData.getValue().OwnerProperty());
     	tc_group.setCellValueFactory(cellData -> cellData.getValue().GroupProperty());
-    	tc_time.setCellValueFactory(cellData -> cellData.getValue().CreateTimeProperty());
+    	tc_time.setCellValueFactory(cellData -> cellData.getValue().createdTimeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	tc_time.setCellFactory(tc-> new TableCell<AssayHistoryRecord, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
     }
     
     // Event Register Function
@@ -281,22 +264,22 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     
     private void registApplyBtn() {
     	JavaFxObservable.actionEventsOf(btn_apply)
-    	.subscribeOn(Schedulers.io())
-    	.subscribe((ae)->{
-
+    	.doOnNext(e->{
     		// get the selected item
     		if(!tb_data.getSelectionModel().isEmpty()) {
-    			AssayHistoryRecord select_Data = tb_data.getSelectionModel().getSelectedItem();
-    			System.out.println("Protocol Name : " + select_Data.getProtocolName());
+    			AssayHistoryRecord record = tb_data.getSelectionModel().getSelectedItem();
     			
-    			// set protocol id 
-    			ParentController.SetRawAssayProtocol(select_Data);
-    		}
-    		
-    		//
-    		//ParentController.clearChildrenNode(ahpane_root);
-    		workspace.removeChildWindow(this);
-    	});
+    			ApplyProtocolData data = new ApplyProtocolData();
+    			data.type = record.getProtocolType();
+    			data.protocolId = record.getAnalyzerID();
+    			
+    			myWindow.sendEvent(ApplyProtocolEvent.APPLY_PROTOCOL, data);
+    		}    		
+    		workspace.removeChildWindow(this);    		
+    	})
+    	.retry()
+    	.subscribe();
+    	
     }
     
     private void registSearchBtn() {
@@ -379,16 +362,20 @@ public class Assays_applyprotocolController implements IChildWindowContent {
     	data.setGroup(abstract_data.getDataGroupName());
     	data.setOwner(abstract_data.getOwner());
     	data.setTypeDesc(AssayConvUtil.getProtocolTypeName(abstract_data.getType()));
-    	data.setCreateTime(abstract_data.getCreatedTS());    
+    	
+    	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	data.createdTimeProperty().set(ObjectConverter.convert(abstract_data.getCreatedTS(), LocalDateTime.class));
+    	
     	data.setProtocolType(abstract_data.getType());
     	ProtocolRecord.add(data);
     }
     
     //
+    /*
     public void setParentController(AssaysController parentCtrl) {
     	ParentController = parentCtrl;
     }
-    
+    */
     //
     private void getlistProtocols(EProtocolType type, String protocolName, String ownerID, String dataGroupName, LocalDate begin, LocalDate end) {
     	if (null!=protocolDisposable) protocolDisposable.dispose();
@@ -418,10 +405,10 @@ public class Assays_applyprotocolController implements IChildWindowContent {
   	// implement IChildWindowContent interface
   	//
   	//====================================================	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -429,9 +416,9 @@ public class Assays_applyprotocolController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
+		this.myWindow = owner;
 	}
 
 	@Override
@@ -459,5 +446,20 @@ public class Assays_applyprotocolController implements IChildWindowContent {
         return null;
 		
 	}
+    
+    /**
+     *  
+     *
+     */
+	public enum ApplyProtocolEvent {
+		APPLY_PROTOCOL
+	}
+	
+	public class ApplyProtocolData{
+		EProtocolType type;
+		String protocolId;
+	}
+	
+   
 	
 }

@@ -6,7 +6,8 @@ public enum ECurveFitting implements EnumCode {
 	FOUR_PL(0),
 	FIVE_PL1(1),
 	FIVE_PL2(2),
-	BEST(3);
+	BEST(3),
+	LINEAR(4);
 	
 	private final int sn ;
 	private ECurveFitting( int sn ) {

@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -61,8 +61,8 @@ import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.PhotoGridPane;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
+import tirc.ma.dexipher2.tools.AssayConvUtil.BeadFilterResult;
 import tirc.ma.dexipher2.tools.AssayReportExcel;
-import tirc.ma.dexipher2.tools.BeadConvUtil;
 import tirc.ma.dexipher2.views.PictureDetailController;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
@@ -78,15 +78,13 @@ import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.EFrameType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
-import tirc.ma.dexipher_model.EViewType;
-import tirc.ma.dexipher_model.EWellScope;
 import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.ProtocolBeadDef;
-import tirc.ma.dexipher_model.ReportDataField;
-import tirc.ma.dexipher_model.User;
+import tirc.ma.dexipher_model.ServerSettings;
 import tirc.ma.reader.CalibrationParameter;
 import tirc.ma.reader.FramePattern;
 import tirc.ma.reader.ReaderManager;
+import tirc.tool.rdbasst.ObjectConverter;
 
 
 public class Assays_reportController implements IChildWindowContent{
@@ -168,7 +166,7 @@ public class Assays_reportController implements IChildWindowContent{
     private TableColumn<ReportTableItem, String> tc_patname;
     
     @FXML
-    private TableColumn<ReportTableItem, String> tc_patDOB;
+    private TableColumn<ReportTableItem, LocalDate> tc_patDOB;
     
     //#360 -  dilution for RUO/MD quantitative
     @FXML
@@ -282,7 +280,7 @@ public class Assays_reportController implements IChildWindowContent{
     private CalibrationParameter calibParam;
 	private Protocol protocol; 
 	private HashMap<String, ProtocolBeadDef> beadDefMap = new HashMap<>();
-	
+		
 	private PseudoClass errorCss = PseudoClass.getPseudoClass("invalid-value");    
     
     private Comparator<ReportTableItem> reportItemComparator = (item1, item2) -> {
@@ -326,6 +324,12 @@ public class Assays_reportController implements IChildWindowContent{
 	private SortedList<ReportTableItem> sortedRecords = new SortedList<>(filteredRecords, reportItemComparator);
     private ObservableList<ReportTableItem> detailRecords =  FXCollections.observableArrayList();
     
+    //#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+    private int viewScope;
+    //#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+    private int lowBeadCount;
+    
+    
     @FXML
 	private void initialize() {
 		logger.debug("AssaysReportController initialize");
@@ -341,28 +345,30 @@ public class Assays_reportController implements IChildWindowContent{
 				
     	registExportBtn();
     	
-    	registerAction_minMDCountTF();
-    	registerAction_maxReplicateTF();
+    	//registerAction_minMDCountTF();
+    	//registerAction_maxReplicateTF();
     	
 		registerAction_wellPhoto();
     	registerAction_platePopup();
     	
-    	registerAction_btnSetting();
+    	//registerAction_btnSetting();
     	registerAction_btnSelectWell();
     	
 		registerAction_masterTable();
 		registerAction_detailTable();
 		
-		registerAction_btnSettingApply();
-		registerAction_btnSettingCancel();
-		registerAction_radiusSetting();
+		//registerAction_btnSettingApply();
+		//registerAction_btnSettingCancel();
+		//registerAction_radiusSetting();
 		
 		// limit length for text field
-		UICoordinator.getInstance().registTextFeildWordLimit(tf_minmdcount, UICoordinator.getInstance().normalTextFeildWordLimitSize);
-		UICoordinator.getInstance().registTextFeildWordLimit(tf_maxreplicate, UICoordinator.getInstance().normalTextFeildWordLimitSize);
+		//UICoordinator.getInstance().registTextFeildWordLimit(tf_minmdcount, UICoordinator.getInstance().normalTextFeildWordLimitSize);
+		//UICoordinator.getInstance().registTextFeildWordLimit(tf_maxreplicate, UICoordinator.getInstance().normalTextFeildWordLimitSize);
 		
+		//#415 - [CR20190417-1.4.1] 修改 Processing Workspace-Data畫面, 移除 Setting 按鍵
+		((Pane)btnSetting.getParent()).getChildren().remove(btnSetting);
     }
-    
+    /***
     private void registerAction_radiusSetting() {
     	
     	tfRadius.getStyleClass().add("input-check");
@@ -389,7 +395,8 @@ public class Assays_reportController implements IChildWindowContent{
 		.subscribe();	
 
 	}
-
+	***/
+    /***
 	private void registerAction_btnSettingCancel() {
     	JavaFxObservable.actionEventsOf(btnSettingCancel)
 		.doOnNext(ae->{			
@@ -398,7 +405,8 @@ public class Assays_reportController implements IChildWindowContent{
 		})
 		.subscribe();
 	}
-
+	***/
+	/***
 	private void registerAction_btnSettingApply() {
 		
 		//檢查設定欄位更新事件
@@ -447,11 +455,13 @@ public class Assays_reportController implements IChildWindowContent{
 		if (EViewType.RADIUS==user.getViewType() && user.getRadius()!=radius) return true;
 		return false;
 	}
+	***/
 	
 	/**
 	 * 簡易版半徑 (-1:all frame, >=0: radius)
 	 * @return 簡易版半徑 (-1:all frame, >=0: radius)
 	 */
+    /***
 	private int getSimpleRadius(EViewType viewType, int radius) {
 		int result = -1;
 		if (EViewType.RADIUS==viewType) { 
@@ -467,11 +477,13 @@ public class Assays_reportController implements IChildWindowContent{
 		}
 		return result;
 	}
+	***/
 	
 	/**
 	 * 按下apply按鈕後，需要執行的工作
 	 * @return
 	 */
+	/***
 	private Observable<?> applyUserSetting() {		
 		// 儲存設定
 		Observable<Boolean> obStoreSetting = Observable.fromCallable(()->{
@@ -536,6 +548,7 @@ public class Assays_reportController implements IChildWindowContent{
 				this.tb_detail.refresh();				
 			});
 	}
+	***/
 	
 	private void UI_TextLanguage_init() {
     	
@@ -583,15 +596,18 @@ public class Assays_reportController implements IChildWindowContent{
         this.btnSettingCancel.textProperty().bind(I18N.createStringBinding("common.cancel"));
 	}
     
+	
     private void init_settingPopup() {
     	ahpane_root.getChildren().remove(settingPane);
+    	/*
     	settingPopup = new JFXPopup();
     	settingPopup.setPopupContent(settingPane);
     	
     	loadDefaultSetting();
-    	
+    	*/
 	}
-    
+	
+    /***
     //#362 - scope setting for protocol 
     private void loadWellScopeSetting(User user) {
     	
@@ -631,7 +647,8 @@ public class Assays_reportController implements IChildWindowContent{
     	}    	
     	
     }
-    
+    ***/
+    /***
     private void loadDefaultSetting() {	    	
     	User user = server.getLoginUser();
     	tf_minmdcount.setText(String.valueOf(user.getMinBeadCount()));
@@ -644,7 +661,8 @@ public class Assays_reportController implements IChildWindowContent{
 			loadWellScopeSetting(protocol);    		
     	}
     }
-    
+    ***/
+    /***
 	private void registerAction_btnSetting() {
 		JavaFxObservable.actionEventsOf(btnSetting)
 		.subscribe(ae->{
@@ -653,6 +671,7 @@ public class Assays_reportController implements IChildWindowContent{
 			settingPopup.show(btnSetting,PopupVPosition.BOTTOM, PopupHPosition.RIGHT, -30, -15);
 		});
 	}
+    ***/
     
     private void init_wellPhoto() {
     	
@@ -741,7 +760,22 @@ public class Assays_reportController implements IChildWindowContent{
 		tc_specID.setCellValueFactory(cellData -> cellData.getValue().SpecimenIDProperty());
 		tc_cancertype.setCellValueFactory(cellData -> cellData.getValue().CancerTypeProperty());
 		tc_patname.setCellValueFactory(cellData -> cellData.getValue().PatientNameProperty());
-		tc_patDOB.setCellValueFactory(cellData -> cellData.getValue().PatientDOBProperty());
+		tc_patDOB.setCellValueFactory(cellData -> cellData.getValue().patientDOBProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		tc_patDOB.setCellFactory(tc-> new TableCell<ReportTableItem , LocalDate>(){
+    		@Override
+			protected void updateItem(LocalDate date, boolean empty) {
+				super.updateItem(date, empty);
+				if (date == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
+					setText(date.format(formatter));
+				}
+			}  	
+    	});
 		
 		//#360 -  dilution for RUO/MD quantitative
 		this.dilutionTableColumn.setCellValueFactory(cellData -> (new SimpleDoubleProperty(cellData.getValue().getSample().getDilution()).asObject()));
@@ -827,15 +861,15 @@ public class Assays_reportController implements IChildWindowContent{
     	.doOnNext(file->UICoordinator.getInstance().showWaitingMasker(null, -1))
     	.observeOn(Schedulers.io())
     	.doOnNext(file->{
-    		//#362 - scope setting for protocol 
-    		int radius = -1;
-    		if (null==this.protocol) {
-    			User user = server.getLoginUser();
-    			radius = this.getSimpleRadius(user.getViewType(), user.getRadius());
-    		} else {
-    			radius = this.getSimpleRadius(this.protocol.getWellScope(), this.protocol.getRadius());
-    		}			
-    		AssayReportExcel obj_report = new AssayReportExcel(file.get(), radius);
+    		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+    		AssayReportExcel obj_report = new AssayReportExcel(file.get(), this.viewScope);
+    		obj_report.setDateTimeFormatter(
+    				DeXipherSettings.getInstance().getDateTimeFormatter(), 
+    				DeXipherSettings.getInstance().getDateFormatter());
+    		obj_report.setfullColumnMode(DeXipherSettings.getInstance().getDexipher_show_all_sample_columns());	    		
+    		//#474 - [CR20190417-2.7.7] 增Export Excel-Summary Result Tab formula欄位，若為定性Assay資訊
+    		obj_report.setProtocol(this.protocol);
+    		
 			obj_report.Report_Create(assay, this.sortedRecords,  // #381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 					Integer.parseInt(tf_minmdcount.getText().isEmpty()?"0":tf_minmdcount.getText()), 
 					Float.parseFloat(tf_maxreplicate.getText().isEmpty()?"0":tf_maxreplicate.getText()));
@@ -883,7 +917,7 @@ public class Assays_reportController implements IChildWindowContent{
 		});
 
 	}
- 
+    /***
     private void registerAction_maxReplicateTF() {
     	
     	tf_maxreplicate.getStyleClass().add("input-check");
@@ -912,7 +946,8 @@ public class Assays_reportController implements IChildWindowContent{
 
 		});
     }
-    
+    ***/
+    /***
     private void registerAction_minMDCountTF() {
     	
     	tf_minmdcount.getStyleClass().add("input-check");
@@ -938,7 +973,7 @@ public class Assays_reportController implements IChildWindowContent{
 			}			
 		});
     }
-    
+    ***/
     private void registerAction_btnSelectWell() {
     	
     	JavaFxObservable.actionEventsOf(btnSelectWell)
@@ -961,17 +996,11 @@ public class Assays_reportController implements IChildWindowContent{
 		
 		//#362 - scope setting for protocol 
 		String msg = "";
-		int radius = -1;
-		if (null==this.protocol) {
-			User user = server.getLoginUser();
-			radius = this.getSimpleRadius(user.getViewType(), user.getRadius());
-		} else {
-			radius = this.getSimpleRadius(this.protocol.getWellScope(), this.protocol.getRadius());
-		}
-		if (radius<0) {
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		if (this.viewScope<0) {
 			msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
 		} else {
-			msg = I18N.get("assays.report.title_radius", assay.getRawAssay().getAssayName(), String.valueOf(radius)); //#393: 多國語言修正
+			msg = I18N.get("assays.report.title_radius", assay.getRawAssay().getAssayName(), String.valueOf(this.viewScope)); //#393: 多國語言修正
 		}
 
 		titleLabel.setText(msg);		
@@ -986,6 +1015,7 @@ public class Assays_reportController implements IChildWindowContent{
     	if (null != queryDisposable) queryDisposable.dispose();
     	
     	// init. frame pattern object
+    	/*
  		DeXipherSettings settings = DeXipherSettings.getInstance();
  		ReaderManager reader = UICoordinator.getInstance().getReaderManager();
  		String patternName = settings.getReader_frame_pattern();
@@ -995,25 +1025,43 @@ public class Assays_reportController implements IChildWindowContent{
 		framePattern.setCy(0);
 		//calculate each frame's position
 		framePattern.calculate();
+		*/
 		
     	queryDisposable = Observable.just(assayId)
     	.observeOn(Schedulers.io())
-    	.map(id->server.findAssayResult(id,-1,DeXipherSettings.BEAD_VALID_COUNT))
+    	.map(id->{
+        	ServerSettings serverSetting = server.getServerSetting();
+        	//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+    		this.lowBeadCount = serverSetting.getLowBeadCount();
+    		
+    		Assay assay = server.findAssayResult(id,-1,lowBeadCount);    		
+    		
+        	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定    		
+    		this.viewScope = server.getViewScope(serverSetting, assay.getAnalyzerType());    		
+    		logger.debug("view scope:{}, bead valid count:{}", this.viewScope, this.lowBeadCount);
+    		    		
+    		String patternName = assay.getRawAssay().getFramePattern();
+    		if (null==patternName||patternName.isEmpty()) {
+    	 		DeXipherSettings settings = DeXipherSettings.getInstance();    	 		
+    	 		patternName = settings.getReader_frame_pattern();
+    		}
+    		logger.debug("pattern name:{}", patternName);
+    		
+    		ReaderManager reader = UICoordinator.getInstance().getReaderManager();
+    		this.framePattern = reader.getFramePatternFactory().get(patternName); 
+    		//set well center to (0,0)
+    		this.framePattern.setCx(0);
+    		this.framePattern.setCy(0);
+    		//calculate each frame's position
+    		this.framePattern.calculate();
+    		
+    		return assay;
+    	})
     	.doOnNext(this::updateAssayInfo)  
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext(this::updateSamplesOnPlateUI)
     	.observeOn(Schedulers.io())
-    	.flatMap(assay->{    		
-        	//#362 - scope setting for protocol 
-    		int radius = 0;
-    		if (null==this.protocol) {
-    			User user = server.getLoginUser();
-    			radius = getSimpleRadius(user.getViewType(), user.getRadius());
-    		} else {
-    			radius = getSimpleRadius(protocol.getWellScope(), protocol.getRadius());
-    		}
-    		return buildAssayReportItems(assay, radius);
-    	})
+    	.flatMap(assay->buildAssayReportItemsRx(assay)) //#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
     	.observeOn(JavaFxScheduler.platform())
     	.doOnSubscribe(d->UICoordinator.getInstance().showWaitingMasker(null, -1))
     	.doOnComplete(()->{
@@ -1068,137 +1116,88 @@ public class Assays_reportController implements IChildWindowContent{
 		}
     }    
     
-    private Observable<ReportTableItem> buildAssayReportItems(Assay assay, int radius) {    	
+    private Observable<ReportTableItem> buildAssayReportItemsRx(Assay assay) {    	
     	return Observable.fromIterable(assay.getAssaySamples())
-    	.flatMap(sample->buildSampleReportItems(sample, radius)
-    			.subscribeOn(Schedulers.io()));
+    	.flatMap(this::buildSampleReportItemsRx,2);
     }
-	
+    
+    //#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+    private Map<String, ReportTableItem> buildSampleReportItem(AssaySample sample, List<BeadFilterResult> resultList) {
+    	
+    	Map<String, ReportTableItem> records = new HashMap<>();  
+    	
+    	for (BeadFilterResult result: resultList) {
+    		AssayWell well = result.getWell();
+    		String beadCode = result.getCode();
+    		ERecognitionVersion ver = result.getVersion();
+    		List<Bead> list = result.getData();
+    		
+			//#364 - v6/v7 coexistence, 用bead和version建立key
+			String key = AssayConvUtil.buildBeadVersionKey(beadCode, ver);
+			//檢查此bead號碼的項目，是否已經存在
+			ReportTableItem record = records.get(key); //#364 - v6/v7 coexistence
+			//若此項目不存在，建立一個主報告項目，並加入查詢表中
+			if (null==record) {
+				record = new ReportTableItem();
+				records.put(key, record); //加入查詢表中  //#364 - v6/v7 coexistence
+				record.setSample(sample);
+				record.setSampleDesc(sample.getSampleDesc());
+				record.setBeadCode(beadCode);
+				String picode = server.bead2PiCode(beadCode, ver); //#364 - v6/v7 coexistence
+				record.setPiCode(picode); //#364 - v6/v7 coexistence
+				record.setWellType(sample.getWellType().name()+" "+sample.getWellSN());
+				record.SampleDescProperty().set(sample.getSampleDesc());
+				ProtocolBeadDef beadDef = beadDefMap.get(picode); //#364 - v6/v7 coexistence
+				if (null != beadDef) {
+					record.setBeadType(beadDef.getBeadType().name());
+					record.setBeadDesc(beadDef.getBeadDesc());
+				}
+				record.setSpecimenID(sample.getSpecimenId());
+				record.setCancerType(sample.getCancerType());
+				record.setPatientName(sample.getPatientName());
+				record.patientDOBProperty().set(ObjectConverter.convert(sample.getPatientDOB(), LocalDate.class));
+			}
+			//將此bead號碼出現的well、beads的資訊，儲存至項目中，供子表顯示細節
+			record.addChildItem(well, list); //#364 - v6/v7 coexistence    		
+    	}
+    	
+    	return records;
+    	   	
+    }
+    
+    //#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
     /**
-     * 建立sample的報告項目
+     * 建立sample的報告項目,  每一種bead號碼代表報告上一個項目(row item)
      * <br>
      * sample可能包含多個well(多重覆)，需一併統計
      * 
      * @param sample
      * @return
      */
-    private Observable<ReportTableItem> buildSampleReportItems(AssaySample sample, int radius) {
-    	return Observable.defer(()->{
-    		logger.debug("assay {},{}", sample.getWellType(), sample.getWellSN());
-    		
-    		// 每一種bead號碼，代表一個報告上一個項目(row item)
-    		Map<String, ReportTableItem> records = new HashMap<>();    		
-    		
-    		// n-repeat wells
-    		List<AssayWell> wells = sample.getAssayWells(); 
-    		
-    		// 檢查同sample下的所有well(多重覆)
-    		wells.forEach(well->{
-    			
-    			if (null==well.getBeads()) return;
-    			
-    			//#364 - v6/v7 coexistence 
-    			//well中記錄的辨識版本
-    			ERecognitionVersion wellVersion = well.getVersion();
-    			
-    			well.getBeads().forEach((beadCode, beads)->{    				
-    				// 以距離,個數過濾well中的beads
-    				//#364 - v6/v7 coexistence 
-    				Map<ERecognitionVersion, List<Bead>> filteredBeads = filterBeads(beads,radius,DeXipherSettings.BEAD_VALID_COUNT, wellVersion);
-    				
-    				//#364 - v6/v7 coexistence, 以版本區分bead
-    				filteredBeads.entrySet().forEach(entry->{
-    					ERecognitionVersion ver = entry.getKey();
-    					List<Bead> list = entry.getValue();
-    					
-    					//#364 - v6/v7 coexistence, 用bead和version建立key
-    					String key = AssayConvUtil.buildBeadVersionKey(beadCode, ver);
-    					//檢查此bead號碼的項目，是否已經存在
-		    			ReportTableItem record = records.get(key); //#364 - v6/v7 coexistence
-		    			//若此項目不存在，建立一個主報告項目，並加入查詢表中
-		    			if (null==record) {
-		    				record = new ReportTableItem();
-		    				records.put(key, record); //加入查詢表中  //#364 - v6/v7 coexistence
-		    				record.setSample(sample);
-		    				record.setSampleDesc(sample.getSampleDesc());
-		    				record.setBeadCode(beadCode);
-		    				String picode = server.bead2PiCode(beadCode, ver); //#364 - v6/v7 coexistence
-		    				record.setPiCode(picode); //#364 - v6/v7 coexistence
-		    				record.setWellType(sample.getWellType().name()+" "+sample.getWellSN());
-		    				record.SampleDescProperty().set(sample.getSampleDesc());
-		    				ProtocolBeadDef beadDef = beadDefMap.get(picode); //#364 - v6/v7 coexistence
-		    				if (null != beadDef) {
-		    					record.setBeadType(beadDef.getBeadType().name());
-		    					record.setBeadDesc(beadDef.getBeadDesc());
-		    				}
-		    				record.setSpecimenID(sample.getSpecimenId());
-		    				record.setCancerType(sample.getCancerType());
-		    				record.setPatientName(sample.getPatientName());
-		    				record.setPatientDOB(sample.getPatientDOB());
-		    			}
-		    			//將此bead號碼出現的well、beads的資訊，儲存至項目中，供子表顯示細節
-		    			record.addChildItem(well, list); //#364 - v6/v7 coexistence    				
-    				});
-    				
-	    		});
-    		});
-    		
-    		// 計算項目欄位，並發射出去
-    		return Observable.fromIterable(records.values())
-    				.flatMap(item->calculateReportItem(item)
-    						.subscribeOn(Schedulers.io()));
-    	});
+    private Observable<ReportTableItem> buildSampleReportItemsRx(AssaySample sample) {    	
+    	return Observable.just(1)
+    	.observeOn(Schedulers.io()) 
+    	.map(e->{
+			logger.debug("assay {},{}", sample.getWellType(), sample.getWellSN());		
+			
+	    	FramePattern pattern = this.framePattern;
+	    	int range = this.viewScope;
+	    	int count = this.lowBeadCount; 
+			
+	    	List<BeadFilterResult> assayBeadsResult = new ArrayList<>();     	
+	    	for (AssayWell well: sample.getAssayWells()) {
+	    		List<BeadFilterResult> wellBeadsResult = AssayConvUtil.filterWellBeads(well, pattern, range, count);
+	    		assayBeadsResult.addAll(wellBeadsResult);
+	    	}
+	    	
+	    	return buildSampleReportItem(sample, assayBeadsResult);
+    	})
+    	// 計算項目欄位，並發射出去
+    	.flatMap(records->Observable.fromIterable(records.values()))
+    	.doOnNext(item->item.calculate(this.calibParam));
     }
     
-    /**
-     * 根據指定條件，過濾beads
-     * <br>
-     * 過濾順序:
-     * 1. 超過指定距離的bead，視為無效
-     * 2. 過濾距離後，個數必需大於有效數目
-     * 
-     * @param beads 需檢查的bead
-     * @param distance 有效距離
-     * @param validCount 有效數目
-     * @param wellVersion well標註的辨識版本
-     * @return
-     */
-    public Map<ERecognitionVersion, List<Bead>> filterBeads(List<Bead> beads, int distance,  int validCount, ERecognitionVersion wellVersion) { 
-    	
-		List<Bead> result = new ArrayList<>();
-		
-		beads.stream()
-		//check distance
-		.filter(bead->{ 
-			if (distance<0) return true;  //ignore distance condition
-			int beadDistance = BeadConvUtil.getDistance(this.framePattern, bead);
-			if (beadDistance<=distance) return true; 
-			return false;
-		})
-		.forEach(result::add);
-    	
-		//#364 - v6/v7 coexistence
-		//V6,V7 混合時，同一個beadcode可能對應到不同版本的bead，應分別處理
-		Map<ERecognitionVersion, List<Bead>> versionMap = AssayConvUtil.categorizeBeadByVersion(result, wellVersion);
-		
-		//移除個數不足的bead
-		versionMap.entrySet().removeIf(entry->{
-			List<Bead> list = entry.getValue();
-			if (list.size() < validCount) return true;
-			else return false;
-		});
 
-		return versionMap;
-    }
-    
-    private Observable<ReportTableItem> calculateReportItem(ReportTableItem item) {
-    	return Observable.defer(()->{
-			//logger.debug("assay {},{} bead:{}", item.getSample().getWellType(), item.getSample().getWellSN(), item.getBeadCode());
-			item.calculate(calibParam);
-			return Observable.just(item);
-    	});
-    }
-    
     private void init_platePopup() {
 
     	this.platePopup = new JFXPopup();
@@ -1306,6 +1305,7 @@ public class Assays_reportController implements IChildWindowContent{
     
     public void showReportTableColumn() {
 
+    	/*
     	ReportDataField obj = server.getLoginUser().getReportDataField();		
     	if(obj==null) {
     		obj = new ReportDataField();
@@ -1321,32 +1321,33 @@ public class Assays_reportController implements IChildWindowContent{
 	    	obj.setDilution(false); //#360 -  dilution for RUO/MD quantitative
 	    	obj.setScanType(true);  //#364 - v6/v7 coexistence 
     	}
-
-    	// set table column visible
-    	tc_sampledesc.setVisible(obj.getSampleDesc());
-    	tc_mdtype.setVisible(obj.getMicroDiscType());
-    	tc_mddesc.setVisible(obj.getMicroDiscDesc());
-    	tc_mfisd.setVisible(obj.getMfi_sd());
-    	tc_mficv.setVisible(obj.getMfi_cv());
-    	tc_patname.setVisible(obj.getPatientName());
-    	tc_patDOB.setVisible(obj.getPatientDOB());
-    	tc_specID.setVisible(obj.getSpecimenID());
-    	tc_cancertype.setVisible(obj.getCancerType());
-    	dilutionTableColumn.setVisible(obj.getDilution()); //#360 -  dilution for RUO/MD quantitative
-    	scanTypeTableColumn.setVisible(obj.getScanType());  //#364 - v6/v7 coexistence 
+    	*/
     	
-    	//#360 -  dilution for RUO/MD quantitative
-    	if (obj.getDilution() && null!=this.assay) {
-    		EAnalyzerType type = this.assay.getAnalyzerType();
-    		switch(type) {
-			case QUANTITATIVE_KIT:
-			case QUANTITATIVE_PROTOCOL:
-				break;
-			default:
-				dilutionTableColumn.setVisible(false);
-				break;
-    		
-    		}
+    	// #545 - 點擊”Data”，出現的Assay訊息視窗中，表格中Portal功能相關的欄位，應與System中Portal選項開啟與否同步顯現或隱藏
+    	// #548 - 增加欄位”πCode Analyte”顯示”Blank, Analyte…”，並增加欄位”πCode Description”，拿掉欄位”Scan type”(V8)，Portal功能相關的欄位，與system中Portal選項開啟與否同步顯現或隱藏    	
+    	scanTypeTableColumn.setVisible(false);  //#364 - v6/v7 coexistence 
+    	if (DeXipherSettings.getInstance().getDexipher_show_all_sample_columns()) {
+        	tc_cancertype.setVisible(true);
+        	tc_patname.setVisible(true);
+        	tc_patDOB.setVisible(true);        	
+        	//#360 -  dilution for RUO/MD quantitative
+        	if (null!=this.assay) {
+        		EAnalyzerType type = this.assay.getAnalyzerType();
+        		switch(type) {
+    			case QUANTITATIVE_KIT:
+    			case QUANTITATIVE_PROTOCOL:
+    				dilutionTableColumn.setVisible(true);
+    				break;
+    			default:
+    		    	dilutionTableColumn.setVisible(false);
+    				break;        		
+        		}
+        	}    		
+    	} else {
+        	tc_cancertype.setVisible(false);
+        	tc_patname.setVisible(false);
+        	tc_patDOB.setVisible(false);        	
+	    	dilutionTableColumn.setVisible(false);		
     	}
     }
     
@@ -1356,12 +1357,12 @@ public class Assays_reportController implements IChildWindowContent{
 	//
 	//====================================================
     private Workspace workspace;
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-
-		showReportTableColumn();
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//
+//		showReportTableColumn();
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -1369,9 +1370,10 @@ public class Assays_reportController implements IChildWindowContent{
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {	
+		this.workspace = workspace;
+
+		showReportTableColumn();
 	}
 
 	@Override

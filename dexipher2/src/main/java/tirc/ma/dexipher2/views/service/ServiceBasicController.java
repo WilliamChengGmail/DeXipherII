@@ -1,11 +1,14 @@
 package tirc.ma.dexipher2.views.service;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -20,12 +23,24 @@ import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.image.Image;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import tirc.ma.dexipher2.tools.DialogUtil;
+import tirc.ma.dexipher2.views.PictureDetailController;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
+import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
+import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.modules.ModuleResponse;
 import tirc.ma.modules.reader.bmb.intf.RBGetOperatingLifeDone;
@@ -33,6 +48,8 @@ import tirc.ma.modules.reader.bmb.intf.RBMotorSensorStatusResp;
 import tirc.ma.modules.reader.bmb.intf.RBMotorStatusResp;
 import tirc.ma.modules.reader.bmb.intf.RBMotorStepInfoResp;
 import tirc.ma.modules.reader.bmb.intf.RBMotorStepInfoResp.Type;
+import tirc.ma.modules.reader.camera.intf.BeadInfo;
+import tirc.ma.modules.reader.camera.intf.BeadVersionEnum;
 import tirc.ma.modules.reader.camera.intf.RCCameraSetFeatureReq.PixelFormat;
 import tirc.ma.modules.reader.bmb.intf.RBGetStatusDone;
 import tirc.ma.modules.reader.bmb.intf.RBGetStatusDone.RBStatusType;
@@ -42,11 +59,14 @@ import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.RBInfoGetType;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.ReaderModel;
 import tirc.ma.reader.AutoFocusProgress;
 import tirc.ma.reader.CalibrationParameter;
+import tirc.ma.reader.ImageUtil;
 import tirc.ma.reader.LocationInPlate;
 import tirc.ma.reader.Plate96Info;
 import tirc.ma.reader.ReaderManager;
 import tirc.ma.reader.ReaderManager.EnableState;
 import tirc.ma.reader.ReaderManager.OpenState;
+import tirc.memoryshare.ImageListener;
+import tirc.memoryshare.ImageMemoryReader;
 
 public class ServiceBasicController{
 
@@ -440,6 +460,48 @@ public class ServiceBasicController{
     @FXML 
     private ComboBox<String> cbPixelFormat;
     
+    @FXML
+    private Canvas preview_canvas;
+    
+    
+    //============================================================
+    // recognize 
+    @FXML
+    private RadioButton v5RadioBtn;
+
+    @FXML
+    private ToggleGroup beadTypeToggleGroup;
+
+    @FXML
+    private RadioButton v8RadioBtn;
+
+    @FXML
+    private CheckBox recogImgChkBox;
+
+    @FXML
+    private HBox recogImgInfoPane;
+
+    @FXML
+    private TextField recogImgTextField;
+
+    @FXML
+    private Button recogImgSelectBtn;
+
+    @FXML
+    private Label recogBeadCountLabel;
+
+    @FXML
+    private Button recogBtn;
+
+    @FXML
+    private Button recogDetailBtn;
+    
+    //============================================================
+    // recognize 
+    private List<BeadInfo> recogResult;
+    private WorkspaceController workspaceController;
+    private String recogImgPath; 
+    
     private ReaderManager reader;
     
 	private ArrayList<Disposable> disposableList = new ArrayList<Disposable>();
@@ -483,6 +545,18 @@ public class ServiceBasicController{
     	registerAction_btnSetCamExposure();
     	registerAction_btnCamTake();
     	registerAction_btnAutoFocusRun();
+    	
+    	registerAction_recognize();
+    	
+    	
+		ImageMemoryReader.getInstance().setImageListener(new ImageListener() {
+			@Override
+			public void onUpdate(Image image) {
+				GraphicsContext g = preview_canvas.getGraphicsContext2D();
+				g.drawImage(image, 0, 0, preview_canvas.getWidth(), preview_canvas.getHeight());
+			}			
+		});
+
     }
     
 
@@ -2127,6 +2201,8 @@ public class ServiceBasicController{
 		// close preview window
 		reader.setCameraPreview(EnableState.DISABLE)
 		.subscribe();
+		
+		ImageMemoryReader.getInstance().setImageListener(null);
 	}
 	
     private Pane rootPane;
@@ -2148,5 +2224,152 @@ public class ServiceBasicController{
         return null;
 		
 	}
+    
+    
+    //============================================================
+    // recognize 
+    
+	private void registerAction_recognize() {
+		
+		this.recogDetailBtn.setDisable(true);
+
+		JavaFxObservable.valuesOf(this.recogImgChkBox.selectedProperty())
+		.subscribe(bEnabled->{
+			this.recogImgInfoPane.setDisable(!bEnabled);
+		});
+		
+		JavaFxObservable.actionEventsOf(this.recogImgSelectBtn)
+		.subscribe(ae->{
+			Optional<File> opt = DialogUtil.openFileChooser("Select an image", "*.tiff", "image files(*.tiff)");
+			if (opt.isPresent()) {
+				this.recogImgTextField.setText(opt.get().getAbsolutePath());
+			}
+		});
+		
+		JavaFxObservable.actionEventsOf(this.recogBtn)
+		.doOnNext(ae->{
+			this.recogBeadCountLabel.setText("");
+			this.recogDetailBtn.setDisable(true);
+			this.recogImgPath = null;
+			this.recogResult = null;
+			
+		})
+		.flatMap(ae->getRecogImageRx())
+		.flatMap(path->{
+			this.recogImgPath = path;
+			BeadVersionEnum version = this.v8RadioBtn.isSelected()?BeadVersionEnum.V7:BeadVersionEnum.V6;
+			return reader.recognize(version, path);
+		})
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(progress->{
+			switch(progress.getType()) {
+			case FAILED:
+				this.recogBeadCountLabel.setText("failed");
+				this.recogDetailBtn.setDisable(true);
+				break;
+			case SUCCES:
+				this.recogResult = progress.getResult();
+				this.recogBeadCountLabel.setText(String.valueOf(recogResult.size()));
+				this.recogDetailBtn.setDisable(false);
+				logRecogResult();
+				break;
+			default:
+				break;
+			}
+		})
+		.doOnError(ex->{
+			this.recogBeadCountLabel.setText("failed");
+			DialogUtil.showErrorDialog("Error", null, "failed to recognize the image", ex);
+		})
+		.retry()
+		.subscribe();
+		
+		JavaFxObservable.actionEventsOf(this.recogDetailBtn)
+		.doOnNext(ae->{
+			Image img = getImage(this.recogImgPath);
+			this.showPictureDetailDialog(img, this.recogResult);
+		})
+		.doOnError(ex->{
+			DialogUtil.showErrorDialog("Error", null, "failed to show the result", ex);
+		})
+		.retry()
+		.subscribe();
+		
+	}
 	
+	private Image getImage(String path) throws FileNotFoundException {
+		String jpgPath = ImageUtil.tiff2Jpg(path, false, 60);
+		Image img = new Image( new FileInputStream(jpgPath));
+		return img;
+	}
+	
+	private void logRecogResult() {
+		StringBuilder sb = new StringBuilder();
+		for (int i=0; i<this.recogResult.size(); i++) {
+			BeadInfo bead = recogResult.get(i);
+			sb.append(String.format("%d,%d,%d.%d\n", bead.getPos(), bead.getId(), bead.getCx(), bead.getCy()));
+		}
+		logger.info("### RECOG RESULT (count:{}) ###\n{}", this.recogResult.size(), sb.toString());
+	}
+	
+	
+	private Observable<String> getRecogImageRx() {
+		return Observable.just(1)
+		.flatMap(n->{
+			if (this.recogImgChkBox.isSelected()) {
+				return Observable.just(this.recogImgTextField.getText());
+			} else {
+				return takeBLImageRx(18000);
+			}
+		});
+	}
+
+	private Observable<String> takeBLImageRx(int expTime) {
+		return Observable.just(1)
+		.flatMap(ae->{
+			List<Observable<?>> obTasks = new ArrayList<>();
+			
+			String path = DeXipherSettings.getInstance().getReader_image_location();
+			File folder = new File(path, "snapshot");
+			logger.debug("still image path:{}", folder.getCanonicalPath());
+			
+			obTasks.add(reader.setBL(EnableState.ENABLE));	
+			obTasks.add(reader.setCameraExposure(expTime));
+			obTasks.add(reader.setCameraImagePath(folder));
+			obTasks.add(reader.takeCameraImage(PixelFormat.Mono12));
+			
+    		return Observable.concat(obTasks)
+    				.filter(resp->resp instanceof String)
+    				.cast(String.class)
+    				.delay(500, TimeUnit.MILLISECONDS);
+ 		});
+	}
+	
+	
+	private void showPictureDetailDialog(Image img, List<BeadInfo> beadResult) {
+
+		PictureDetailController pictureDetailController = PictureDetailController.create();
+		
+		pictureDetailController.setFrameData(img, beadResult);
+
+		ChildWindow childWindow = new ChildWindow(workspaceController);
+
+
+		String title ="Recognition Result";
+		childWindow.getTitleLabel().textProperty().set(title);
+
+		childWindow.setContent(pictureDetailController);
+		childWindow.setMarginRule(MarginRule.TOP, 10);
+		childWindow.setMarginRule(MarginRule.BOTTOM, 10);
+		childWindow.setMarginRule(MarginRule.WIDTH_HEIGHT_RATIO, 1.55);
+		workspaceController.addChildWindow(childWindow);	
+				
+		
+	}
+
+
+	public void setWorkspaceController(WorkspaceController workspaceController) {
+		this.workspaceController = workspaceController;
+	}
+
 }

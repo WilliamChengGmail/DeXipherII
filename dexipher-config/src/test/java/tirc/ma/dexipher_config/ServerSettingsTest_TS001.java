@@ -2,6 +2,7 @@ package tirc.ma.dexipher_config;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -69,10 +70,10 @@ public class ServerSettingsTest_TS001 extends TestMethodCollector{
     	
     	ServerSettings inst = ServerSettings.getInstance();
     	
-    	inst.setTemp_location("test_client");
+    	inst.setData_location("c:\\test_client");
     	String value = inst.getTemp_location();
     	
-    	Assert.assertEquals("test_client", value);
+    	Assert.assertEquals(Paths.get("c:\\test_client\\", ServerSettings.TEMP_FOLDER).normalize().toString(), value);
 	 
     }
     
@@ -81,23 +82,23 @@ public class ServerSettingsTest_TS001 extends TestMethodCollector{
     	
     	ServerSettings inst = ServerSettings.getInstance();
     	
-    	inst.setTemp_location("test_client");
+    	inst.setData_location("c:\\test_client");
     	
     	String value = inst.getTemp_location();   	
-    	Assert.assertEquals("test_client", value);
+    	Assert.assertEquals(Paths.get("c:\\test_client\\", ServerSettings.TEMP_FOLDER).normalize().toString(), value);
     	
     	inst.save();
     	
-     	inst.setTemp_location("error_value"); //write a wrong data
+     	inst.setData_location("c:\\error_value"); //write a wrong data
     	value = inst.getTemp_location();   	
-    	Assert.assertEquals("error_value", value);
+    	Assert.assertEquals(Paths.get("c:\\error_value\\", ServerSettings.TEMP_FOLDER).normalize().toString(), value);
     	
     	Result ret = inst.reload(ServerSettings.FILE_NAME_WITH_PATH);
     	
     	logger.debug("data:{}", ret.getData());
     	
     	value = inst.getTemp_location();   	
-    	Assert.assertEquals("test_client", value);
+    	Assert.assertEquals(Paths.get("c:\\test_client\\", ServerSettings.TEMP_FOLDER).normalize().toString(), value);
     	
 	 
     }

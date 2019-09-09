@@ -34,7 +34,8 @@ public class DexipherModelException extends RuntimeException{
 		ASSAY_NOT_FOUND("Assay not found.(id:{0})"),
 		RAW_ASSAY_NOT_FOUND("RawAssay not found.(id:{0})"),
 		SERVER_ERROR("Server error. (status:{0},error:{1},message:{2})"),
-		SPECIMEN_ID_EMPTY("Specimen id is empty.");
+		SPECIMEN_ID_EMPTY("Specimen id is empty."),
+		DELETE_ASSAY_ERROR("Delete assay error. {0}");
 		private String messageFormat;
 		
 		Reason(String fmt) {

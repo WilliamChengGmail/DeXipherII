@@ -106,8 +106,8 @@ public class P1000CameraModuleEntry extends ReaderCameraModule {
 		String pubPort = setting.getProperty("pms1_config.camera_pub_port");
 		String pullPort = setting.getProperty("pms1_config.camera_pull_port");
 
-		if (null==pubPort || pubPort.isEmpty()) pubPort = "5555";
-		if (null==pullPort || pullPort.isEmpty()) pullPort = "5554";
+		if (null==pubPort || pubPort.isEmpty()) pubPort = "38555";
+		if (null==pullPort || pullPort.isEmpty()) pullPort = "38554";
 		
 		cameraDisp.setPubUrl("tcp://*:" + pubPort);
 		cameraDisp.setPullUrl("tcp://localhost:" + pullPort);
@@ -196,9 +196,17 @@ public class P1000CameraModuleEntry extends ReaderCameraModule {
 			break;
 		case Camera.TIMEOUT_EXCEPTION:
 			reason = RCCameraException.Reason.CAMERA_TIMEOUT_EXCEPTION;
-			break;
-		default:
-			reason = RCCameraException.Reason.CAMERA_ERROR;
+			break;		
+		default:			
+			if (err<=-10000 && err>=-19999) {
+				reason = RCCameraException.Reason.BEAD_DET_RECOG_ERROR;
+			} else if (err<=-20000 && err>=-29999) {
+				reason = RCCameraException.Reason.WELL_CENTER_DET_ERROR;
+			} else if (err<=-30000 && err>=-39999) {
+				reason = RCCameraException.Reason.AUTOFOCUS_ERROR;				
+			} else {
+				reason = RCCameraException.Reason.CAMERA_ERROR;
+			}
 			break;
 		}
 		

@@ -42,6 +42,7 @@ public class ProtocolModelImpl implements ProtocolModel {
 	private static final Logger logger = LoggerFactory.getLogger(ProtocolModelImpl.class) ;
 	@Autowired private GenericsDAO protocolDAO ;
 	@Autowired private GenericsDAO protocolBeadDefDAO ;
+	@Autowired private GenericsDAO assayDAO ;
 	@Autowired private ProtocolModel protocolModel ;
 	@Autowired private PanelModel panelModel ;
 	@Autowired private PiMaskModel piMaskModel ;
@@ -413,6 +414,30 @@ public class ProtocolModelImpl implements ProtocolModel {
 		SQLWhere where = new SQLWhere() ;
 		where.and("protocol_name=?", protocolName ) ;
 		return protocolDAO.existsByFilter( where ) ;
+	}
+	
+	@Override
+	@Transactional
+	public void refreshStatus() {
+		for(String id : protocolDAO.findAllIDs()) {
+			refreshStatus(id);
+		}
+	}
+	
+	@Transactional
+	private void refreshStatus(String id) {
+		Protocol p = protocolDAO.findByPK(Protocol.class, id);
+		
+		SQLWhere where = new SQLWhere();
+		where.and("analyzer_id = ?", id);
+		
+		if(assayDAO.findIDsByFilter(where).size() > 0) {
+			p.setStatus(EProtocolStatus.APPLIED);
+		}else {
+			if(p.getStatus() != EProtocolStatus.EDIT)
+				p.setStatus(EProtocolStatus.EDIT_COMPLETED);
+		}
+		protocolDAO.update(p);
 	}
 	
 	/** Not support for model version **/

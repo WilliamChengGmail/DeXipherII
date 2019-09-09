@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,7 +17,6 @@ import org.slf4j.LoggerFactory;
 import com.jfoenix.controls.JFXPopup;
 import com.jfoenix.controls.JFXPopup.PopupHPosition;
 import com.jfoenix.controls.JFXPopup.PopupVPosition;
-import com.jfoenix.svg.SVGGlyph;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
@@ -28,7 +28,6 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.SortedList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -37,12 +36,8 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
@@ -57,8 +52,6 @@ import tirc.ma.dexipher2.DeXipherException.Reason;
 import tirc.ma.dexipher2.DeXipherPrefs;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
-import tirc.ma.dexipher2.SVGIcons;
-import tirc.ma.dexipher2.SVGIcons.Type;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.CustomDataProperty;
 import tirc.ma.dexipher2.components.plate.PlateUI;
@@ -67,7 +60,6 @@ import tirc.ma.dexipher2.components.plate.PlateUITypeInfo;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.SelectionMode;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
-import tirc.ma.dexipher2.components.table.TableUtils;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.AssayIO;
 import tirc.ma.dexipher2.tools.DialogUtil;
@@ -78,7 +70,8 @@ import tirc.ma.dexipher2.views.WellDetailController;
 import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 import tirc.ma.dexipher2.views.analyze.AnalyzeViewData;
 import tirc.ma.dexipher2.views.analyze.AnalyzeViewData.EAnalyzeViewDataType;
-import tirc.ma.dexipher2.views.assay.ExpertAssayController;
+import tirc.ma.dexipher2.views.assay.IAssayApplyOper;
+import tirc.ma.dexipher2.views.report.Assays_applyprotocolController.ApplyProtocolData;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
@@ -88,18 +81,16 @@ import tirc.ma.dexipher_model.Assay;
 import tirc.ma.dexipher_model.AssayAbstract;
 import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
-import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.KitEnc;
-import tirc.ma.dexipher_model.Protocol;
+import tirc.ma.dexipher_model.ServerSettings;
 import tirc.ma.dexipher_model.EProtocolType;
-import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.EAssayStatus;
 import tirc.ma.dexipher_model.EAssayWellStatus;
 import tirc.ma.dexipher_model.ECreateType;
-import tirc.ma.reader.CalibrationParameter;
 import tirc.ma.reader.Plate96Info;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class AssaysController extends WorkspaceController {
 
@@ -112,16 +103,15 @@ public class AssaysController extends WorkspaceController {
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
 	// the data as an observable list of Assay Record
-    private ObservableList<AssayHistoryRecord> AssayRecord = FXCollections.observableArrayList();
+	//private ObservableList<AssayHistoryRecord> AssayRecord = FXCollections.observableArrayList();
 
     private ObservableList<String> Type_list = FXCollections.observableArrayList();
     private ObservableList<String> Owner_list = FXCollections.observableArrayList();
     private ObservableList<String> Group_list = FXCollections.observableArrayList();
-
+    
 	private PlateUI plateUI;
 	private AnchorPane plate;
 
-	private AnchorPane SubPagePane;
 
 	private WellTypeDesc[] wellTypeList = {
 		WellTypeDesc.GENERIC_WELL,
@@ -145,34 +135,7 @@ public class AssaysController extends WorkspaceController {
 
 	@FXML
     private Button btn_reset;
-
-    @FXML
-    private TableView<AssayHistoryRecord> tb_DataList;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, EAssayStatus> tc_status;
-    
-    @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_assayname;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, Number> tc_sn;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_type;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_protocol;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_owner;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_group;
-
-    @FXML
-    private TableColumn<AssayHistoryRecord, String> tc_createdtime;
-
+	
     @FXML
     private GridPane gd_left;
     
@@ -180,10 +143,7 @@ public class AssaysController extends WorkspaceController {
     private GridPane gp_totalselect;
 
     @FXML
-    private Label lb_from;
-
-    @FXML
-    private Label lb_to;
+    private Label lb_date;
 
     @FXML
     private TextField tf_AssayName;
@@ -268,22 +228,33 @@ public class AssaysController extends WorkspaceController {
  
     @FXML
     private Label lbSelected;
+        
+    @FXML
+    private StackPane tablePane;
     
-
     private JFXPopup popup;
     private VBox vb_popupbtn;
     
     private List<Button> buttonList = new ArrayList<>();
     private HashMap<Integer, AssayWell> assayWellTable = new HashMap<>();
-    private Assay curAssay; 
+
     private IntegerProperty tableItemUpdateReq = new SimpleIntegerProperty();    
     private CustomDataProperty assayInfoProperty = new CustomDataProperty();
-    //#362 - scope setting for protocol 
-    private Protocol curProtocol;
 
+    //#362 - scope setting for protocol 
+    //private Protocol curProtocol;
+    
+    //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    private AssayHistoryTableController assayTableController;
+    
+    private Assay curAssay; 
+    private AssayAbstract curAbsAssay;
+    
+    /*
     private void setCurAssay(Assay assay) {
     	this.curAssay = assay;
     }
+    */
     
 	@FXML
 	private void initialize() {
@@ -389,23 +360,15 @@ public class AssaysController extends WorkspaceController {
 
 		wellDetailController.reset();
 
-		CalibrationParameter calibParam = new CalibrationParameter();
-		calibParam.setSlope(curAssay.getRawAssay().getCalibrationFactor());
-		calibParam.setIntercept(curAssay.getRawAssay().getCalibrationBlank());
-
-		// TODO
-		String patternName = DeXipherSettings.getInstance().getReader_frame_pattern();
-
-		String rawAssayId = curAssay.getRawAssayId();
 		int wellIdx = well.getWellIdx();
-		ERecognitionVersion version = well.getVersion();
-		String assayName = curAssay.getRawAssay().getAssayName();
-
-		wellDetailController.setWellData(assayName, rawAssayId, wellIdx, patternName, calibParam, version, well.getBeads(), this.curProtocol);
+		
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		wellDetailController.setWellData(curAssay, well);
 
 		ChildWindow childWindow = new ChildWindow(this);
-
-		String desc = String.format("%s(%s) - %s", Plate96Info.Index2Name(wellIdx), version.name(), assayName);
+		
+		//#413- [CR20190417-1.3.2] 移除 顯示Bead 資訊的Version 列欄位
+		String desc = String.format("%s", Plate96Info.Index2Name(wellIdx));
 		childWindow.getTitleLabel().setText(I18N.get("well_detail.title", desc));
 
 
@@ -479,19 +442,9 @@ public class AssaysController extends WorkspaceController {
 		// I18N Setting
     	btn_search.textProperty().bind(I18N.createStringBinding("assays.search_btn"));
     	btn_reset.textProperty().bind(I18N.createStringBinding("assays.reset_btn"));
-    	lb_from.textProperty().bind(I18N.createStringBinding("assays.from_label"));
-    	lb_to.textProperty().bind(I18N.createStringBinding("assays.to_label"));
-
-    	tb_DataList.setPlaceholder(new Label(""));
+    	//#541 - [History] 搜尋功能 ”(Begin Date窗格) To (End Date窗格)” 改成 ”Date: (From窗格) (To窗格)”
+    	lb_date.textProperty().bind(I18N.createStringBinding("assays.date_label"));
     	
-    	tc_assayname.textProperty().bind(I18N.createStringBinding("assays.assay_name_tablecolumn"));
-    	tc_sn.textProperty().bind(I18N.createStringBinding("assays.sn_tablecolumn"));
-    	tc_type.textProperty().bind(I18N.createStringBinding("assays.type_tablecolumn"));
-    	tc_protocol.textProperty().bind(I18N.createStringBinding("assays.protocolname_tablecolumn"));
-    	tc_owner.textProperty().bind(I18N.createStringBinding("assays.owner_tablecolumn"));
-    	tc_group.textProperty().bind(I18N.createStringBinding("assays.group_tablecolumn"));
-    	tc_createdtime.textProperty().bind(I18N.createStringBinding("assays.created_time_tablecolumn"));
-        
         btn_continuerun.textProperty().bind(I18N.createStringBinding("assays.continue_run_btn"));
         btn_import.textProperty().bind(I18N.createStringBinding("assays.import_btn"));
         btn_export.textProperty().bind(I18N.createStringBinding("assays.export_btn"));
@@ -611,22 +564,7 @@ public class AssaysController extends WorkspaceController {
 
 	private void UI_SearchBar_init() {
 		
-		//
-		lb_from = new Label();
-		lb_to = new Label();
-
-
 		filterPane.textProperty().bind(I18N.createStringBinding("assays.filter_border"));
-
-    	btn_search.prefWidthProperty().bind(ahpane_left.widthProperty().multiply(0.9).multiply(0.125));
-    	btn_reset.prefWidthProperty().bind(ahpane_left.widthProperty().multiply(0.9).multiply(0.125));
-
-    	//
-    	cb_type.prefWidthProperty().bind(ahpane_left.widthProperty().multiply(0.9).multiply(0.25));
-    	cb_owner.prefWidthProperty().bind(ahpane_left.widthProperty().multiply(0.9).multiply(0.25));
-    	cb_group.prefWidthProperty().bind(ahpane_left.widthProperty().multiply(0.9).multiply(0.25));
-
-    	tf_sampledesc.prefWidthProperty().bind(ahpane_left.widthProperty().multiply(0.9).multiply(0.25));
 
     	//
     	tf_AssayName.getStyleClass().add("input-check");
@@ -641,7 +579,8 @@ public class AssaysController extends WorkspaceController {
     	dp_dateto.pseudoClassStateChanged(errorCss, false);
     	
     	dp_datefrom.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -663,7 +602,8 @@ public class AssaysController extends WorkspaceController {
     	});
     	
     	dp_dateto.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -753,65 +693,10 @@ public class AssaysController extends WorkspaceController {
 
     private void UI_TableSetting() {
     	
-    	//#367 - Report搜尋assay時，保留上次的排序規則
-    	SortedList<AssayHistoryRecord> sortedData = new SortedList<>(AssayRecord);
-        sortedData.comparatorProperty().bind(tb_DataList.comparatorProperty());
-    	tb_DataList.setItems(sortedData);
-    	//
-    	tc_assayname.setCellValueFactory(cellData -> cellData.getValue().AssayNameProperty());
-    	tc_sn.setCellValueFactory(cellData -> cellData.getValue().SNProperty());
-    	tc_type.setCellValueFactory(cellData -> cellData.getValue().typeDescProperty());
-    	tc_protocol.setCellValueFactory(cellData -> cellData.getValue().ProtocolNameProperty());
-    	tc_owner.setCellValueFactory(cellData -> cellData.getValue().OwnerProperty());
-    	tc_group.setCellValueFactory(cellData -> cellData.getValue().GroupProperty());
-    	tc_createdtime.setCellValueFactory(cellData -> cellData.getValue().CreateTimeProperty());
-
-    	tc_status.setCellValueFactory(new PropertyValueFactory<AssayHistoryRecord, EAssayStatus>("assayStatus"));
-    	tc_status.setCellFactory(tc-> new TableCell<AssayHistoryRecord, EAssayStatus>() {
-
-    		@Override
-			protected void updateItem(EAssayStatus status, boolean empty) {
-				super.updateItem(status, empty);
-				if (status == null || empty) {
-					setText(null);
-					setGraphic(null);
-				} else {
-					setText(null);
-					SVGGlyph icon = null;
-					switch (status) {
-					case ASSAYED:
-					   	icon = SVGIcons.getInstance().get(Type.AssayCompleted);
-						icon.getStyleClass().add("assay-status");
-						setGraphic(icon);
-						break;
-					case FINISHED:
-					   	icon = SVGIcons.getInstance().get(Type.AssayFinished);
-						icon.getStyleClass().add("assay-status");
-						setGraphic(icon);
-						break;
-					default:
-						setGraphic(null);
-						break;
-					}
-				}
-			}
-    		
-    	});
-
+    	assayTableController = UICoordinator.createFXController(AssayHistoryTableController.FXML_PATH);
     	
-    	//
-		tb_DataList.getColumns().clear();
-		tb_DataList.getColumns().add(tc_status);
-		tb_DataList.getColumns().add(tc_assayname);
-		tb_DataList.getColumns().add(tc_sn);
-		tb_DataList.getColumns().add(tc_type);
-		tb_DataList.getColumns().add(tc_createdtime);
-
-		tc_status.setMaxWidth(28);
-		tc_assayname.setMaxWidth(3700);
-		tc_sn.setMaxWidth(800);
-		tc_type.setMaxWidth(2000);
-		tc_createdtime.setMaxWidth(3500);
+    	tablePane.getChildren().add(assayTableController.getRootPane());
+    	
     }
 
 	//
@@ -822,8 +707,13 @@ public class AssaysController extends WorkspaceController {
     	//
     	Type_list.add(I18N.get("common.select_type")); //#393: 多國語言修正
  
-    	Type_list.addAll(AssayConvUtil.getAnalyzerTypeNames());
-
+    	//#539 - History - Type下拉選單中的”Raw Data(V5/V8)”選項隱藏或移除
+    	Type_list.add(AssayConvUtil.getAnalyzerTypeName(EAnalyzerType.RAW_ASSAY));
+    	Type_list.add(AssayConvUtil.getAnalyzerTypeName(EAnalyzerType.QUALITATIVE_PROTOCOL));
+    	Type_list.add(AssayConvUtil.getAnalyzerTypeName(EAnalyzerType.QUANTITATIVE_PROTOCOL));
+    	Type_list.add(AssayConvUtil.getAnalyzerTypeName(EAnalyzerType.QUALITATIVE_KIT));
+    	Type_list.add(AssayConvUtil.getAnalyzerTypeName(EAnalyzerType.QUANTITATIVE_KIT));
+    	
     	//
     	cb_type.setValue(Type_list.get(0));
     }
@@ -863,8 +753,12 @@ public class AssaysController extends WorkspaceController {
     private void updateAssayButtonsState(AssayHistoryRecord item) {
 		setCtrlButtonsDisable(true);
 		
-		btn_rawdata.setDisable(false);
 		btn_permission.setDisable(false);
+		
+		//#544 - History Assay狀態為"Edit_Complete"時，”Data”改為不可點擊(目前為點進去頁面空白)
+		if (EAssayStatus.EDIT_COMPLETED!=item.getAssayStatus()) {
+			btn_rawdata.setDisable(false);			
+		}
 		
 		// run button is enabled when assay type is raw.
 		if (item.getAnalyzerType()==EAnalyzerType.RAW_ASSAY) { 
@@ -934,121 +828,66 @@ public class AssaysController extends WorkspaceController {
 		});   
     }
     
-    /**
-     * 取得新的摘要資訊，並更新至傳入的表格物件，同時更新資訊視窗和按鈕的狀態
-     * @param item 待更新的表格項目
-     * @return
-     */
-    private Observable<Boolean> rxRefreshTableItem(AssayHistoryRecord item) {
-    	return Observable.just(1)    			
-    			.observeOn(Schedulers.io())
-    			//從server取回最新的摘要資訊
-    			.map(n->{
-    				AssayAbstract absAssay = server.findAbstractAssayById(item.getAssayID());
-    				return Optional.ofNullable(absAssay);
-    			})  
-    			.filter(result->result.isPresent())
-    			.map(result->result.get())
-    			.observeOn(JavaFxScheduler.platform())
-    			//用最新的摘要資訊更新表格物件
-    			.doOnNext(absAssay->updateAssayHistoryRecord(item, absAssay))
-    			//刷新表格，更新狀態圖示
-    			.doOnNext(absAssay->tb_DataList.refresh())
-    			//更新按鈕的狀態
-    			.doOnNext(absAssay->updateAssayButtonsState(item))
-    			//更新資訊視窗
-    			.doOnNext(absAssay->updateAssayInformation(item))
-    			.map(absAssay->true);
-    }
-    
-    //#362 - scope setting for protocol 
-    private void updateCurProtocol(Assay assay) {
-    	this.curProtocol = null;
-    	switch(assay.getAnalyzerType()) {
-		case QUALITATIVE_PROTOCOL:
-		case QUANTITATIVE_PROTOCOL:
-	    	this.curProtocol = server.findProtocolByID(assay.getAnalyzerID());			
-			break;
-    	}
-    }
-    
-    
-    /**
-     * 取得新的assay result，並更新plate元件
-     * @param item 表格項目
-     * @return
-     */
-    private Observable<Boolean> rxRefreshPlateUI(AssayHistoryRecord item) {
-    	return Observable.just(1)
-    			.observeOn(Schedulers.io())
-    			.filter(n->{
-    				//避免過多不必要的查詢
-    				if (null==this.curAssay) return true;
-    				if (!curAssay.getId().equals(item.getAssayID())) return true;    				
-    				if (EAssayStatus.FINISHED!=curAssay.getStatus()) return true;
-    				return false;
-    			})
-    			//從server取回最新的實驗數據
-    	    	.map(n->server.findAssayResult(item.getAssayID(),-1, DeXipherSettings.BEAD_VALID_COUNT))
-    	    	//將最新的實驗數據，保存至外部變數中，提供未來之使用
-    	    	.doOnNext(this::setCurAssay)
-    	    	//#362 - scope setting for protocol 
-    	    	.doOnNext(this::updateCurProtocol) 
-    	    	.observeOn(JavaFxScheduler.platform())
-    	    	//更新plate元件
-    	    	.doOnNext(this::updatePlateUI)
-    	    	.map(absAssay->true);
-    }
+	private Observable<?> refreshSelectedAssayRx(AssayHistoryRecord item) {
+			return Observable.just(1)
+				.observeOn(Schedulers.io())
+				// 從server取回最新的摘要資訊
+				.doOnNext(n->{
+					ServerSettings serverSetting = server.getServerSetting();
+					this.curAbsAssay = null;
+					this.curAssay = null;
+					this.curAbsAssay = server.findAbstractAssayById(item.getAssayID());
+					this.curAssay = server.findAssayResult(item.getAssayID(),-1, serverSetting.getLowBeadCount());
+				})
+				.observeOn(JavaFxScheduler.platform())
+				.doOnNext(n->{
+					// 用最新的摘要資訊更新表格物件
+					updateAssayHistoryRecord(item, this.curAbsAssay);
+					// 刷新表格，更新狀態圖示
+					// #468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+					assayTableController.refresh();
+					// 更新按鈕的狀態
+					updateAssayButtonsState(item);
+					// 更新資訊視窗
+					updateAssayInformation(item);					
+					//更新plate元件
+	    	    	updatePlateUI(this.curAssay);
+				});
+	}
     
     /**
      * register handler for table item selected & updated event
      */
     private void registTableSelectEvent() {
-    	
+
     	Observable.merge(
     			JavaFxObservable.valuesOf(tableItemUpdateReq),
-    			JavaFxObservable.valuesOf(tb_DataList.getSelectionModel().selectedItemProperty()))
-    	
+    			assayTableController.rxItemSelected())  //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納   	
     	// 取得目前選擇的表格項目
-    	.map(n->Optional.ofNullable(tb_DataList.getSelectionModel().getSelectedItem()))
+    	.map(n->Optional.ofNullable(assayTableController.getSelectedValue())) //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
     	.filter(optional->optional.isPresent())
     	.map(optional->optional.get())    	
     	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
-    	
-		// 平行更新畫面
-    	.flatMap(item->{
-    		return Observable.merge(
-    			rxRefreshTableItem(item), // 更新表格項目、資訊視窗、按鈕狀態
-    			rxRefreshPlateUI(item))   // 更新plate元件
-    		.toList()
-    		.toObservable();
-    	})    	
+    	.flatMap(this::refreshSelectedAssayRx)   	
     	.doOnError(e->{
     		UICoordinator.getInstance().hideWaitingMasker();
-    		boolean bShowErrorDlg = true;
-    		// fix issue: #230,#328,#330 : 假如已經無法存取此Assay，則從表格中移除，並還原預設ui設定
-    		if (e instanceof DexipherModelException) {
-    			DexipherModelException dexipherEx = (DexipherModelException)e;
-    			if (DexipherModelException.Reason.PERMISSION_ERROR==dexipherEx.getReason()) {
-	    			AssayHistoryRecord item = tb_DataList.getSelectionModel().getSelectedItem();
-	    			AssayRecord.remove(item);
-	    			bShowErrorDlg = false;
-    			} 
-    		} 
     		
-			tb_DataList.getSelectionModel().clearSelection();    			
-			setCtrlButtonsDisable(true);
-			updateAssayInformation(null);
-			plateUI.deleteAll();
-			
-			if (bShowErrorDlg) {
-    			DeXipherUtil.logAndShowErrorDialog(logger,null,e);
-    		}
+    		DialogUtil.showErrorDialog(
+    				I18N.get("dialog.title.error"),
+    				null, 
+    				I18N.get("dialog.content.assay_modified"), 
+    				e);
+    		
+    		logger.error("failed to refresh the selected assay", e);
+    				    		
+    		assayTableController.clearSelection(); //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納    		
+    		clearAssayHistoryTableSelection();
 			
     	})    	
     	.retry()    	
     	.doOnNext(ae->UICoordinator.getInstance().hideWaitingMasker())    	
     	.subscribe();
+       
     }
 
     private void registSearchBtn() {
@@ -1057,15 +896,28 @@ public class AssaysController extends WorkspaceController {
     			.doOnSubscribe(d->UICoordinator.getInstance().showWaitingMasker(null, -1))
     			.doFinally(()->{
     				UICoordinator.getInstance().hideWaitingMasker();
-    				//#368 - 在表格中，有時表頭與內容沒有對齊的現象
-    				TableUtils.refreshTable(this.tb_DataList, 50);
     			}))
 		.observeOn(JavaFxScheduler.platform())
+    	//#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    	.doOnNext(assayAbstract->{
+
+    		if (assayAbstract instanceof AssayAbstractEnd) {
+    			//#367 - Report搜尋assay時，保留上次的排序規則
+    			assayTableController.applyOrigSortingRule();
+    		} else {
+    			// #538 - History - "Kit MeteData"的檔案類型隱藏
+    			if (EAnalyzerType.LAYOUT_KIT != assayAbstract.getAnalyzerType()) {
+	    			AssayHistoryRecord data = new AssayHistoryRecord();    			
+	    			updateAssayHistoryRecord(data, assayAbstract);
+	    			assayTableController.add(data);
+    			}
+    		}
+    	})
     	.doOnError(ex->{    		
         	DeXipherUtil.logAndShowErrorDialog(logger,null,ex);
     	})
     	.retry()
-		.subscribe(this::addAssayRecord);
+    	.subscribe();
     }
 
     private void registResetBtn() {
@@ -1092,7 +944,6 @@ public class AssaysController extends WorkspaceController {
     }
     
     private void registContiRunBtn() {
-    	
     	JavaFxObservable.actionEventsOf(btn_continuerun)
     	.doOnNext(ae->hidePopupMenu())
     	.filter(ae->{
@@ -1100,7 +951,7 @@ public class AssaysController extends WorkspaceController {
     		return !warning;
     	})
     	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
-    	.map(ae->tb_DataList.getSelectionModel().getSelectedItem())
+    	.map(ae->assayTableController.getSelectedValue()) //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
     	.observeOn(Schedulers.io())
     	.map(record->prepareRunData(curAssay, record))
     	.observeOn(JavaFxScheduler.platform())    	
@@ -1121,11 +972,13 @@ public class AssaysController extends WorkspaceController {
      * @return
      */
     private Object[] prepareRunData(Assay assay, AssayHistoryRecord record) {
-		//String assayId = record.getAssayID();    				
-		//Assay assay = server.findAssayResult(assayId,-1, SystemSettings.BEAD_VALID_COUNT);
     	
 		ECreateType createType = assay.getRawAssay().getCreateType();		
 		logger.debug("assay:{} create type:{}", assay.getRawAssay().getAssayName(), createType);
+		
+		//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+		ServerSettings serverSetting = server.getServerSetting();
+		int lowBeadCount = serverSetting.getLowBeadCount();
 		
 		Assay runAssay = null;
 		
@@ -1134,12 +987,15 @@ public class AssaysController extends WorkspaceController {
 			switch (createType) {
 			case RUO_QUALITATIVE:
 			case RUO_QUANTITATIVE:
+			case MD_QUANTITATIVE:  //#520 - [CR20190417-4.2.1] Apply Protocol時，Layout可重新分配, 各assay的assay samples資料獨立
+			case MD_QUALITATIVE:   //#520 - [CR20190417-4.2.1] Apply Protocol時，Layout可重新分配, 各assay的assay samples資料獨立
 				String assayName = assay.getRawAssay().getAssayName();
 				List<AssayAbstract> list = server.getAssayAbstracts(assayName, null, null, null, null, null, null);
 				for (AssayAbstract absAssay: list) {
 					if (1==absAssay.getAssaySN()) { 
 						String ruoAssayId = absAssay.getAssayID();
-						runAssay = server.findAssayResult(ruoAssayId,-1, DeXipherSettings.BEAD_VALID_COUNT);  
+						runAssay = server.findAssayResult(ruoAssayId,-1, lowBeadCount);   //#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+						break;
 					}
 				}
 			}
@@ -1147,7 +1003,7 @@ public class AssaysController extends WorkspaceController {
 		
 		if (null==runAssay) {
 			// 取得最新的記錄
-			runAssay =  server.findAssayResult(assay.getId(), -1, DeXipherSettings.BEAD_VALID_COUNT);
+			runAssay =  server.findAssayResult(assay.getId(), -1, lowBeadCount); //#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
 		}
 		
 		List<SelectedItem> plateUiItems = AssayConvUtil.assaySample2SelectedItem(runAssay.getAssaySamples());		
@@ -1205,7 +1061,7 @@ public class AssaysController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_export)
     	.doOnNext(ae->hidePopupMenu())
     	.doOnNext((ae)->{
-    		if(!tb_DataList.getSelectionModel().isEmpty()) {
+    		if(!assayTableController.isEmpty()) {  //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
     			openExportSubPage();
     		}
     	})
@@ -1217,8 +1073,8 @@ public class AssaysController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_applyprotocol)
     	.doOnNext(ae->hidePopupMenu())
     	.doOnNext((ae)->{
-    		if(!tb_DataList.getSelectionModel().isEmpty()) {
-    			AssayHistoryRecord selectitem = tb_DataList.getSelectionModel().getSelectedItem();
+    		if(!assayTableController.isEmpty()) {
+    			AssayHistoryRecord selectitem = assayTableController.getSelectedValue(); //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
     			if(selectitem.getAnalyzerType()==EAnalyzerType.RAW_ASSAY)
     				openApplyProtocolSubPage();
     		}
@@ -1231,7 +1087,7 @@ public class AssaysController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_permission)
     	.doOnNext(ae->hidePopupMenu())
     	.doOnNext((ae)->{
-    		if(!tb_DataList.getSelectionModel().isEmpty()) {
+    		if(!assayTableController.isEmpty()) { //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
     			openPremissionSubPage();
     		}
     	})
@@ -1242,25 +1098,23 @@ public class AssaysController extends WorkspaceController {
     private void registRawDataBtn() {
     	JavaFxObservable.actionEventsOf(btn_rawdata)
     	.doOnNext(ae->hidePopupMenu())
-    	.filter(ae->!tb_DataList.getSelectionModel().isEmpty())
-    	.map(ae->tb_DataList.getSelectionModel().getSelectedItem())
+    	.filter(ae->!assayTableController.isEmpty())  //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    	.map(ae->assayTableController.getSelectedValue())  //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
 		.subscribe(this::openReportSubPage);
     }
 
     private void registReportBtn() {
     	JavaFxObservable.actionEventsOf(btn_report)
     	.doOnNext(ae->hidePopupMenu())
-    	.filter(ae->{
-			AssayHistoryRecord item = tb_DataList.getSelectionModel().getSelectedItem();
-			if (null==item) return false;
-			
+    	.map(ae->assayTableController.getSelectedValue()) //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    	.filter(item->{
+			if (null==item) return false;			
 			if (EAnalyzerType.QUALITATIVE_KIT==item.getAnalyzerType() || 
 				EAnalyzerType.QUANTITATIVE_KIT==item.getAnalyzerType()) {
 				return true;
 			}
 			return false;
     	})
-    	.map(ae->tb_DataList.getSelectionModel().getSelectedItem())
     	// #385: [CR20190104-8#1] Report Wokspace中按下Report按鍵後，需顯示等待畫面提示使用者正在呼叫kit App程式
     	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1)) 
     	.observeOn(Schedulers.io())
@@ -1296,7 +1150,7 @@ public class AssaysController extends WorkspaceController {
      		DeXipherUtil.logAndShowErrorDialog(logger, null, ex);
      	})
      	.retry()
-     	.subscribe();
+     	.subscribe();    	
     }
     
     //
@@ -1349,10 +1203,15 @@ public class AssaysController extends WorkspaceController {
     	item.setOwner(info.getOwner());
     	item.setGroup(info.getDataGroup());
     	
+    	/*
     	String szTime = info.getCreatedTS();
     	int pos = szTime.lastIndexOf('.');
     	szTime = szTime.substring(0, pos);    	
-    	item.setCreateTime(szTime);
+    	item.setCreatedTime(szTime);
+    	*/
+    	
+    	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	item.createdTimeProperty().set(ObjectConverter.convert(info.getCreatedTS(), LocalDateTime.class));
     	
     	item.setAssayID(info.getAssayID());
     	item.setAnalyzerType(info.getAnalyzerType());
@@ -1372,14 +1231,6 @@ public class AssaysController extends WorkspaceController {
 		
     }
     
-    private void addAssayRecord(AssayAbstract info) {
-    	AssayHistoryRecord data = new AssayHistoryRecord();
-    	
-    	updateAssayHistoryRecord(data, info);
-		
-    	AssayRecord.add(data);
-    }
-
     private Observable<AssayAbstract> getAssayAbstracts() {
     	return Observable.defer(()->{
     		if(!DateFormatCheck(dp_datefrom.getValue())) {
@@ -1403,13 +1254,9 @@ public class AssaysController extends WorkspaceController {
     			String desc = tf_sampledesc.getText().isEmpty()?null:tf_sampledesc.getText();
     			
     			// Clear Assay Table
-    	    	AssayRecord.clear();
-    	    	
-        		plateUI.deleteAll();
-        		setCtrlButtonsDisable(true);
-        		updateAssayInformation(null);
-        		setCurAssay(null);
-        		
+    			assayTableController.clear();  //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    			clearAssayHistoryTableSelection();
+    			
         		return Observable.just(1)
         		.observeOn(Schedulers.io())
         		.flatMap(n->{
@@ -1420,6 +1267,10 @@ public class AssaysController extends WorkspaceController {
 							owner,
 							group,
 							desc);
+        			
+        			//#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+        			list.add(new AssayAbstractEnd());
+        			
         			return Observable.fromIterable(list);
         		});
     		}
@@ -1427,18 +1278,33 @@ public class AssaysController extends WorkspaceController {
     	});
     	
     }
+    
+    private void clearAssayHistoryTableSelection() {		
+    	
+		plateUI.deleteAll();
+		setCtrlButtonsDisable(true);
+		updateAssayInformation(null);
+		
+		this.curAbsAssay = null;
+		this.curAssay = null;
+    }
 
     private void openApplyProtocolSubPage() {
     	Assays_applyprotocolController controller = Assays_applyprotocolController.create();
-    	controller.setParentController(this);
 		StringBinding sb = I18N.createStringBinding("assays.apply_protocol_btn"); //#393: 多國語言修正
-		showChildWindow(sb, controller);
+		ChildWindow childWindow = showChildWindow(sb, controller);
+		childWindow.setEventListener((event, msg)->{
+			ApplyProtocolData data = (ApplyProtocolData)msg;			
+    		WorkspaceID wsId = (EProtocolType.QUALITATIVE==data.type)?WorkspaceID.RUO_QUALITATIVE:WorkspaceID.RUO_QUANTITATIVE;    		    		
+    		applySelectedProtocol(wsId, data.protocolId);			
+		});
+		
     }
 
     private void openPremissionSubPage() {
 			ObjectPermissionController controller = ObjectPermissionController.create();
     		    		
-    		AssayHistoryRecord selectitem = tb_DataList.getSelectionModel().getSelectedItem();
+    		AssayHistoryRecord selectitem = assayTableController.getSelectedValue(); //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
     		if(selectitem.getAnalyzerType()==EAnalyzerType.RAW_ASSAY)
     			controller.setObjecInfo(selectitem.getAssayName(), selectitem.getAssayID(), ObjectPermissionController.Type.Raw_Assay);
     		else
@@ -1457,6 +1323,7 @@ public class AssaysController extends WorkspaceController {
 			registerAction_permissionWindow(controller);
 			
 			showChildWindow(sb, controller);
+			
     }
 
     private Disposable permApplyDisp = null;
@@ -1471,35 +1338,55 @@ public class AssaysController extends WorkspaceController {
 	}
 
 	private void openExportSubPage() {
-    		Assays_exportController controller = Assays_exportController.create();
-    		controller.setParentController(this);
-    		
-    		if(!tb_DataList.getSelectionModel().isEmpty()) {
-    			AssayHistoryRecord select_item = tb_DataList.getSelectionModel().getSelectedItem();
+		Assays_exportController controller = Assays_exportController.create();
+		controller.setParentController(this);
 
-    			controller.setAssayInfo(select_item);
-    			if(select_item.getAnalyzerType()==EAnalyzerType.RAW_ASSAY) {
-    				for(int index=0;index<AssayRecord.size();index++) {
-    					if(AssayRecord.get(index).getAssayName().equals(select_item.getAssayName())) {
-    						if(AssayRecord.get(index).getAnalyzerType()!=EAnalyzerType.RAW_ASSAY)
-    							controller.addProtocolInfo(AssayRecord.get(index),false);
-    					}
-    				}
-    			}
-    			else {
-    				controller.addProtocolInfo(select_item,true);
-    			}
-    			
-    			StringBinding sb = I18N.createStringBinding("assays.export_assay_title");  //#393: 多國語言修正
-    			showChildWindow(sb, controller);
-    		}
-    }
+		if (!assayTableController.isEmpty()) { // #468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw
+												// Data為基準)以樹狀結構收納
+			AssayHistoryRecord select_item = assayTableController.getSelectedValue(); // #468 - [CR20190417-2.5.1] 修改
+																						// Assay table
+																						// 欄位顯示，將同一筆Assay(以Raw
+																						// Data為基準)以樹狀結構收納
+
+			if (null==this.curAssay) { 
+				return;
+			}
+			if (select_item.getAnalyzerType() != EAnalyzerType.RAW_ASSAY) {
+				return;
+			}
+
+			// #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1) // LayoutKit is required 
+			controller.setAssayInfo(select_item, this.curAssay.getRawAssay().getCreateType());
+
+			//從server上查詢最新的資料
+			List<AssayAbstract> abstracts = server.getAssayAbstracts(select_item.getAssayName(), null, null, null, null,
+					null, null);
+			
+			for (int i = 0; i < abstracts.size(); i++) {
+				if (EAnalyzerType.RAW_ASSAY == abstracts.get(i).getAnalyzerType())
+					continue;
+				AssayHistoryRecord item = new AssayHistoryRecord();
+				updateAssayHistoryRecord(item, abstracts.get(i));
+				controller.addProtocolInfo(item, true);
+			}
+			
+			// List<AssayHistoryRecord> children =
+			// assayTableController.getChildren(select_item); //#468 - [CR20190417-2.5.1] 修改
+			// Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+			// for (int i=0; i<children.size(); i++) {
+			// controller.addProtocolInfo(children.get(i),true);
+			// }
+
+			StringBinding sb = I18N.createStringBinding("assays.export_assay_title"); // #393: 多國語言修正
+			showChildWindow(sb, controller);
+		}
+	}
 
     private void openReportSubPage(AssayHistoryRecord assay_info) {
     	Assays_reportController.showChildWindow(this, assay_info.getAssayID(), assay_info.getAssayName());
     }
     
-    private void showChildWindow(StringBinding binding, IChildWindowContent content) {
+    private ChildWindow showChildWindow(StringBinding binding, IChildWindowContent content) {
 		ChildWindow childWindow = new ChildWindow(this);
 		childWindow.getTitleLabel().textProperty().bind(binding);
 		childWindow.setContent(content);
@@ -1507,7 +1394,8 @@ public class AssaysController extends WorkspaceController {
 		childWindow.setMarginRule(MarginRule.BOTTOM, 10);
 		childWindow.setMarginRule(MarginRule.LEFT_PERCENT, 0.05);
 		childWindow.setMarginRule(MarginRule.RIGHT_PERCENT, 0.05);
-		this.addChildWindow(childWindow);		
+		this.addChildWindow(childWindow);	
+		return childWindow;
 	}
 
     private File FileDirPathWindow_Open(String Title_Name,String FileType,String FileType_Describe) {
@@ -1528,7 +1416,7 @@ public class AssaysController extends WorkspaceController {
         File file = fileChooser.showOpenDialog(UICoordinator.getInstance().getMainStage());
 
         if (file != null) {
-            System.out.println("Open File Name : " + file.getName());
+            //System.out.println("Open File Name : " + file.getName());
             DeXipherPrefs.setRecentFolder(file.getParent());
             return file;
         }
@@ -1598,31 +1486,41 @@ public class AssaysController extends WorkspaceController {
 		}
     }
     
-    public void SetRawAssayProtocol(AssayHistoryRecord Protocol) {
-    	if(!tb_DataList.getSelectionModel().isEmpty()) {
-    		AssayHistoryRecord selectitem = tb_DataList.getSelectionModel().getSelectedItem();
-			if(selectitem.getAnalyzerType()==EAnalyzerType.RAW_ASSAY) {
-				if (Protocol.getProtocolType()==EProtocolType.QUALITATIVE) {				
-					ExpertAssayController controller = (ExpertAssayController)UICoordinator.getInstance().getWorkspaceController(WorkspaceID.RUO_QUALITATIVE);
-					controller.setPreSettingInfo(Protocol.getProtocolType(), selectitem.getAssayID(), Protocol.getAnalyzerID());
-				}
-				else if (Protocol.getProtocolType()==EProtocolType.QUANTITATIVE) {
-					ExpertAssayController controller = (ExpertAssayController)UICoordinator.getInstance().getWorkspaceController(WorkspaceID.RUO_QUANTITATIVE);
-					controller.setPreSettingInfo(Protocol.getProtocolType(), selectitem.getAssayID(), Protocol.getAnalyzerID());
-				}
-			}
-    	}
+    
+    private void applySelectedProtocol(WorkspaceID wsId, String protocolId) {
+    	Observable.just(1)
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(e->UICoordinator.getInstance().showWaitingMasker(null,-1))
+    	.filter(e->!assayTableController.isEmpty()) //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    	.map(e->Optional.ofNullable(assayTableController.getSelectedValue())) //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+    	.filter(opt->opt.isPresent())
+    	.map(opt->opt.get())
+    	.filter(item->(EAnalyzerType.RAW_ASSAY==item.getAnalyzerType()))
+    	.flatMap(item->{
+    		IAssayApplyOper editor = (IAssayApplyOper)UICoordinator.getInstance().getWorkspaceController(wsId);
+    		return editor.applyRx(item.getAssayID(), protocolId);
+    	})
+    	.observeOn(JavaFxScheduler.platform())
+		.doOnNext(e->UICoordinator.getInstance().switchWorkspace(wsId, null))	
+    	.doOnNext(e->UICoordinator.getInstance().hideWaitingMasker())
+		.doOnError(ex->{
+			UICoordinator.getInstance().hideWaitingMasker();
+			DeXipherUtil.logAndShowErrorDialog(logger, "failed to edit assay", ex);
+		})
+    	.subscribe();
+    	
     }
     
+    
     private void selectedRowItemupdate() {
-    	if(!tb_DataList.getSelectionModel().isEmpty()) {
-	    	AssayHistoryRecord selectitem = tb_DataList.getSelectionModel().getSelectedItem();
+    	if(!assayTableController.isEmpty()) { //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+	    	AssayHistoryRecord selectitem = assayTableController.getSelectedValue(); //#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
 	    	DataObject obj = server.findDataObjectbyId(selectitem.getAssayID());
 	    	
 	    	selectitem.setOwner(obj.getAccount());
 	    	selectitem.setGroup(obj.getGroupName());
 	    	
-	    	AssayRecord.set(tb_DataList.getSelectionModel().getSelectedIndex(), selectitem);
+	    	//AssayRecord.set(tb_DataList.getSelectionModel().getSelectedIndex(), selectitem);
     	}
     }
     
@@ -1640,4 +1538,7 @@ public class AssaysController extends WorkspaceController {
 		//#393: 多國語言修正
 		updateAssayInformationFromCache();
 	}
+	
+	//#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
+	class AssayAbstractEnd extends AssayAbstract { }
 }

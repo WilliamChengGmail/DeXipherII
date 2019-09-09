@@ -1,6 +1,7 @@
 package tirc.ma.dexipher_config;
 
 import java.io.File;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 
@@ -31,12 +32,13 @@ public class DeXipherSettings  extends AbstractSettings {
 	 */
 	@JsonIgnore
 	public final static String IMAGE_LOCATION = HOME_PATH + File.separator + "images";
-	/**
-	 * 有效的bead數量
-	 */
-	@JsonIgnore	
-	public final static int BEAD_VALID_COUNT = 4;
-		
+	
+	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+	@JsonIgnore
+	private DateTimeFormatter date_time_formatter = null;
+	@JsonIgnore
+	private DateTimeFormatter date_formatter = null;
+	
 	private static DeXipherSettings instance = null;
 
 	protected DeXipherSettings(){		
@@ -73,6 +75,22 @@ public class DeXipherSettings  extends AbstractSettings {
 				Arrays.asList(new String[] { 
 						"C:\\Program Files\\PlexBio\\APPS", 
 						"C:\\Program Files (x86)\\PlexBio\\APPS" }))) change = true;
+		
+		//#480 - [CR20190417-2.10.2] 新增 Direction 欄位
+		//#481 - [CR20190417-2.10.3][CR20190417-2.10.4] 新增 上傳後刪除 Image File設定欄位, 新增 Activate Portal Service欄位
+		if (loadDefault("dexipher_default_well_direction",0)) change = true;
+		if (loadDefault("dexipher_delete_image_after_uploading", true)) change = true;
+		if (loadDefault("dexipher_show_all_sample_columns", false)) change = true;
+		
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		if (loadDefault("dexipher_date_time_pattern","MM/dd/yyyy,HH:mm:ss")) change = true;
+		if (loadDefault("dexipher_date_pattern","MM/dd/yyyy")) change = true;
+		
+		if (getVer()<2) {
+			this.setVer(2);
+			change = true;
+		}
+		
 		return change;
 	}
 	/**
@@ -357,6 +375,51 @@ public class DeXipherSettings  extends AbstractSettings {
 	@JsonIgnore
 	public void setDexipher_app_folders(List<String> paths) {
 		set("dexipher_app_folders", paths);
+	}
+	
+	//#480 - [CR20190417-2.10.2] 新增 Direction 欄位
+	//#481 - [CR20190417-2.10.3][CR20190417-2.10.4] 新增 上傳後刪除 Image File設定欄位, 新增 Activate Portal Service欄位
+	@JsonIgnore
+	public int getDexipher_default_well_direction() {
+		return get("dexipher_default_well_direction");
+	}	
+	@JsonIgnore
+	public void setDexipher_default_well_direction(int dir) {
+		set("dexipher_default_well_direction", dir);
+	}	
+	@JsonIgnore
+	public boolean getDexipher_delete_image_after_uploading() {
+		return get("dexipher_delete_image_after_uploading");
+	}	
+	@JsonIgnore
+	public void setDexipher_delete_image_after_uploading(boolean b) {
+		set("dexipher_delete_image_after_uploading", b);
+	}
+	@JsonIgnore
+	public boolean getDexipher_show_all_sample_columns() {
+		return get("dexipher_show_all_sample_columns");
+	}	
+	@JsonIgnore
+	public void setDexipher_show_all_sample_columns(boolean b) {
+		set("dexipher_show_all_sample_columns", b);
+	}
+
+	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+	@JsonIgnore
+	public DateTimeFormatter getDateTimeFormatter() {
+		if (null==date_time_formatter) {
+			String pattern = get("dexipher_date_time_pattern");
+			date_time_formatter = DateTimeFormatter.ofPattern(pattern);
+		} 
+		return  date_time_formatter;
+	}	
+	@JsonIgnore
+	public DateTimeFormatter getDateFormatter() {
+		if (null==date_formatter) {
+			String pattern = get("dexipher_date_pattern");
+			date_formatter = DateTimeFormatter.ofPattern(pattern);
+		} 
+		return  date_formatter;
 	}
 	
 }

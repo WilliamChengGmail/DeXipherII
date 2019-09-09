@@ -61,6 +61,7 @@ import tirc.ma.modules.reader.bmb.intf.RBSetInformationReq.RBInfoSetType;
 import tirc.ma.modules.reader.bmb.intf.RBSetLidReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetServiceReq;
 import tirc.ma.modules.reader.bmb.intf.RBSetSystemLedReq;
+import tirc.ma.modules.reader.camera.intf.BeadVersionEnum;
 import tirc.ma.modules.reader.camera.intf.RCCameraGetResolutionDone;
 import tirc.ma.modules.reader.camera.intf.RCCameraGetResolutionReq;
 import tirc.ma.modules.reader.camera.intf.RCCameraGetStatusDone;
@@ -81,6 +82,9 @@ import tirc.ma.modules.reader.camera.intf.RCCameraSetFeatureReq.PixelFormat;
 @Component
 public class ReaderManager {
 	private static final Logger logger = LoggerFactory.getLogger(ReaderManager.class);
+	
+	public static String PICODE_RECOG_LIB_VER = "1.0.3.0, 1.0.0.0";
+	public static String WELL_CENTER_DET_LIB_VER = "2.1.6.30515";
 	
 	public enum EnableState {
 		ENABLE (1),
@@ -981,7 +985,15 @@ public class ReaderManager {
 				.doOnError(e->raiseMotorAutoHomingReq());
 	}
 
-
-
+	//==============================================================
+	//
+	// Recognize Operation
+	//
+	//==============================================================	
+	public Observable<RecogProgress> recognize(BeadVersionEnum version, String stdImgPath, String...fluImgPaths) {
+		this.recognizeOperator.setBeadVersion(version);
+		this.recognizeOperator.setImagePath(stdImgPath, fluImgPaths);
+		return this.recognizeOperator.execute();
+	}
 	
 }

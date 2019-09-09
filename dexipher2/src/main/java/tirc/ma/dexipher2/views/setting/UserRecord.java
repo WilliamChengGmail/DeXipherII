@@ -8,15 +8,16 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
 public class UserRecord {
-
+	
 	private StringProperty Account;
 	private StringProperty UserName;
 	private StringProperty DefaultGroup;
 	private StringProperty Role;
 	private StringProperty Language;
 	private StringProperty DataPermission;
-	private StringProperty Status;
-	private StringProperty CreateTime;
+	private ObjectProperty<LocalDateTime> createdTime;
+	private boolean enabled;
+	
 	
 	private String ID;
 	
@@ -28,8 +29,8 @@ public class UserRecord {
 		Role = new SimpleStringProperty("");
 		Language = new SimpleStringProperty("");
 		DataPermission = new SimpleStringProperty("");
-		Status = new SimpleStringProperty("");
-		CreateTime = new SimpleStringProperty("");
+		createdTime = new SimpleObjectProperty<>();
+		enabled = false;
 		
 		ID = new String("");
 	}
@@ -100,26 +101,15 @@ public class UserRecord {
 		return DataPermission;
 	}
 		
-	// Status
-	public String getStatus() {
-		return Status.get();
-	}
-	public void setStatus(String status) {
-		Status.set(status);
-	}
-	public StringProperty StatusProperty() {
-		return Status;
-	}
-	
 	// CreateTime
-	public String getCreateTime() {
-		return CreateTime.get();
+	public LocalDateTime getCreateTime() {
+		return createdTime.get();
 	}
-	public void setCreateTime(String localDateTime) {
-		CreateTime.set(localDateTime);
+	public void setCreateTime(LocalDateTime localDateTime) {
+		createdTime.set(localDateTime);
 	}
-	public StringProperty CreateTimeProperty() {
-		return CreateTime;
+	public ObjectProperty<LocalDateTime> createdTimeProperty() {
+		return createdTime;
 	}
 	
 	// ID
@@ -139,9 +129,17 @@ public class UserRecord {
 		new_record.setDefaultGroup(getDefaultGroup());
 		new_record.setRole(getRole());
 		new_record.setDataPermission(getDataPermission());
-		new_record.setStatus(getStatus());
+		new_record.setEnabled(enabled);
 		new_record.setCreateTime(getCreateTime());
 		
 		return new_record;
+	}
+
+	public boolean isEnabled() {
+		return enabled;
+	}
+
+	public void setEnabled(boolean enabled) {
+		this.enabled = enabled;
 	}
 }

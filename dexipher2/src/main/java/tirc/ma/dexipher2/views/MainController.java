@@ -27,6 +27,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -41,12 +42,15 @@ import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.views.UICoordinator.LoginResult;
 import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 import tirc.ma.dexipher2.views.analyze.AnalyzeWorkspaceController;
-import tirc.ma.dexipher2.views.assay.ExpertAssayController;
+import tirc.ma.dexipher2.views.assay.KitQlController;
+import tirc.ma.dexipher2.views.assay.KitQnController;
+import tirc.ma.dexipher2.views.assay.QuickReadController;
+import tirc.ma.dexipher2.views.assay.RuoQlController;
+import tirc.ma.dexipher2.views.assay.RuoQnController;
 import tirc.ma.dexipher2.views.calib.CalibrationController;
 import tirc.ma.dexipher2.views.info.SystemLogController;
 import tirc.ma.dexipher2.views.panel.PanelController;
 import tirc.ma.dexipher2.views.protocol.ProtocolController;
-import tirc.ma.dexipher2.views.quickread.QuickReadController;
 import tirc.ma.dexipher2.views.report.AssaysController;
 import tirc.ma.dexipher2.views.service.ServiceController;
 import tirc.ma.dexipher2.views.setting.SettingDataTransferController;
@@ -210,10 +214,22 @@ public class MainController {
 		.subscribe(connected->{
 			if (connected) {
 				readerIcon.setIconIndex(STATUS_IDX_ENABLE);				
-				fluLedStatus.setText("0 C");
+				fluLedStatus.setText("0 C");	
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				readerStatus.getTooltip().setText(I18N.get("reader.status.connected"));
+				
 			} else {
 				readerIcon.setIconIndex(STATUS_IDX_DISABLE);
 				fluLedStatus.setText("");
+				brLedIcon.setIconIndex(STATUS_IDX_DISABLE);
+				fluLedIcon.setIconIndex(STATUS_IDX_DISABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				readerStatus.getTooltip().setText(I18N.get("reader.status.disconnected"));
+				
+
+				
 			}
 		});
 		disposableList.add(d);
@@ -222,11 +238,16 @@ public class MainController {
 		d = JavaFxObservable.valuesOf(readerManager.cameraOnlineProperty())
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(online->{
-
 			if (online) {
 				cameraIcon.setIconIndex(STATUS_IDX_ENABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				cameraStatus.getTooltip().setText(I18N.get("camera.status.online"));		
 			} else {
 				cameraIcon.setIconIndex(STATUS_IDX_DISABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				cameraStatus.getTooltip().setText(I18N.get("camera.status.offline"));		
 			}
 		});
 		disposableList.add(d);
@@ -235,37 +256,85 @@ public class MainController {
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(value->{	
 			if (!readerManager.connectedProperty().get()) return;				
-			if (!readerManager.initializedProperty().get()) return;			
+			//if (!readerManager.initializedProperty().get()) return;			
 			RBGetHealthDone health = readerManager.healthProperty().get();
 			HashMap<RBHealthType, Integer> unhealthItems = health.getAllUnhealthStatus();
-
+			
 			// stage status			
 			if (unhealthItems.isEmpty()) {
 				readerIcon.setIconIndex(STATUS_IDX_ENABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				readerStatus.getTooltip().setText(I18N.get("reader.status.connected"));				
 			} else {
 				readerIcon.setIconIndex(STATUS_IDX_ERROR);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				String[] errors = unhealthItems.keySet().stream()
+				.map(type->type.name())			
+				.toArray(String[]::new);				
+				readerStatus.getTooltip().setText(I18N.get("reader.status.error", String.join(", ", errors)));				
 			}
-
+			
+			
 			RBGetStatusDone status = readerManager.statusProperty().get();			
 			// brLed status
 			Integer state = status.getStatus(RBStatusType.BRIGHT_LED_STATE);
 			if (null != unhealthItems.get(RBHealthType.BRIGHT_LED)) {				
 				brLedIcon.setIconIndex(STATUS_IDX_ERROR);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				brLedStatus.getTooltip().setText(I18N.get("brled.status.error"));	
 			} else if (0==state.intValue()) {
 				brLedIcon.setIconIndex(STATUS_IDX_DISABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				brLedStatus.getTooltip().setText(I18N.get("brled.status.off"));					
 			} else {
 				brLedIcon.setIconIndex(STATUS_IDX_ENABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				brLedStatus.getTooltip().setText(I18N.get("brled.status.on"));		
 			}			
 			
 			// fluLed status 
 			Integer fluState = status.getStatus(RBStatusType.FLUOR_LED_STATE);
 			Integer fluShutter = status.getStatus(RBStatusType.FLUOR_SHUTTER_STATE);
-			if (null != unhealthItems.get(RBHealthType.FLUOR_LED) || null != unhealthItems.get(RBHealthType.FLUOR_SHUTTER)) {
+			if (null != unhealthItems.get(RBHealthType.FLUOR_LED)) {
 				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
+
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.led_error"));
+
+			} else if (null != unhealthItems.get(RBHealthType.FLUOR_SHUTTER)) {
+				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.shutter_error"));
+				
+			} else if (null != unhealthItems.get(RBHealthType.FLUOR_LED_ISOLATION)) {
+				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.isolation_error"));	
+				
+			} else if (null != unhealthItems.get(RBHealthType.FLUOR_LED_TEMPERATURE)) {
+				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.temperature_error"));
+				
 			} else if (0==fluState.intValue() || 0==fluShutter.intValue()) {
 				fluLedIcon.setIconIndex(STATUS_IDX_DISABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.off"));
+				
 			} else {
 				fluLedIcon.setIconIndex(STATUS_IDX_ENABLE);
+				
+				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.on"));	
 			}
 			
 			// fluled temperature status
@@ -381,6 +450,10 @@ public class MainController {
 		cameraIcon = new SVGIcon(icon0,icon1,icon2);
 		cameraIcon.setSize(DEFAULT_STATUS_ICON_SIZE);
 		cameraStatus.setGraphic(cameraIcon);
+		
+		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+		cameraStatus.setTooltip(new Tooltip(I18N.get("camera.status.offline")));
+
 	}
 	
 	private void createReaderStatusIcon() {
@@ -394,6 +467,10 @@ public class MainController {
 		readerIcon = new SVGIcon(icon0,icon1,icon2);
 		readerIcon.setSize(DEFAULT_STATUS_ICON_SIZE);
 		readerStatus.setGraphic(readerIcon);
+		
+		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+		readerStatus.setTooltip(new Tooltip(I18N.get("reader.status.disconnected")));
+		
 	}
 	
 	private void createBrLedStatusIcon() {
@@ -407,6 +484,10 @@ public class MainController {
 		brLedIcon = new SVGIcon(icon0,icon1,icon2);
 		brLedIcon.setSize(DEFAULT_STATUS_ICON_SIZE);
 		brLedStatus.setGraphic(brLedIcon);
+		
+		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+		brLedStatus.setTooltip(new Tooltip(I18N.get("brled.status.off")));					
+
 	}
 	
 	private void createFluLedStatusIcon() {
@@ -421,6 +502,10 @@ public class MainController {
 		fluLedIcon.setSize(DEFAULT_STATUS_ICON_SIZE);
 		
 		fluLedStatus.setGraphic(fluLedIcon);
+		
+		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+		fluLedStatus.setTooltip(new Tooltip(I18N.get("fluorled.status.off")));
+
 	}
 	
 	private void createErrorHintIcon() {
@@ -599,7 +684,12 @@ public class MainController {
 		case NORMAL:
 			ServerManager server = UICoordinator.getInstance().getServerManager();
 			
-			login_user.setText(server.getLoginUser().getAccount());
+			//#483 - [CR20190417-2.10.6] 修改 右上角顯示帳號(Account)修改為使用者名稱(User Name)
+			String name = server.getLoginUser().getUserName();
+			if (null==name || name.isEmpty()) {
+				name = server.getLoginUser().getAccount();
+			} 
+			login_user.setText(name);
 			
 			buildNewKitAssayMenu();
 			buildNewAssayMenu();
@@ -653,14 +743,15 @@ public class MainController {
 		}
 		
 		subTab = createWorkspaceTab(WorkspaceID.RUO_QUALITATIVE, 
-				ExpertAssayController.FXML_PATH,  
+				RuoQlController.FXML_PATH,
 				EPrivilege.S_RUO_Qualitative);
 		if (null !=subTab) addSubMenu(mainTab, subTab);
 
 		subTab = createWorkspaceTab(WorkspaceID.RUO_QUANTITATIVE, 
-				ExpertAssayController.FXML_PATH,  
+				RuoQnController.FXML_PATH,
 				EPrivilege.S_RUO_Quantitative);	
-		if (null !=subTab) addSubMenu(mainTab, subTab);		
+		if (null !=subTab) addSubMenu(mainTab, subTab);
+
 	}
 	
 	private void buildNewKitAssayMenu() {
@@ -682,6 +773,18 @@ public class MainController {
 		Tab subTab = null;
 		
 		ServerManager server = UICoordinator.getInstance().getServerManager();		
+
+		subTab = createWorkspaceTab(WorkspaceID.MD_QUALITATIVE, 
+				KitQlController.FXML_PATH,
+				EPrivilege.S_MD_Qualitative);
+		if (null !=subTab) addSubMenu(mainTab, subTab);
+	
+		subTab = createWorkspaceTab(WorkspaceID.MD_QUANTITATIVE, 
+				KitQnController.FXML_PATH,
+				EPrivilege.S_MD_Quantitative);	
+		if (null !=subTab) addSubMenu(mainTab, subTab);
+		
+		// #536 - MD版本，目前預設登入畫面為Quick Read，改為Quick Read移到最後，預設登入畫面為IntelliPlex Qualitative
 		if (ELicense.MD == server.getLicenseType()) {
 			subTab = createWorkspaceTab(WorkspaceID.QUICK_READ,  
 					QuickReadController.FXML_PATH, 
@@ -689,15 +792,6 @@ public class MainController {
 			if (null !=subTab) addSubMenu(mainTab, subTab);
 		}
 
-		subTab = createWorkspaceTab(WorkspaceID.MD_QUALITATIVE, 
-				ExpertAssayController.FXML_PATH, 
-				EPrivilege.S_MD_Qualitative);
-		if (null !=subTab) addSubMenu(mainTab, subTab);
-	
-		subTab = createWorkspaceTab(WorkspaceID.MD_QUANTITATIVE, 
-				ExpertAssayController.FXML_PATH, 
-				EPrivilege.S_MD_Quantitative);	
-		if (null !=subTab) addSubMenu(mainTab, subTab);
 	}
 	
 	

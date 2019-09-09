@@ -1,5 +1,6 @@
 package tirc.ma.dexipher2.views.report;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,8 +11,10 @@ import org.slf4j.LoggerFactory;
 
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
@@ -38,7 +41,7 @@ public class ReportTableItem {
 	private StringProperty specimenID;
 	private StringProperty cancerType;
 	private StringProperty patientName;
-	private StringProperty patientDOB;
+	private ObjectProperty<LocalDate> patientDOB; //#551 - æ‰€æœ‰æ™‚å€çµ±ä¸€ç¾å¼é¡¯ç¤º:â€æœˆ/æ—¥/å¹´,æ™‚é–“
 	
 	private String beadCode;
 	private AssaySample sample;
@@ -93,11 +96,12 @@ public class ReportTableItem {
 		item.setAssayWell(well);
 		item.setBeads(beads);
 		
-		// #370¡G Report excel report¤¤¡A¦braw sheet¤¤mfi­ÈÀ³¸Ó¬O¦Ubeadªº­ì©l­È;¦bsummary report sheet¤¤¡A¤@­«½Æ¥u»İÅã¥Ü¤@µ§¸ê®Æ
+		// #370ï¼š Report excel reportä¸­ï¼Œåœ¨raw sheetä¸­mfiå€¼æ‡‰è©²æ˜¯å„beadçš„åŸå§‹å€¼;åœ¨summary report sheetä¸­ï¼Œä¸€é‡è¤‡åªéœ€é¡¯ç¤ºä¸€ç­†è³‡æ–™
 		item.setSpecimenID(specimenID.get());
 		item.setCancerType(cancerType.get());
 		item.setPatientName(patientName.get());
-		item.setPatientDOB(patientDOB.get());
+		//item.setPatientDOB(patientDOB.get());
+		item.patientDOBProperty().set(patientDOB.get()); //#551 - æ‰€æœ‰æ™‚å€çµ±ä¸€ç¾å¼é¡¯ç¤º:â€æœˆ/æ—¥/å¹´,æ™‚é–“
 		
 		childItems.add(item);
 	}
@@ -192,7 +196,7 @@ public class ReportTableItem {
 		specimenID = new SimpleStringProperty("");
 		cancerType = new SimpleStringProperty("");
 		patientName = new SimpleStringProperty("");
-		patientDOB = new SimpleStringProperty("");
+		patientDOB = new SimpleObjectProperty<>();
 	}	
 	
 	public String getWellType() {
@@ -311,13 +315,15 @@ public class ReportTableItem {
 	public StringProperty PatientNameProperty() {
 		return patientName;
 	}
-	public String getPatientDOB() {
+	
+	public LocalDate getPatientDOB() {
 		return patientDOB.get();
 	}
-	public void setPatientDOB(String value) {
+	public void setPatientDOB(LocalDate value) {
 		patientDOB.set(value);
 	}
-	public StringProperty PatientDOBProperty() {
+	
+	public ObjectProperty<LocalDate> patientDOBProperty() {
 		return patientDOB;
 	}
 }

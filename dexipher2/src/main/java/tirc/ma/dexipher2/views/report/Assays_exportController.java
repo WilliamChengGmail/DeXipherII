@@ -2,42 +2,48 @@ package tirc.ma.dexipher2.views.report;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 import javafx.stage.DirectoryChooser;
 import tirc.ma.dexipher2.DeXipherPrefs;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
-import tirc.ma.dexipher2.components.UIModule;
 import tirc.ma.dexipher2.tools.AssayIO;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
+import tirc.ma.dexipher_config.DeXipherSettings;
+import tirc.ma.dexipher_model.EAnalyzerType;
+import tirc.ma.dexipher_model.ECreateType;
+import tirc.ma.dexipher_model.EProtocolType;
 
 public class Assays_exportController implements IChildWindowContent {
 	
@@ -52,7 +58,10 @@ public class Assays_exportController implements IChildWindowContent {
 	private AssayHistoryRecord rawassayInfo = new AssayHistoryRecord();
 
 	// the data as an observable list of Assay Record
-    private ObservableList<AssayHistoryRecord> ProtocolRecord = FXCollections.observableArrayList();
+    private ObservableList<AssayHistoryRecord> protocolRecord = 
+    		FXCollections.observableArrayList(item->new ObservableValue[] {
+    					item.SelectedProperty()
+    		});
     
 	@FXML
     private AnchorPane ahpane_root;
@@ -77,8 +86,8 @@ public class Assays_exportController implements IChildWindowContent {
     @FXML
     private Label lb_created;
     
-    @FXML
-    private Label lb_wells;
+    //@FXML
+    //private Label lb_wells;
 
     @FXML
     private Label lb_assaynamesol;
@@ -86,8 +95,8 @@ public class Assays_exportController implements IChildWindowContent {
     @FXML
     private Label lb_createsol;
     
-    @FXML
-    private Label lb_wellsol;
+    //@FXML
+    //private Label lb_wellsol;
     
     @FXML
     private CheckBox cb_image;
@@ -116,10 +125,14 @@ public class Assays_exportController implements IChildWindowContent {
     @FXML
     private Button btn_apply;
     
+    private Disposable protocolSelectedEventListener = null;
+    
+    // #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1) 
+    private AssayHistoryRecord requiredItem = null;
+	private ECreateType createType;
+    
     @FXML
     private void initialize() {
-    	
-    	//ui_BackgroundSetting();
     	
     	ui_Button_init();
     	
@@ -128,17 +141,58 @@ public class Assays_exportController implements IChildWindowContent {
     	ui_CheckBox_init();
     	
     	ui_TextLanguage_init();
+    	
+    	registerEvent_protocoalSelected();
+    	registerEvent_protocolCb();
     }
     
-    private void ui_TextLanguage_init() {
+    
+    private void registerEvent_protocoalSelected() {
+    	if (null != protocolSelectedEventListener) {
+    		protocolSelectedEventListener.dispose();
+    		protocolSelectedEventListener = null;
+    	}
     	
+    	protocolSelectedEventListener = JavaFxObservable.changesOf(protocolRecord)
+		.doOnNext(changes->{						
+			
+			Optional<AssayHistoryRecord> found = protocolRecord.stream().filter(item->!item.getSelected()).findFirst();
+			
+			if (found.isPresent()) {
+				cb_protocol.setSelected(false);
+			} else {
+				cb_protocol.setSelected(true);
+			}
+		})
+		.subscribe();
+		
+	}
+
+    private void registerEvent_protocolCb() {
+    	JavaFxObservable.actionEventsOf(cb_protocol)
+    	.observeOn(JavaFxScheduler.platform())
+    	.subscribe((ae)->{
+ 
+    		if (null != protocolSelectedEventListener) { 
+    			protocolSelectedEventListener.dispose();
+    		}
+    		protocolRecord.forEach(item->item.setSelected(cb_protocol.isSelected()));
+    		
+    		registerEvent_protocoalSelected();
+		});
+    }
+    
+	private void ui_TextLanguage_init() {
+    	
+		tb_protocol.setPlaceholder(new Label(""));
+		
 		// I18N Setting
     	tc_sn.textProperty().bind(I18N.createStringBinding("assays.export.sn_tablecolumn"));
     	tc_type.textProperty().bind(I18N.createStringBinding("assays.export.type_tablecolumn"));
 
         lb_assayname.textProperty().bind(I18N.createStringBinding("assays.export.assay_name_label"));
         lb_created.textProperty().bind(I18N.createStringBinding("assays.export.created_by_label"));
-        lb_wells.textProperty().bind(I18N.createStringBinding("assays.export.wells_label"));
+        //lb_wells.textProperty().bind(I18N.createStringBinding("assays.export.wells_label"));
         
         lb_rawdata.textProperty().bind(I18N.createStringBinding("assays.export.raw_data_checkbox"));
         cb_image.textProperty().bind(I18N.createStringBinding("assays.export.image_checkbox"));
@@ -146,23 +200,11 @@ public class Assays_exportController implements IChildWindowContent {
         
         btn_apply.textProperty().bind(I18N.createStringBinding("assays.export.apply_btn"));
     }
-
-    private void ui_BackgroundSetting() {
-    	ahpane_root.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
-    	
-    	AnchorPane.setRightAnchor(ahpane_root, 150.0);
-		AnchorPane.setLeftAnchor(ahpane_root, 150.0);
-		AnchorPane.setBottomAnchor(ahpane_root, 50.0);
-		AnchorPane.setTopAnchor(ahpane_root, 60.0);
-    	
-		ahpane_root.setStyle(UIModule.SubPageBackground_StyleSetting());
-		ahpane_root.setEffect(UIModule.SubPageBackground_ShadowEffectSetting());
-    }
     
     private void ui_TableSetting() {
     	
     	//
-    	tb_protocol.setItems(ProtocolRecord);
+    	tb_protocol.setItems(protocolRecord);
     	
     	//
     	tc_sn.setCellValueFactory(cellData -> cellData.getValue().SNProperty());
@@ -171,6 +213,7 @@ public class Assays_exportController implements IChildWindowContent {
     	//
     	tc_select.setCellFactory(CheckBoxTableCell.forTableColumn(tc_select));
     	tc_select.setCellValueFactory(cellData -> cellData.getValue().SelectedProperty());
+    	 	
     }
     
     private void ui_Button_init() {
@@ -185,39 +228,17 @@ public class Assays_exportController implements IChildWindowContent {
     	btn_apply.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
     	btn_apply.setMaxHeight(maxHeight);
     	btn_apply.setMaxWidth(maxWidth);
-    	//UIModule.SimpleButton_UISetting(btn_apply);
-    	
-    	// Cancel Button Setting
-    	//btn_exit.setStyle(UIModule.SubPageExitButton_StyleSetting());
-    	//ahpane_root.getChildren().remove(btn_exit);
-    	
-    	//
-    	//registExitBtn();
+
     	registApplyBtn();
     }
     
     private void ui_CheckBox_init() {
     	
-    	//
-    	//cb_rawdata.setSelected(true);
+    	cb_image.setSelected(true);
     	cb_protocol.setSelected(true);
-    	
-    	//
-    	//registRawDataCb();
-    	registProtocolCb();
+
     }
     
-    // Event Register Function
-    /*
-    private void registExitBtn() {
-    	JavaFxObservable.actionEventsOf(btn_exit)
-    	.observeOn(JavaFxScheduler.platform())
-    	.subscribe((ae)->{
-    		//Parent_Controller.clearChildrenNode(ahpane_root);
-    		workspace.removeChildWindow(this);
-		});
-    }
-    */
     private void registApplyBtn() {
     	JavaFxObservable.actionEventsOf(btn_apply)
     	.doOnNext(ae->UICoordinator.getInstance().showWaitingMasker(null, -1)) 
@@ -229,13 +250,16 @@ public class Assays_exportController implements IChildWindowContent {
     
     			//
     			idList.add(rawassayInfo.getAssayID());
-    			if((cb_protocol.isSelected()) && (!ProtocolRecord.isEmpty())) {
-    				for(AssayHistoryRecord item : ProtocolRecord) {
-    					if(item.getSelected()) {
-    						idList.add(item.getAssayID());
-    					}
+    			
+    			// #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1) 
+    			if (null!=this.requiredItem) { idList.add(requiredItem.getAssayID()); }
+    			
+    			for(AssayHistoryRecord item : protocolRecord) {
+    				if(item.getSelected()) {
+    					idList.add(item.getAssayID());
     				}
-    			}    			
+    			}
+    			
     			//
     			int idx = 0;
     			String[] assayIDcollect = new String[idList.size()];
@@ -255,26 +279,7 @@ public class Assays_exportController implements IChildWindowContent {
     	.retry()
 		.subscribe();
     }
-    
-    /*
-    private void registRawDataCb() {
-    	
-    	JavaFxObservable.actionEventsOf(cb_rawdata)
-    	.observeOn(JavaFxScheduler.platform())
-    	.subscribe((ae)->{
-    		gd_rawdatadetail.setDisable(!cb_rawdata.isSelected());
-		});
-    }
-    */
-    
-    private void registProtocolCb() {
-    	JavaFxObservable.actionEventsOf(cb_protocol)
-    	.observeOn(JavaFxScheduler.platform())
-    	.subscribe((ae)->{
-    		gd_protocoldetail.setDisable(!cb_protocol.isSelected());
-		});
-    }
-    
+        
     //
     private File selectDirectoryPath(String Title_Name) {
     	
@@ -286,7 +291,7 @@ public class Assays_exportController implements IChildWindowContent {
     	File dir = chooser.showDialog(UICoordinator.getInstance().getMainStage());
         if (dir != null) {
         	 // Make sure it has the correct extension
-            System.out.println("Open Directory Name : " + dir.getName());
+            logger.debug("Open Directory Name : " + dir.getName());
             DeXipherPrefs.setRecentFolder(dir.getAbsolutePath());
             return dir;
         } else {
@@ -299,18 +304,40 @@ public class Assays_exportController implements IChildWindowContent {
     	Parent_Controller = parentCtrl;
     }
     
-    public void setAssayInfo(AssayHistoryRecord Info) {
+    // #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1) 
+    public void setAssayInfo(AssayHistoryRecord Info, ECreateType createType) {
     	lb_assaynamesol.setText(Info.getAssayName());
     	lb_createsol.setText(Info.getOwner());
-    	lb_wellsol.setText(String.valueOf(Info.getSelectedWellNumber()));
+    	//lb_wellsol.setText(String.valueOf(Info.getSelectedWellNumber()));
     	
     	//
     	rawassayInfo = Info;
+    	
+    	// #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1) 
+    	this.createType = createType;
     }
     
+
     public void addProtocolInfo(AssayHistoryRecord Info, Boolean Select) {
     	Info.setSelected(Select);
-    	ProtocolRecord.add(Info);
+    	  
+    	// #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1) 
+    	switch(createType) {
+		case MD_QUALITATIVE:
+		case MD_QUANTITATIVE:
+		case RUO_QUALITATIVE:
+		case RUO_QUANTITATIVE:
+			if (1 == Info.getSN()) {
+				requiredItem = Info;
+				return;
+			}
+			break;
+		default:
+			break;    	
+    	}
+    	
+    	protocolRecord.add(Info);
+    	
     }
 
     //====================================================
@@ -318,10 +345,10 @@ public class Assays_exportController implements IChildWindowContent {
   	// implement IChildWindowContent interface
   	//
   	//====================================================	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -329,14 +356,15 @@ public class Assays_exportController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
 	}
 
 	@Override
 	public int onWindowRemoved() {
-		// TODO Auto-generated method stub
+		if (null != protocolSelectedEventListener) { 
+			protocolSelectedEventListener.dispose();
+		}
 		return 0;
 	}
 	

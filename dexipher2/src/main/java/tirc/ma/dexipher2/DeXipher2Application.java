@@ -25,7 +25,6 @@ import it.sauronsoftware.junique.AlreadyLockedException;
 import it.sauronsoftware.junique.JUnique;
 import it.sauronsoftware.junique.MessageHandler;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonType;
@@ -57,8 +56,8 @@ public class DeXipher2Application extends Application {
  
 	private static Stage loginStage;
 	private static Stage mainStage;
-	private static Image appIcon = null;	
-	
+	private static Image appIcon = null;
+		
 	public DeXipher2Application() {
 		UICoordinator.getInstance().setMainApp(this);
 	}
@@ -70,7 +69,7 @@ public class DeXipher2Application extends Application {
 		logger.debug("load svg icons({})", count);
 		showLoginView(primaryStage);
 	}
-
+	
 	public void showLoginView(Stage stage) {
 		
 		I18N.setLocale(Locale.ENGLISH);
@@ -150,11 +149,11 @@ public class DeXipher2Application extends Application {
 			Scene scene = new Scene(pane);
             		
             mainStage.setScene(scene);
-            mainStage.setWidth(960.0);
-            mainStage.setHeight(720.0);
+            mainStage.setWidth(980.0);
+            mainStage.setHeight(750.0);
             
-            mainStage.setMinWidth(960.0);
-            mainStage.setMinHeight(720.0);
+            mainStage.setMinWidth(980.0);
+            mainStage.setMinHeight(750.0);
             
 
 			controller.init();
@@ -184,6 +183,9 @@ public class DeXipher2Application extends Application {
 	    			}	    				
 	    	    } 	    	    
 	    	});
+	        
+	        //#472 - [CR20190417-2.7.2] 新增 計算機畫面，可使用小算盤功能輸入相關運算
+	        UICoordinator.getInstance().subscribeFocusOwnerChangedEvent();
 	}
 		
 	private static SplashScreen showSplashScreen() {
@@ -255,6 +257,8 @@ public class DeXipher2Application extends Application {
 		
 		// load opencv lib
 		System.loadLibrary("./libs/"+Core.NATIVE_LIBRARY_NAME);
+		System.loadLibrary("./libs/MemoryShareJNI"); 
+		
 
 		final SplashScreen splash = showSplashScreen();
 				

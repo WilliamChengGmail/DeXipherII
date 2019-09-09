@@ -1,26 +1,26 @@
 package tirc.ma.dexipher2.views.setting;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
 import io.reactivex.Observable;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
-import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
-import javafx.scene.control.Tab;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
@@ -29,27 +29,22 @@ import javafx.scene.layout.VBox;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
-import tirc.ma.dexipher2.views.setting.SettingUserManagerEditController.WorkMode;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
-import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
-import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.User;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class SettingUserManagerController extends WorkspaceController {
 	
 	public static String FXML_PATH = "fxml/setting/SettingUserManager.fxml";
 	
-	private AnchorPane SubPagePane;
-
 	private ObservableList<UserRecord> UserInfoList = FXCollections.observableArrayList();
 
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
-	private Collection<User> user_collect = new ArrayList<User>();
 	
 	private boolean init = false;
 
@@ -105,12 +100,11 @@ public class SettingUserManagerController extends WorkspaceController {
     private TableColumn<UserRecord, String> tc_datagroup;
 
     @FXML
-    private TableColumn<UserRecord, String> tc_createtime;
+    private TableColumn<UserRecord, LocalDateTime> tc_createtime;
 
-	private Workspace workspace;
 
-	private Tab ownerTab;
-
+    Disposable reloadDisp = null;
+    
     @FXML
    	private void initialize() {
 
@@ -157,7 +151,7 @@ public class SettingUserManagerController extends WorkspaceController {
     		Grid_Select.add(btn_modify);
     	}
     	/********************************************************
-    	// fix #349 - 8/17CR(#14) - Account Delete功能需要刪除, 使用Account Disable 取代此功能
+    	// fix #349 - 8/17CR(#14) - Account Delete功能需要刪除, 使用Account Disable 取代此功能    	
     	if(server.isLoginUserPrivilegeEnabled(EPrivilege.F_UserManager_Delete)) {
     		Grid_Select.add(btn_delete);
     	}
@@ -237,6 +231,11 @@ public class SettingUserManagerController extends WorkspaceController {
     	registModifyBtn();
     	registDeleteBtn();
     	registViewBtn();
+    	
+    	btn_modify.setDisable(true);
+    	btn_clone.setDisable(true);
+    	btn_view.setDisable(true);
+    	
     }
 
     private void UI_Table_init() {
@@ -247,14 +246,26 @@ public class SettingUserManagerController extends WorkspaceController {
     	//
     	tc_account.setCellValueFactory(cellData -> cellData.getValue().AccountProperty());
     	tc_username.setCellValueFactory(cellData -> cellData.getValue().UserNameProperty());
-    	tc_enable.setCellValueFactory(cellData -> cellData.getValue().StatusProperty());
+    	tc_enable.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().isEnabled()?"Active":"Inactive"));
     	tc_role.setCellValueFactory(cellData -> cellData.getValue().RoleProperty());
     	tc_permission.setCellValueFactory(cellData -> cellData.getValue().DataPermissionProperty());
     	tc_datagroup.setCellValueFactory(cellData -> cellData.getValue().DefaultGroupProperty());
-    	tc_createtime.setCellValueFactory(cellData -> cellData.getValue().CreateTimeProperty());
-
-    	// update user info
-    	//refreshTable();  //delay to load
+    	tc_createtime.setCellValueFactory(cellData -> cellData.getValue().createdTimeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	tc_createtime.setCellFactory(tc-> new TableCell<UserRecord, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
     	
     	//
     	registTableSelectEvent();
@@ -263,7 +274,7 @@ public class SettingUserManagerController extends WorkspaceController {
     //
     private void registReloadBtn() {
     	JavaFxObservable.actionEventsOf(btn_reload)
-    	.flatMap(ae->{
+    	.switchMap(ae->{
     		return reloadInfoList();
     	})
     	.subscribe();
@@ -273,7 +284,7 @@ public class SettingUserManagerController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_create)
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
-    		openSubPage(SettingUserManagerEditController.WorkMode.Create);
+    		openSubPage(null, SettingUserManagerEditController.WorkMode.Create);
 		})
 		.subscribe();
     }
@@ -283,8 +294,8 @@ public class SettingUserManagerController extends WorkspaceController {
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
     		if(!tb_data.getSelectionModel().isEmpty()) {
-    			//UserClone(tb_data.getSelectionModel().getSelectedItem());
-    			openSubPage(SettingUserManagerEditController.WorkMode.Clone);
+    			UserRecord item = tb_data.getSelectionModel().getSelectedItem();
+    			openSubPage(item, SettingUserManagerEditController.WorkMode.Clone);
     		}
 		})
 		.subscribe();
@@ -294,8 +305,10 @@ public class SettingUserManagerController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_modify)
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
-    		if(!tb_data.getSelectionModel().isEmpty())
-    			openSubPage(SettingUserManagerEditController.WorkMode.Modify);
+    		if(!tb_data.getSelectionModel().isEmpty()) {
+    			UserRecord item = tb_data.getSelectionModel().getSelectedItem();
+    			openSubPage(item, SettingUserManagerEditController.WorkMode.Modify);
+    		}
 		})
 		.subscribe();
     }
@@ -317,8 +330,10 @@ public class SettingUserManagerController extends WorkspaceController {
     	JavaFxObservable.actionEventsOf(btn_view)
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
-    		if(!tb_data.getSelectionModel().isEmpty())
-    			openSubPage(SettingUserManagerEditController.WorkMode.View);
+    		if(!tb_data.getSelectionModel().isEmpty()) {
+    			UserRecord item = tb_data.getSelectionModel().getSelectedItem();
+    			openSubPage(item, SettingUserManagerEditController.WorkMode.View);
+    		}
 		})
 		.subscribe();
     }
@@ -331,7 +346,9 @@ public class SettingUserManagerController extends WorkspaceController {
     			btn_delete.setDisable(true);
     		else
     			btn_delete.setDisable(false);
-    		
+
+			btn_view.setDisable(false);
+
     		if(resp.getAccount().equals("root")) {
     			btn_modify.setDisable(true);
     			btn_clone.setDisable(true);
@@ -346,42 +363,29 @@ public class SettingUserManagerController extends WorkspaceController {
     }
     
     //
-    private void openSubPage(SettingUserManagerEditController.WorkMode Mode) {
-    	try {    		
-    		SettingUserManagerEditController controller = SettingUserManagerEditController.create();
-    		controller.setParentController(this);
-    		controller.setPageMode(Mode);
+    private void openSubPage(UserRecord data, SettingUserManagerEditController.WorkMode Mode) {
+    	SettingUserManagerEditController controller = SettingUserManagerEditController.create();
+		controller.setUserRecord(data, Mode);
     		
-    		if(Mode==SettingUserManagerEditController.WorkMode.Modify) {
-    			UserRecord data = tb_data.getSelectionModel().getSelectedItem();
-    			controller.setModifyRecord(data);
+    	StringBinding sb = I18N.createStringBinding("setting.usermanager.user_editor");
+		ChildWindow window = showChildWindow(sb, controller);
+		
+		window.setEventListener((event, account)->{
+    		switch ((SettingUserManagerEditController.UserEditEvent)event) {
+    		case USER_CREATED:
+    			UpdateInfoList((String)account);
+    			break;
+			case USER_UPDATED:
+				ModifySelectedInfo((String)account);
+				break;
     		}
-    		else if(Mode==SettingUserManagerEditController.WorkMode.View) {
-    			UserRecord data = tb_data.getSelectionModel().getSelectedItem();
-    			controller.setInfoView(data);
-    		}
-    		else if(Mode==SettingUserManagerEditController.WorkMode.Clone) {
-    			UserRecord data = tb_data.getSelectionModel().getSelectedItem();
-    			controller.setModifyRecord(data);
-    		}
-    		
-    		StringBinding sb = Bindings.createStringBinding(()->"User Edit"); //TODO: I18N
-			showChildWindow(sb, controller);
+    	});
 			
-    	} catch (Exception e) {
-    		e.printStackTrace();
-    	}
     }
     
-    private void showChildWindow(StringBinding binding, IChildWindowContent content) {
-		ChildWindow childWindow = new ChildWindow(UICoordinator.getInstance().getWorkspaceController(UICoordinator.WorkspaceID.SETTINGS));
-		childWindow.getTitleLabel().textProperty().bind(binding);
-		childWindow.setContent(content);
-		childWindow.setMarginRule(MarginRule.TOP, 10);
-		childWindow.setMarginRule(MarginRule.BOTTOM, 10);
-		childWindow.setMarginRule(MarginRule.LEFT_PERCENT, 0.1);
-		childWindow.setMarginRule(MarginRule.RIGHT_PERCENT, 0.1);
-		UICoordinator.getInstance().getWorkspaceController(UICoordinator.WorkspaceID.SETTINGS).addChildWindow(childWindow);
+    private ChildWindow showChildWindow(StringBinding binding, IChildWindowContent content) {
+    	WorkspaceController wsController = getParentController();
+    	return wsController.showChildWindowEx(binding, content);
 	}
 
     private UserRecord addUsertoRecord(User item) {
@@ -391,11 +395,12 @@ public class SettingUserManagerController extends WorkspaceController {
     	record.setAccount(item.getAccount());
     	record.setUserName(item.getUserName());
     	record.setDefaultGroup(item.getDefaultDataRole());
-    	//record.setDataPermission(String.join(",", item.getGrantedDataRoles()));
     	record.setDataPermission(showDataPermission(item.getGrantedDataRoles()));
     	record.setLanguage(item.getLanguage());
-    	record.setStatus(item.isEnabled()?"True":"False");
-    	record.setCreateTime(item.getCreateTS());
+    	//#482 - [CR20190417-2.10.5] User Manager Tab中置換 Enabled 欄位字樣置換為Status，其中欄位參數由True/False 改為Active/Inactive
+    	record.setEnabled(item.isEnabled()); 
+    	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	record.setCreateTime(ObjectConverter.convert(item.getCreateTS(), LocalDateTime.class));
     	record.setRole(server.getRoleforUser(item).getName());
 
     	return record;
@@ -408,10 +413,7 @@ public class SettingUserManagerController extends WorkspaceController {
     private Observable<UserRecord> reloadInfoList() {
     	return Observable.just(1)
     		.observeOn(Schedulers.io())
-    	    .map(ae->{
-    	    	UserInfoList.clear();
-    			return ae;
-    	    })
+    	    .doOnNext(ae->UserInfoList.clear())
     		.flatMap(n->Observable.fromIterable(server.getAllUserCollection()))
     		.map(resp->addUsertoRecord(resp))
     		.observeOn(JavaFxScheduler.platform())
@@ -426,7 +428,8 @@ public class SettingUserManagerController extends WorkspaceController {
     	else
     		return String.join(",", DataRoles);
     }
-
+    
+    /*
     private void UserClone(UserRecord select_item) {
     	User clone_user = new User();
 
@@ -438,10 +441,8 @@ public class SettingUserManagerController extends WorkspaceController {
     	for( String s : ss )
     		clone_user.getGrantedDataRoles().add( s );
 
-		if(select_item.getStatus().equals("True"))
-			clone_user.setEnabled(true);
-		else
-			clone_user.setEnabled(false);
+    	//#482 - [CR20190417-2.10.5] User Manager Tab中置換 Enabled 欄位字樣置換為Status，其中欄位參數由True/False 改為Active/Inactive
+		clone_user.setEnabled(select_item.isEnabled());
 
 		if(server.createUser(clone_user)) {
 			if(!select_item.getRole().isEmpty())
@@ -453,6 +454,7 @@ public class SettingUserManagerController extends WorkspaceController {
 			System.out.println("User Create Failed");
 		}
     }
+    */
 
     //
     public void clearChildrenNode(Node page) {
@@ -460,11 +462,14 @@ public class SettingUserManagerController extends WorkspaceController {
     	gd_root.setDisable(false);
     }
 
-    public void UpdateInfoList(String Account) {
-    	UserInfoList.add(addUsertoRecord(server.getUserbyAccount(Account)));
+    private void UpdateInfoList(String Account) {
+    	UserRecord record = addUsertoRecord(server.getUserbyAccount(Account));
+    	UserInfoList.add(record);
+    	tb_data.getSelectionModel().select(record);
+    	tb_data.scrollTo(record);
     }
 
-    public void ModifySelectedInfo(String Account) {
+    private void ModifySelectedInfo(String Account) {
     	User item = server.getUserbyAccount(Account);
 
     	tb_data.getSelectionModel().getSelectedItem().setAccount(item.getAccount());
@@ -473,9 +478,11 @@ public class SettingUserManagerController extends WorkspaceController {
     	//tb_data.getSelectionModel().getSelectedItem().setDataPermission(String.join(",", item.getGrantedDataRoles()));
     	tb_data.getSelectionModel().getSelectedItem().setDataPermission(showDataPermission(item.getGrantedDataRoles()));
     	tb_data.getSelectionModel().getSelectedItem().setLanguage(item.getLanguage());
-    	tb_data.getSelectionModel().getSelectedItem().setStatus(item.isEnabled()?"True":"False");
-    	tb_data.getSelectionModel().getSelectedItem().setCreateTime(item.getCreateTS());
+    	//#482 - [CR20190417-2.10.5] User Manager Tab中置換 Enabled 欄位字樣置換為Status，其中欄位參數由True/False 改為Active/Inactive
+    	tb_data.getSelectionModel().getSelectedItem().setEnabled(item.isEnabled());
+    	tb_data.getSelectionModel().getSelectedItem().setCreateTime(ObjectConverter.convert(item.getCreateTS(), LocalDateTime.class));
     	tb_data.getSelectionModel().getSelectedItem().setRole(server.getRoleforUser(item).getName());
+    	tb_data.refresh();
     }
 
 	@Override

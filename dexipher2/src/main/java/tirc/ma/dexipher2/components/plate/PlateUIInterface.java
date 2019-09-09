@@ -104,6 +104,11 @@ public interface PlateUIInterface {
 	 */
 	boolean deleteCurrSelection();
 	
+	/** 刪除目前選擇的well，外加選擇內同樣id的item
+	 * @return
+	 */
+	boolean deleteCurrSelectionPlusSameID();
+	
 	/** 移除所有已插入的well
 	 * @return
 	 */

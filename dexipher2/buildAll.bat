@@ -136,6 +136,14 @@ if errorlevel 1 (
 )
 cd ..
 
+cd dexipher-qrcode
+call mvn -Dmaven.test.skip=true clean install
+if errorlevel 1 (
+   echo Failure Reason Given is %errorlevel%
+   exit /b %errorlevel%
+)
+cd ..
+
 cd dexipher2
 
 call buildLang.bat

@@ -16,11 +16,14 @@ import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
 import io.reactivex.subjects.PublishSubject;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -32,6 +35,8 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -44,6 +49,7 @@ import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.protocol.ProtocolParamController.ProtocolParamType;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_config.DeXipherSettings;
@@ -143,13 +149,17 @@ public class ProtocolDetailController implements IChildWindowContent {
     
     private boolean bCreateNewOp = false;
     private String  origProtocolName = "";
-    
+       
+  //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    private BooleanProperty dataDirty = new SimpleBooleanProperty(false);
+    private boolean dataCreated = false;
     
     public class ProtocolSaveResult {
     	public boolean isNew;
     	public String protocolId;
     }
     private PublishSubject<ProtocolSaveResult> saveSubject = PublishSubject.create(); 
+    private ProtocolSaveResult saveResult = null; 
 
     public ProtocolDetailController() {     	
     }
@@ -158,7 +168,7 @@ public class ProtocolDetailController implements IChildWindowContent {
 	private void initialize() {
 		
 		init_cbPanel();
-		init_FormulaTab();
+		
 		init_buttons();
 						
 		init_language();
@@ -171,10 +181,31 @@ public class ProtocolDetailController implements IChildWindowContent {
 		registerAction_buttons();
 		//#362 - scope setting for protocol
 		registerAction_wellScope();
-		
+		registerAction_descText();
+			
 	}
     
-    //#362 - scope setting for protocol  
+    //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    private void registerAction_descText() {
+    	JavaFxObservable.valuesOf(descText.textProperty())
+		.doOnNext(s->this.dataDirty.set(true)) //dirty test
+    	.subscribe();
+	}
+
+    //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    private void registerAction_dataDirtyProperty() {
+    	JavaFxObservable.valuesOf(dataDirty)
+    	.doOnNext(dirty->{
+    		if (dirty) {
+    			this.updateSaveBtnStatus();
+    		} else {
+    			this.btnSave.setDisable(true);    			
+    		}
+    	})
+    	.subscribe();
+	}
+
+	//#362 - scope setting for protocol  
 	private void registerAction_wellScope() {
 		
 		radiusTextField.getStyleClass().add("input-check");
@@ -266,6 +297,8 @@ public class ProtocolDetailController implements IChildWindowContent {
     	protocolNameText.getStyleClass().add("input-check");
 		
 		JavaFxObservable.valuesOf(protocolNameText.textProperty())
+		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+		.doOnNext(s->this.dataDirty.set(true)) 	
 		.map(s->{
 			if (s.isEmpty()) return false;
 			if (bCreateNewOp) {
@@ -369,7 +402,9 @@ public class ProtocolDetailController implements IChildWindowContent {
 		});
 		**************************************/
 		if (!validate) {
-			Optional<ButtonType> result = DialogUtil.showConfirmDialog("Confirmation", "data incorrect", "Do you still want to save the data?");
+			String title   = I18N.get("dialog.title.warn");
+			String content = I18N.get("dialog.content.data_incorrect");
+			Optional<ButtonType> result = DialogUtil.showConfirmDialog(title, null, content);
 			if (ButtonType.OK==result.get()) {
 				return true;
 			} else {
@@ -390,15 +425,17 @@ public class ProtocolDetailController implements IChildWindowContent {
 		.observeOn(Schedulers.io()) 
 		.map(n->{
 			ProtocolSaveResult result = new ProtocolSaveResult();
-			if (bCreateNewOp) {
+			if (bCreateNewOp && !dataCreated) {
 				// no protocol id, create a new protocol
 				protocol.setId(UUID.randomUUID().toString());
 				protocol.setProtocolType(type);
 				server.createProtocol(protocol);
 				result.isNew = true;
+				dataCreated = true;
 			} else {
 				server.updateProtocol(protocol);
-				result.isNew = false;				
+				//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗
+				if (bCreateNewOp) {	result.isNew = true; }
 			}			
 			result.protocolId = protocol.getId();
 			//System.out.println("new protocol id:"+result.protocolId);
@@ -412,8 +449,12 @@ public class ProtocolDetailController implements IChildWindowContent {
 		.retry()
 		.subscribe(result->{			
 			UICoordinator.getInstance().hideWaitingMasker();
-			workspace.removeChildWindow(this);
-			saveSubject.onNext(result);			
+			//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗
+			this.dataDirty.set(false);
+			
+			this.origProtocolName = protocol.getProtocolName();
+			this.saveResult = result;
+			
 		});
 
 	}
@@ -481,13 +522,21 @@ public class ProtocolDetailController implements IChildWindowContent {
 	private void registerAction_cbPanel() {
 
     	JavaFxObservable.changesOf(cbPanel.valueProperty())
+    	//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    	.doOnNext(s->this.dataDirty.set(true))
 		.subscribe(change->{	
 
 			if (null==this.protocol) return;
 			
 			cbPanel.pseudoClassStateChanged(errorCss, false);
 
-			Panel panel = change.getNewVal();						
+			Panel panel = change.getNewVal();
+			
+			//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗
+			Panel origPanel = change.getOldVal(); 
+			if (null != origPanel) {
+				protocol.setConditions(null);
+			}
 			
 			updateSaveBtnStatus();
 
@@ -564,6 +613,13 @@ public class ProtocolDetailController implements IChildWindowContent {
 			standardParamTab = init_StandardTab();
 			controlParamTab = init_ControlTab();
 		}
+		
+		//#432 - [CR20190417-1.9.2] 定量protocol設定中，移除 Formula Tab
+		if (EProtocolType.QUALITATIVE == type) {
+			init_FormulaTab();
+		} else {
+			detailTabPane.getTabs().remove(formulaTab);
+		}
 				
 		//set css style
 		detailTabPane.getTabs().forEach(tab->{
@@ -579,8 +635,8 @@ public class ProtocolDetailController implements IChildWindowContent {
 		}
 		
 	    //#362 - scope setting for protocol
-		this.wellScopeLabel.setVisible(true);
-		this.wellScopeSettingHBox.setVisible(true);
+		//this.wellScopeLabel.setVisible(true);  //#434 - [CR20190417-1.9.4] 移除 well Scope選項
+		//this.wellScopeSettingHBox.setVisible(true); //#434 - [CR20190417-1.9.4] 移除 well Scope選項
 		if (this.bCreateNewOp) {
 			allFrameRadioButton.setSelected(true);
 		} else {
@@ -597,16 +653,25 @@ public class ProtocolDetailController implements IChildWindowContent {
 		this.protocol = protocol; 
 				
 		// user name
-		ownerText.setText(owner);
+		ownerText.setText(owner);		
 
 		if (null!=protocol.getProtocolName()) protocolNameText.setText(protocol.getProtocolName());
 		if (null!=protocol.getProtocolDesc()) descText.setText(protocol.getProtocolDesc());
-
+		
 		if (null==refPanel) {
 			cbPanel.promptTextProperty().bind(I18N.createStringBinding("protocol_detail.info_tab.select_panel"));
-			if (null!=formulaController) formulaController.setEditable(false);	
-			if (null!=standardParamController) standardParamController.setEditable(false);
-			if (null!=controlParamController)  controlParamController.setEditable(false);   
+			if (null!=formulaController) {
+				formulaController.setEditable(false);
+				formulaController.setDitryProperty(this.dataDirty); //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+			}
+			if (null!=standardParamController) {
+				standardParamController.setEditable(false);
+				standardParamController.setDitryProperty(this.dataDirty); //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+			}
+			if (null!=controlParamController)  {
+				controlParamController.setEditable(false);   
+				controlParamController.setDitryProperty(this.dataDirty);//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+			}
 		} else {
 			cbPanel.getSelectionModel().select(refPanel); 
 			cbPanel.pseudoClassStateChanged(errorCss, false);
@@ -616,7 +681,14 @@ public class ProtocolDetailController implements IChildWindowContent {
 		}
 		
 		//註冊panel選擇事件
-		registerAction_cbPanel();		
+		registerAction_cbPanel();
+		
+		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+		this.btnSave.setDisable(true);		
+		this.dataDirty.set(false);	
+		registerAction_dataDirtyProperty();
+	
+		
     }
 
 	private void setEditable(boolean editable) {
@@ -633,9 +705,18 @@ public class ProtocolDetailController implements IChildWindowContent {
     		this.infoRoot.getChildren().add(readOnlyPane);
     	}
 
-		if (null!=formulaController) formulaController.setEditable(editable);
-		if (null!=standardParamController) standardParamController.setEditable(editable);
-		if (null!=controlParamController)  controlParamController.setEditable(editable);    	
+		if (null!=formulaController) {
+			formulaController.setEditable(editable);
+			formulaController.setDitryProperty(this.dataDirty); //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+		}
+		if (null!=standardParamController) {
+			standardParamController.setEditable(editable);
+			standardParamController.setDitryProperty(this.dataDirty); //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+		}
+		if (null!=controlParamController)  {
+			controlParamController.setEditable(editable);
+			controlParamController.setDitryProperty(this.dataDirty); //#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+		}
 	}
 	public PublishSubject<ProtocolSaveResult> getSaveSubject() {
 		return this.saveSubject;
@@ -647,10 +728,10 @@ public class ProtocolDetailController implements IChildWindowContent {
 	//====================================================	
 	private Workspace workspace;
 	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -658,14 +739,31 @@ public class ProtocolDetailController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
 		
 	}
 
 	@Override
 	public int onWindowRemoved() {
+		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗		
+		if (dataDirty.get()) {
+	        ButtonType ignoreBtn = new ButtonType(I18N.get("common.ignore"), ButtonData.OK_DONE);
+	        ButtonType editBtn = new ButtonType(I18N.get("common.edit"), ButtonData.CANCEL_CLOSE);
+	        ButtonType[] buttons = {ignoreBtn, editBtn};
+	                
+			String title   = I18N.get("dialog.title.warn");
+			String content = I18N.get("dialog.content.data_changed");
+			Optional<ButtonType> result = DialogUtil.showGenericDialog(AlertType.WARNING, title, null, content, buttons, editBtn);
+			if (!result.isPresent() || editBtn==result.get()) {
+				return -1;
+			}
+		}
+		
 		if (null!=dispGetAllPanel && !dispGetAllPanel.isDisposed()) dispGetAllPanel.dispose();
+		
+		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗
+		if (null != this.saveResult) this.saveSubject.onNext(this.saveResult);
 		return 0;
 	}
 

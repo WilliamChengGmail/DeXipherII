@@ -204,7 +204,38 @@ public class ErrorDefTable {
 				70033,
 				"data error({0}), server connection error",
 				"error.model.server_connection"));
+
+		add(new ErrorDef(DexipherModelException.class.getName(), 
+				DexipherModelException.Reason.ASSAY_NOT_FOUND.name(),
+				70034,
+				"data error({0}), assay not found({1})",
+				"error.model.assay_not_found"));
+
 		
+		add(new ErrorDef(DexipherModelException.class.getName(), 
+				DexipherModelException.Reason.RAW_ASSAY_NOT_FOUND.name(),
+				70035,
+				"data error({0}), raw assay not found({1})",
+				"error.model.raw_assay_not_found"));
+
+		add(new ErrorDef(DexipherModelException.class.getName(), 
+				DexipherModelException.Reason.SERVER_ERROR.name(),
+				70036,
+				"data error({0}), server error(status:{1}, error:{2}, message:{3})",
+				"error.model.server_error"));
+		
+		add(new ErrorDef(DexipherModelException.class.getName(), 
+				DexipherModelException.Reason.SPECIMEN_ID_EMPTY.name(),
+				70037,
+				"data error({0}), specimen id is empty",
+				"error.model.specimen_id_empty"));
+		
+		add(new ErrorDef(DexipherModelException.class.getName(), 
+				DexipherModelException.Reason.DELETE_ASSAY_ERROR.name(),
+				70038,
+				"data error({0}), failed to delete an assay({1})",
+				"error.model.delete_assay_error"));
+		 
 		//======================================
 		//
 		// DeXipher Error
@@ -230,6 +261,15 @@ public class ErrorDefTable {
 
 		add(new ErrorDef(DeXipherException.class.getName(),DeXipherException.Reason.KITAPP_NOT_FOUND.name(), 50007,
 				"operation error({0}), kit app not found(name:{1}, version:{2})","error.app.kitapp_not_found"));
+
+		add(new ErrorDef(DeXipherException.class.getName(),DeXipherException.Reason.WELL_CALIB_OFFSET_OUT_OF_RANGE.name(), 50008,
+				"operation error({0}), calibration offset out of range ","error.app.well_calib_offset_out_of_range"));
+		
+		add(new ErrorDef(DeXipherException.class.getName(), DeXipherException.Reason.CALIB_CV_INCORRECT.name(), 50009, 
+				"operation error({0}), CV of all targets should be <= 5%", "error.reader.calib.cv_incorrect"));
+		
+		add(new ErrorDef(DeXipherException.class.getName(), DeXipherException.Reason.USER_CANCEL.name(), 50010, 
+				"operation abort({0}), user cancelled the operation", "error.reader.user_cancel"));
 
 		
 		//======================================
@@ -312,7 +352,16 @@ public class ErrorDefTable {
 
 		add(new ErrorDef(RCCameraException.class.getName(),RCCameraException.Reason.CAMERA_COMM_FAIL.name(), 12007,
 				"camera error({0}, {1}), failed to communicate", "error.camera.comm_fail", ErrorType.Hardware));
-				
+
+		add(new ErrorDef(RCCameraException.class.getName(),RCCameraException.Reason.AUTOFOCUS_ERROR.name(), 12008,
+				"camera error({0}), autofocus failed({1})", "error.camera.autofocus_fail"));
+
+		add(new ErrorDef(RCCameraException.class.getName(),RCCameraException.Reason.BEAD_DET_RECOG_ERROR.name(), 12009,
+				"camera error({0}), bead recognition({1}) failed", "error.camera.bead_recog_fail"));
+
+		add(new ErrorDef(RCCameraException.class.getName(),RCCameraException.Reason.WELL_CENTER_DET_ERROR.name(), 12010,
+				"camera error({0}), well center detection failed({1})", "error.camera.well_center_det_fail"));
+
 	}
 	
 	//message including error code
@@ -380,6 +429,10 @@ public class ErrorDefTable {
 	private static ErrorMessage getMessage(ReaderException ex) {	
 		String err_name = ErrorDef.combineName( ex.getClass().getName(), ex.getReason().name());
 		return getMessageWithErrorCode(err_name);
+	}
+	
+	public static HashMap<String, ErrorDef> getErrorTable() {
+		return map;
 	}
 
 

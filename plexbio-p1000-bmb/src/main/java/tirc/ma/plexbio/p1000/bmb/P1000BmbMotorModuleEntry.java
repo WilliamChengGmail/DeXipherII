@@ -175,7 +175,7 @@ public class P1000BmbMotorModuleEntry{
 
 		if (ReaderModel.VER_1_0 == bmbModule.getModel()) {
 			//keep a1 position manually
-			Bmb_Device.setA1Position(A1Position_X, A1Position_Y, A1Position_Y);
+			Bmb_Device.setA1Position(A1Position_X, A1Position_Y, A1Position_Z); //fix #526 - write incorrect A1_Home_Z, cause fluor calib failed.  
 			return Observable.just(new RBMotorSetA1HomeStepResp()); 
 		}
 		

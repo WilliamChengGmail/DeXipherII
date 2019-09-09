@@ -22,18 +22,14 @@ import io.reactivex.schedulers.Schedulers;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.RadioButton;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TitledPane;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -51,13 +47,13 @@ import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
 import tirc.ma.dexipher_config.DeXipherSettings;
+import tirc.ma.dexipher_model.Assay;
+import tirc.ma.dexipher_model.AssayWell;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EFrameType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
-import tirc.ma.dexipher_model.EViewType;
-import tirc.ma.dexipher_model.EWellScope;
-import tirc.ma.dexipher_model.Protocol;
-import tirc.ma.dexipher_model.User;
+import tirc.ma.dexipher_model.RawAssay;
+import tirc.ma.dexipher_model.ServerSettings;
 import tirc.ma.reader.CalibrationParameter;
 import tirc.ma.reader.FramePattern;
 import tirc.ma.reader.Plate96Info;
@@ -76,8 +72,8 @@ public class WellDetailController implements IChildWindowContent {
     @FXML
     private Button exportWell_button;
     
-    @FXML
-    private TitledPane thumbTitledPane;
+    //@FXML
+    //private TitledPane thumbTitledPane;
     
     @FXML
     private StackPane thumbPane;
@@ -96,18 +92,6 @@ public class WellDetailController implements IChildWindowContent {
 
     @FXML
 	private TableColumn<BeadDist, String> versionTableColumn;  //#364 - v6/v7 coexistence
-
-    @FXML 
-    private RadioButton rbAllFrame;
-    
-    @FXML
-    private RadioButton rbRadius;
-    
-    @FXML
-    private TextField tfRadius;
-    
-    @FXML
-    private ToggleGroup viewToggle;
     
     private PhotoGridPane photoGrid;
 	private FramePattern framePattern;
@@ -117,31 +101,32 @@ public class WellDetailController implements IChildWindowContent {
     private ObservableList<BeadDist> beadDistList;   
     // 目前相關的raw assay(用於取得影像)
 	private String rawAssayId;
-	// 所有bead資料 (唯讀,可能包含其它well)
-	private Map<String, List<Bead>> beadData = null;
 	// 保留過濾後的結果
 	private Map<String, List<Bead>> filteredResult = new HashMap<>();
 	
 	private int wellIdx;
 
 	private ERecognitionVersion beadVersion;
-    private PseudoClass errorCss = PseudoClass.getPseudoClass("invalid-value"); 
-
-    private boolean initialized = false;
 
 	private String assayName;
 	
-	//#362 - scope setting for protocol
-	private Protocol protocol;
-    
+	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+	private Assay curAssay;
+	private int viewScope;
+	private int lowBeadCount;
+	
 	@FXML
 	private void initialize() {
 		logger.debug("WellDetailController initialize");
 
 		init_ThumbPane();
 		init_BeadPane();		
+				
+		registerAction_exportBtn();
 		
-		registerAction_viewToggle();
+	}
+	
+    private void registerAction_exportBtn() {
 		// fix issue:#320 - Excel產生時間較長，使用者容易誤會，已加入等待畫面
 		JavaFxObservable.actionEventsOf(exportWell_button)
     	.map(ae->{
@@ -154,21 +139,12 @@ public class WellDetailController implements IChildWindowContent {
     	.doOnNext(file->UICoordinator.getInstance().showWaitingMasker(null, -1))
     	.observeOn(Schedulers.io())
     	.doOnNext(file->{
-    		//#362 - scope setting for protocol 
-    		int distance = -1;
-    		if (null==this.protocol) {
-    			ServerManager server = UICoordinator.getInstance().getServerManager();	
-    			User user = server.getLoginUser();
-    			if (EViewType.RADIUS==user.getViewType()) {
-    				distance = user.getRadius();
-    			}
-    		} else {
-    			if (EWellScope.RADIUS==this.protocol.getWellScope()) {
-    				distance = protocol.getRadius();
-    			}
-    		}
-		    AssayReportExcel obj = new AssayReportExcel(file.get(), distance);
-		    obj.RawReport_SingleWell_Create(wellIdx, rawAssayId, beadDistList, filteredResult, beadVersion, calibParam);
+    		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		    AssayReportExcel obj = new AssayReportExcel(file.get(), this.viewScope);
+		    obj.setDateTimeFormatter(
+    				DeXipherSettings.getInstance().getDateTimeFormatter(), 
+    				DeXipherSettings.getInstance().getDateFormatter());
+		    obj.RawReport_SingleWell_Create(wellIdx, curAssay, beadDistList, filteredResult, beadVersion, calibParam);
 		})
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext(file->UICoordinator.getInstance().hideWaitingMasker())
@@ -177,10 +153,10 @@ public class WellDetailController implements IChildWindowContent {
     		DeXipherUtil.logAndShowErrorDialog(logger, "failed to export well xlsx", ex);
     	})
     	.retry()
-    	.subscribe();
+    	.subscribe();		
 	}
-	
-    private File selectFilePath(String Title_Name, String DefaultName) {
+
+	private File selectFilePath(String Title_Name, String DefaultName) {
     	FileChooser fileChooser = new FileChooser();
     	
     	//
@@ -199,74 +175,7 @@ public class WellDetailController implements IChildWindowContent {
         	return null;
         }
     } 
-    
-	private void updateUserViewType() {
-
-		ServerManager server = UICoordinator.getInstance().getServerManager();
-		User user = server.getLoginUser();
-
-		//System.out.println("updateUserViewType");
-		
-		if (rbAllFrame.isSelected()) {
-			user.setViewType(EViewType.TWENTY_ONE_FRAME);
-		}
-		
-		if (rbRadius.isSelected()) {
-			int radius = 0; 
-			try { radius = Integer.valueOf(tfRadius.getText()); } catch (Exception e) {}
-			user.setViewType(EViewType.RADIUS);
-			user.setRadius(radius);
-		}	
-		
-		server.updateUser(user);
-
-	}
-	
-	
-	private void registerAction_viewToggle() {
-				
-		tfRadius.getStyleClass().add("input-check");
-		
-		JavaFxObservable.valuesOf(rbAllFrame.selectedProperty())
-		.filter(selected->initialized)
-		.filter(selected->selected)
-		.doOnNext(selected->tfRadius.setDisable(true))
-		.doOnNext(selected->apply(-1, DeXipherSettings.BEAD_VALID_COUNT))
-		.doOnNext(selected->updateUserViewType())
-		.subscribe();
-
-		JavaFxObservable.valuesOf(rbRadius.selectedProperty())
-		.filter(selected->initialized)
-		.filter(selected->selected)
-		.doOnNext(selected->tfRadius.setDisable(false))
-		.doOnNext(selected->{			
-			int radius = 0;
-			try {radius = Integer.valueOf(tfRadius.getText()); } catch (Exception e) {}			
-			apply(radius, DeXipherSettings.BEAD_VALID_COUNT);	
-		})
-		.doOnNext(selected->updateUserViewType())
-		.subscribe();
-		
-		JavaFxObservable.valuesOf(tfRadius.textProperty())
-		.filter(selected->initialized)
-		.map(value->{
-			int radius = 0;
-			try {
-				radius = Integer.valueOf(value);
-				tfRadius.pseudoClassStateChanged(errorCss, false);
-			} catch (Exception e) {
-				tfRadius.pseudoClassStateChanged(errorCss, true);
-			}
-			return radius;
-		})
-		.doOnNext(radius->apply(radius, DeXipherSettings.BEAD_VALID_COUNT))		
-		.doOnNext(radius->updateUserViewType())
-		.subscribe();		
-		
-	}
-
 	public void reset() {
-		beadData = null;
 		filteredResult.clear();
 		beadDistList.clear();
 		photoGrid.reset();				
@@ -320,7 +229,45 @@ public class WellDetailController implements IChildWindowContent {
 		return dist;
 	}
 	
-	private void apply(int distance, int validCount) {		
+	
+	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+	/***
+	 * Build a Bead Distribution Object for each bead code.
+	 *  
+	 * @param beadCode
+	 * @param beads
+	 * @param distAll
+	 * @param distance
+	 * @param validCount
+	 * @return
+	 */
+	private Observable<BeadDist> buildBeadDistRx(AssayWell well, BeadDist distAll) {
+		
+		return Observable.just(1)
+		.map(e->{
+	    	FramePattern pattern = this.framePattern;
+	    	int range = this.viewScope;
+	    	int count = this.lowBeadCount;
+	    	return AssayConvUtil.filterWellBeads(well, pattern, range, count);
+		})
+		.flatMap(Observable::fromIterable)
+		.map(beadResult->{
+			String beadCode = beadResult.getCode();			
+			ERecognitionVersion ver = beadResult.getVersion();
+			List<Bead> data = beadResult.getData();
+			String key = AssayConvUtil.buildBeadVersionKey(beadCode, ver); //#364 - v6/v7 coexistence
+			filteredResult.put(key, data);
+			// 建立beadId的分佈物件
+			BeadDist dist = createBeadDist(beadCode, data, distAll, ver); //#364 - v6/v7 coexistence				
+			return dist;
+		});
+				
+	}
+
+	
+	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+	private void apply(AssayWell well) {		
+		ServerManager server = UICoordinator.getInstance().getServerManager();
 		
 		photoGrid.setAllLabel("");
 		filteredResult.clear();
@@ -331,66 +278,43 @@ public class WellDetailController implements IChildWindowContent {
 		distAll.setPiMaskId("ALL");
 		distAll.setSummary(true);		
 			
-		//以distance, validCount 過濾beads
-		beadData.forEach((beadId, beads)->{
-						
-			List<Bead> result = new ArrayList<>();
-			
-			beads.stream()
-			//check distance
-			.filter(bead->{ 
-				if (distance<0) return true;  //ignore distance condition
-				int beadDistance = BeadConvUtil.getDistance(this.framePattern, bead);
-				if (beadDistance<=distance) return true; 
-				return false;
-			})
-			.forEach(result::add);
-			
-			//#364 - v6/v7 coexistence
-			//V6,V7 混合時，同一個beadcode可能對應到不同版本的bead，應分別處理
-			Map<ERecognitionVersion, List<Bead>> versionMap = AssayConvUtil.categorizeBeadByVersion(result, this.beadVersion);
-			
-			versionMap.entrySet().forEach(entry->{
-				ERecognitionVersion ver = entry.getKey();
-				List<Bead> list = entry.getValue();
-				
-				//check count
-				if (list.size()>=validCount) {
-					
-					String key = AssayConvUtil.buildBeadVersionKey(beadId, ver); //#364 - v6/v7 coexistence
-					this.filteredResult.put(key, list);
-					
-					// 建立beadId的分佈物件
-					BeadDist dist = this.createBeadDist(beadId, list, distAll, ver); //#364 - v6/v7 coexistence
-					this.beadDistList.add(dist);
-					
-				}
-			});
-
-		});
-		
-		// add the very first item to data model
-		this.beadDistList.add(0,distAll);			
-
+		Observable.just(1)
+		.observeOn(Schedulers.io())
+		.doOnNext(n->{
+			ServerSettings setting = server.getServerSetting();
+			this.viewScope = server.getViewScope(setting, curAssay.getAnalyzerType());
+			this.lowBeadCount = setting.getLowBeadCount();
+			logger.debug("view scope:{}, lowBeadCount:{}", this.viewScope, this.lowBeadCount);			
+		})		
+		.flatMap(entry->buildBeadDistRx(well, distAll))
+		.observeOn(JavaFxScheduler.platform())
+		.doOnError(ex->DeXipherUtil.logAndShowErrorDialog(logger, "failed to build bead distribution map.", ex))
+		.doOnComplete(()->this.beadDistList.add(0,distAll)) // add the very first item to data model
+		.subscribe(beadDist->this.beadDistList.add(beadDist));		
 	}
-	
-	public void setWellData(String assayName, String rawAssayId, int wellIdx, String frmPatternName, CalibrationParameter calibParam, ERecognitionVersion beadVersion, Map<String, List<Bead>> beadData) {
-		setWellData( assayName,  rawAssayId,  wellIdx,  frmPatternName,  calibParam,  beadVersion,  beadData, null);
-	}
-	//#362 - scope setting for protocol 
-	public void setWellData(String assayName, String rawAssayId, int wellIdx, String frmPatternName, CalibrationParameter calibParam, ERecognitionVersion beadVersion, Map<String, List<Bead>> beadData, Protocol protocol) {
-		this.initialized = false;
+
+	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+	public void setWellData(Assay assay, AssayWell well) {
+							
+		RawAssay rawAssay = assay.getRawAssay();
 		
-		this.assayName = assayName;
-		this.calibParam = calibParam;
-		this.rawAssayId = rawAssayId;
-		this.wellIdx = wellIdx;
-		this.beadData = beadData;
-		this.beadVersion = beadVersion;
+		this.curAssay = assay;
+		this.assayName = rawAssay.getAssayName();
+		this.calibParam = new CalibrationParameter(rawAssay.getCalibrationFactor(), rawAssay.getCalibrationBlank(), 0);
+
+		this.rawAssayId = assay.getRawAssayId();
+		this.wellIdx = well.getWellIdx();
+		this.beadVersion = well.getVersion();
 		this.filteredResult.clear();
 		
+		String patternName = assay.getRawAssay().getFramePattern();
+		if (null==patternName || patternName.isEmpty()) {
+			patternName = DeXipherSettings.getInstance().getReader_frame_pattern();
+		}
+		logger.debug("frame pattern:{}", patternName);
+		
  		ReaderManager reader = UICoordinator.getInstance().getReaderManager();
-		this.framePattern = reader.getFramePatternFactory().get(frmPatternName);
+		this.framePattern = reader.getFramePatternFactory().get(patternName);
 		//set well center to (0,0)
 		framePattern.setCx(0);
 		framePattern.setCy(0);
@@ -402,52 +326,26 @@ public class WellDetailController implements IChildWindowContent {
 		for (int i: framePattern.getSequence()) { frameIdxList.add(i); }
 		
 		Observable.fromIterable(frameIdxList) 
-		.flatMap(frameIdx->loadFrameImage(rawAssayId, wellIdx, frameIdx, EFrameType.WL).subscribeOn(Schedulers.io()))
+		.flatMap(frameIdx->loadFrameImage(rawAssayId, wellIdx, frameIdx, EFrameType.WL).subscribeOn(Schedulers.io()),2)
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(result->{
 			int frameIdx = (int)result.get(0);
 			InputStream is = (InputStream)result.get(1);
-			if (null != is)	photoGrid.setImage(frameIdx, new Image(is));
+			if (null != is)	{
+				photoGrid.setImage(frameIdx, new Image(is));
+				is.close(); //bug fix - stream should be closed
+			}
 			photoGrid.setLable(frameIdx, "");			
-		});
+		});			
 			
-		//#362 - scope setting for protocol 
-		this.protocol = protocol;
-		int distance = -1;			
-		if (null==protocol) {
-			ServerManager server = UICoordinator.getInstance().getServerManager();	
-			User user = server.getLoginUser();
-			tfRadius.setText(String.valueOf(user.getRadius()));
-		
-			if (EViewType.RADIUS==user.getViewType()) {
-				distance = user.getRadius();
-				rbRadius.setSelected(true);
-				tfRadius.setDisable(false);
-			} else {
-				rbAllFrame.setSelected(true);
-				tfRadius.setDisable(true);
-			}
-		} else {
-			tfRadius.setText(String.valueOf(protocol.getRadius()));
-			if (EWellScope.RADIUS==protocol.getWellScope()) {
-				distance = protocol.getRadius();
-				rbRadius.setSelected(true);
-			} else {
-				rbAllFrame.setSelected(true);
-			}
-			tfRadius.setDisable(true);
-			rbRadius.setDisable(true);
-			rbAllFrame.setDisable(true);
-		}
-		
-		apply(distance, DeXipherSettings.BEAD_VALID_COUNT);
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		apply(well);
 
-		this.initialized = true;
 	}
 	
 	private void init_ThumbPane() {
 
-		thumbTitledPane.textProperty().set("Thumbnails");
+		//thumbTitledPane.textProperty().set("Thumbnails");
 		
 		// add photo grid pane 
 		createPhotoGridPane(thumbPane);
@@ -455,7 +353,8 @@ public class WellDetailController implements IChildWindowContent {
 	}
 	
 	private void init_BeadPane() {
-
+		piCodeTable.setPlaceholder(new Label(""));
+		
 		//codeCol.textProperty().setValue("πCode No.");
 		codeCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().getPiMaskId())));
 
@@ -463,7 +362,11 @@ public class WellDetailController implements IChildWindowContent {
 		countCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().getCount())));
 
 		//mfiCol.textProperty().setValue("MFI");
-		mfiCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf((int)v.getValue().getMfi())));
+		mfiCol.setCellValueFactory(v->{
+			//#414 - [CR20190417-1.3.3] 修改 將 Bead資訊 nCode為 All那一行的MFI, 由 0 改為空白
+			if (v.getValue().isSummary()) return new SimpleStringProperty("");
+			return new SimpleStringProperty(String.valueOf((int)v.getValue().getMfi()));	
+		});
 		
 		//#364 - v6/v7 coexistence
 		versionTableColumn.setCellValueFactory(v->new SimpleStringProperty(v.getValue().getVersion()));
@@ -580,10 +483,10 @@ public class WellDetailController implements IChildWindowContent {
 	//====================================================	
 	private Workspace workspace;
         
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -591,9 +494,8 @@ public class WellDetailController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
 	}
 
 	@Override

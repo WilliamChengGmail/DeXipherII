@@ -57,7 +57,7 @@ public class CalibrationModelImpl implements CalibrationModel {
 		SQLWhere where = new SQLWhere() ;
 		where.and( "instrument_model=?", instrumentModel ) ;
 		where.and( "instrument_sn=?", instrumentSN ) ;
-		return calibrationDAO.findByFilter( Calibration.class, where, "created_ts" ) ;
+		return calibrationDAO.findByFilter( Calibration.class, where, "created_ts desc" ) ;
 	}
 
 	@Override

@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
+import io.reactivex.schedulers.Schedulers;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -135,13 +136,13 @@ public class LoginController {
 		Observable.merge(obLoginInputCheck)
 		.doOnNext(ae->disableInput(true))		
 		.doOnNext(ae->login_status.setText("checking license"))
-		.delay(200, TimeUnit.MILLISECONDS)
+		.delay(50, TimeUnit.MILLISECONDS)
 		
 		.map(ae->loadLicense())
 		
 		.observeOn(JavaFxScheduler.platform())
 		.doOnNext(licenseType->login_status.setText("connecting to server"))
-		.delay(200, TimeUnit.MILLISECONDS)		
+		.delay(50, TimeUnit.MILLISECONDS)		
 		
 		.map(this::login)
 		.flatMap(this::checkLoginResult)
@@ -281,16 +282,24 @@ public class LoginController {
 		
 			.observeOn(JavaFxScheduler.platform())
 			.doOnNext(result->login_status.setText("loading system setting"))
-			.delay(200, TimeUnit.MILLISECONDS)
+			.delay(50, TimeUnit.MILLISECONDS)
 			.doOnNext(result->server.loadOperPrivilege())		
-			.doOnNext(result->server.refreshPiMasks())
+			.doOnNext(result->loadPiMasks())
 
 			.observeOn(JavaFxScheduler.platform())
 			.doOnNext(result->login_status.setText("preparing user data"))
-			.delay(200, TimeUnit.MILLISECONDS)
+			.delay(50, TimeUnit.MILLISECONDS)
 			
 			.observeOn(JavaFxScheduler.platform())
 			.doOnNext(app::showMainView);
+	}
+	
+	private void loadPiMasks() {
+		ServerManager server = UICoordinator.getInstance().getServerManager();	
+		Observable.just(1)
+		.observeOn(Schedulers.io())
+		.doOnNext(e->server.refreshPiMasks())
+		.subscribe();
 	}
 	
 	private  Observable<LoginResult> launchServiceMode() {

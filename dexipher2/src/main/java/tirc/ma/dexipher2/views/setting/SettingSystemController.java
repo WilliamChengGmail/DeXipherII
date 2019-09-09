@@ -3,12 +3,14 @@ package tirc.ma.dexipher2.views.setting;
 import java.io.File;
 import java.util.Optional;
 
+import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
+import io.reactivex.schedulers.Schedulers;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
@@ -17,6 +19,7 @@ import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
@@ -47,63 +50,27 @@ public class SettingSystemController extends WorkspaceController{
 	private static final Logger logger = LoggerFactory.getLogger(SettingSystemController.class);
 	
     private PseudoClass errorCss = PseudoClass.getPseudoClass("invalid-value");    
-
-	//private ToggleGroup calibAlretGroup;
-	//private ToggleGroup radiusGroup;
 	
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
 	@FXML
 	private AnchorPane ahpane_root;
 	
-	@FXML
-    private GridPane gd_root;
-	
-	//@FXML
-    //private TitledPane reportPane;
-
-    //@FXML
-    //private TitledPane systemPane;
-    
+	    
     @FXML
     private TitledPane dexipherPane;
     
     @FXML
     private TitledPane photoPathPane;
     
-    /*
-	@FXML
-    private TextField tf_radius;
-	
-    @FXML
-    private RadioButton rb_enable;
-
-    @FXML
-    private RadioButton rb_disable;
-    */
-    
     @FXML
     private Button btn_apply;
     
     @FXML
     private Button btn_cancel;
-    
-    /*
-    @FXML
-    private Label lb_rdpixel;
         
     @FXML
-    private Label lb_calibralert;
-    
-    @FXML
-    private Label lb_serverip;
-    
-    @FXML
-    private Label lb_username;
-    */
-    
-    @FXML
-    private HBox hb_btn;
+    private HBox btnPanel;
     
     @FXML
     private Label lb_name;
@@ -116,6 +83,36 @@ public class SettingSystemController extends WorkspaceController{
     
     @FXML
     private Button btn_selectPhotoPath;
+        
+    @FXML
+    private Label wellDirLabel;
+
+    @FXML
+    private ToggleGroup wellDirGroup;
+
+    @FXML
+    private RadioButton verticalRadioBtn;
+
+    @FXML
+    private RadioButton horizontalRadioBtn;
+
+    @FXML
+    private Label colModeLabel;
+
+    @FXML
+    private ToggleGroup colSettingGroup;
+
+    @FXML
+    private RadioButton allColRadioBtn;
+
+    @FXML
+    private RadioButton compactColRadioBtn;
+    
+    @FXML
+    private CheckBox deleteImgChkBox;
+
+    @FXML
+    private Button clearImgBtn;
     
     
     @FXML
@@ -131,8 +128,9 @@ public class SettingSystemController extends WorkspaceController{
     	//
     	registerAction_applyBtn();
     	registerAction_cancelBtn();
-    	registerAction_textFieldChanged();
+    	registerAction_inputChanged();
     	registerAction_selectPhotoPathBtn();
+    	registerAction_clearImgBtn();
     	
     	loadSystemSettings();    
     	
@@ -140,6 +138,30 @@ public class SettingSystemController extends WorkspaceController{
     	UICoordinator.getInstance().registTextFeildWordLimit(tf_name, UICoordinator.getInstance().normalTextFeildWordLimitSize);
     }
       	
+	private void registerAction_clearImgBtn() {
+		JavaFxObservable.valuesOf(UICoordinator.getInstance().readerOccupiedProperty())
+		.observeOn(JavaFxScheduler.platform())
+		.subscribe(bInExperiment->{
+			clearImgBtn.setDisable(bInExperiment);
+		});
+		
+		JavaFxObservable.actionEventsOf(clearImgBtn)
+    	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
+		.observeOn(Schedulers.io())
+		.doOnNext(ae->{
+			try {
+				DeXipherSettings setting = DeXipherSettings.getInstance();
+				String path = setting.getReader_image_location();
+				FileUtils.deleteDirectory(new File(path));
+			} catch (Exception ex) {
+				logger.error("failed to clear image location", ex);
+			}			
+		})
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(ae->UICoordinator.getInstance().hideWaitingMasker())  
+		.subscribe();
+	}
+
 	private void registerAction_selectPhotoPathBtn() {
 		JavaFxObservable.actionEventsOf(btn_selectPhotoPath)
 		.map(ae->{
@@ -164,10 +186,19 @@ public class SettingSystemController extends WorkspaceController{
 		
 	}
 
-	private void registerAction_textFieldChanged() {
-		Observable.merge(
-				JavaFxObservable.changesOf(tf_name.textProperty()),
-				JavaFxObservable.changesOf(tf_photoPath.textProperty()))		
+	private void registerAction_inputChanged() {
+		
+		//#480 - [CR20190417-2.10.2] 新增 Direction 欄位
+		//#481 - [CR20190417-2.10.3][CR20190417-2.10.4] 新增 上傳後刪除 Image File設定欄位, 新增 Activate Portal Service欄位
+		Observable[] changeList = {
+			JavaFxObservable.changesOf(tf_name.textProperty()),
+			JavaFxObservable.changesOf(tf_photoPath.textProperty()),			
+			JavaFxObservable.changesOf(wellDirGroup.selectedToggleProperty()),
+			JavaFxObservable.changesOf(colSettingGroup.selectedToggleProperty()),
+			JavaFxObservable.changesOf(deleteImgChkBox.selectedProperty())	
+		};
+				
+		Observable.mergeArray(changeList)
 		.subscribe(change->{
 			dataChanged(true);
 		});
@@ -199,34 +230,45 @@ public class SettingSystemController extends WorkspaceController{
     	String path = setting.getReader_image_location();
     	tf_photoPath.setText(path);
     	
-		dataChanged(false);
+		//#480 - [CR20190417-2.10.2] 新增 Direction 欄位
+		//#481 - [CR20190417-2.10.3][CR20190417-2.10.4] 新增 上傳後刪除 Image File設定欄位, 新增 Activate Portal Service欄位
+    	int wellDir = setting.getDexipher_default_well_direction();
+    	this.wellDirGroup.selectToggle((0==wellDir)?verticalRadioBtn:horizontalRadioBtn);
+    	
+    	boolean bDeleteImg = setting.getDexipher_delete_image_after_uploading();
+    	deleteImgChkBox.setSelected(bDeleteImg);
     	    	
+    	boolean bShowAllColumns = setting.getDexipher_show_all_sample_columns();
+    	colSettingGroup.selectToggle(bShowAllColumns?allColRadioBtn:compactColRadioBtn);
+    	
+		dataChanged(false);
+
 	}
 
 	//
     private void UI_TextLanguage_init() {
     	
     	// I18N Setting
-    	//lb_rdpixel.textProperty().bind(I18N.createStringBinding("setting.system.radius_pixels_label"));
-    	//lb_alertcount.textProperty().bind(I18N.createStringBinding("setting.system.count_of_low_microdisc_alert_label"));
-    	//lb_serverip.textProperty().bind(I18N.createStringBinding("setting.system.server_ip_label"));
-    	//lb_calibralert.textProperty().bind(I18N.createStringBinding("setting.system.calibration_expiration_alert_label"));
     	lb_name.textProperty().bind(I18N.createStringBinding("setting.system.name_label"));
-    	
-    	//cb_mficv.textProperty().bind(I18N.createStringBinding("setting.system.mfi_cv_checkbox"));
-    	//cb_mfisv.textProperty().bind(I18N.createStringBinding("setting.system.mfi_sv_checkbox"));
-    	
-    	//rb_enable.textProperty().bind(I18N.createStringBinding("setting.system.enable_radiobtn"));
-    	//rb_disable.textProperty().bind(I18N.createStringBinding("setting.system.disable_radiobtn"));
     	
     	btn_apply.textProperty().bind(I18N.createStringBinding("setting.system.apply_btn"));
     	btn_cancel.textProperty().bind(I18N.createStringBinding("setting.system.cancel_btn"));
     	
-    	//reportPane.textProperty().bind(I18N.createStringBinding("setting.system.quick_read_report_border"));
-    	//systemPane.textProperty().bind(I18N.createStringBinding("setting.system.system_border"));
     	dexipherPane.textProperty().bind(I18N.createStringBinding("setting.system.dexipher_border"));
     	photoPathPane.textProperty().bind(I18N.createStringBinding("setting.system.photo_location"));  //#393: 多國語言修正
     	btn_selectPhotoPath.textProperty().bind(I18N.createStringBinding("common.select"));  //#393: 多國語言修正
+    	
+    	
+		//#480 - [CR20190417-2.10.2] 新增 Direction 欄位
+		//#481 - [CR20190417-2.10.3][CR20190417-2.10.4] 新增 上傳後刪除 Image File設定欄位, 新增 Activate Portal Service欄位
+    	wellDirLabel.textProperty().bind(I18N.createStringBinding("setting.system.well_dir_label"));
+        verticalRadioBtn.textProperty().bind(I18N.createStringBinding("setting.system.vertical_option"));
+        horizontalRadioBtn.textProperty().bind(I18N.createStringBinding("setting.system.horizontal_option"));
+        colModeLabel.textProperty().bind(I18N.createStringBinding("setting.system.col_mode_label"));
+        allColRadioBtn.textProperty().bind(I18N.createStringBinding("setting.system.all_col_option"));
+        compactColRadioBtn.textProperty().bind(I18N.createStringBinding("setting.system.compact_col_option"));        
+        deleteImgChkBox.textProperty().bind(I18N.createStringBinding("setting.system.delete_image"));
+        clearImgBtn.textProperty().bind(I18N.createStringBinding("setting.system.clear_image_btn"));
     	
     }
     
@@ -234,7 +276,7 @@ public class SettingSystemController extends WorkspaceController{
     private void UI_Function_Select() {
     	if(!server.isLoginUserPrivilegeEnabled(EPrivilege.F_SystemSetting_Apply)) {
     		dexipherPane.setDisable(true);
-    		hb_btn.setDisable(true);
+    		btnPanel.setDisable(true);
     	}
     }
     
@@ -257,7 +299,13 @@ public class SettingSystemController extends WorkspaceController{
 			
 			// fix issue - photo path not save
 			String photoPath = tf_photoPath.getText();
-			setting.setReader_image_location(photoPath);
+			setting.setReader_image_location(photoPath);			
+			
+			//#480 - [CR20190417-2.10.2] 新增 Direction 欄位
+			//#481 - [CR20190417-2.10.3][CR20190417-2.10.4] 新增 上傳後刪除 Image File設定欄位, 新增 Activate Portal Service欄位			
+	    	setting.setDexipher_default_well_direction(verticalRadioBtn.isSelected()?0:1);	    	
+	    	setting.setDexipher_delete_image_after_uploading(deleteImgChkBox.isSelected());
+	    	setting.setDexipher_show_all_sample_columns(allColRadioBtn.isSelected());			
 			
 			setting.save();
 			

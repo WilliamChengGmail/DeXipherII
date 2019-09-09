@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
+import net.minidev.json.writer.UpdaterMapper;
 import tirc.authority.AuthorityModel;
 import tirc.authority.DataObject;
 import tirc.authority.Menu;
@@ -50,14 +51,18 @@ public class AccountModelImpl implements AccountModel {
 	public void refresh() {
 		authModel.refresh();
 	}
-
+	
 	@PostConstruct
 	@Transactional
 	public void init() throws Exception {
 		authModel.setUserClass(User.class);
 		authModel.setRoleClass(Role.class);
-		if ( authModel.findAllUsers().size() != 0 )
+		if ( authModel.findAllUsers().size() != 0 ) {
+			for(Role role : findAllRoles(null)) {				
+				removePrivilegeByRole(EPrivilege.F_PiCodeMark_Import, role);
+			}
 			return ;
+		}
 		System.out.println( "befoo debug" + authModel.dumpNodes() );
 
 		File file = new File( AccountModelImpl.class.getClassLoader()
@@ -93,7 +98,17 @@ public class AccountModelImpl implements AccountModel {
 		}
 
 	}
-
+	private void removePrivilegeByRole(EPrivilege privilege, Role role) {
+		List<FunctionPrivilege> privileges = findRolePrivilege(null, role.getName());
+		Iterator<FunctionPrivilege> iterators = privileges.iterator();
+		while(iterators.hasNext()) {
+			FunctionPrivilege p = iterators.next();
+			if(p.getFunction() == privilege)
+				iterators.remove();
+		}
+		updatePermissionByRole(null, role, privileges);
+	}
+	
 	private List<FunctionPrivilege> changeMenu2FunctionPrivilege( List<Menu> list ) {
 		if ( list == null )
 			return null;
@@ -263,8 +278,11 @@ public class AccountModelImpl implements AccountModel {
 			if(group.equals("")) 
 				iterator.remove();
 		}
+		//verify enable user count
+		if(user.isEnabled())
+			enableCount++;
 		
-		if(enableCount >= enableUserNumber && user.isEnabled())
+		if(enableCount > enableUserNumber)
 			throw new DexipherModelException(Reason.EXCEED_ENABLE_LIMIT, String.valueOf(enableUserNumber));
 		
 		authModel.create(user);
@@ -273,33 +291,32 @@ public class AccountModelImpl implements AccountModel {
 		logModel.create(session,null,EAction.CREATE,User.class,user.getID(),"user",user.getAccount());
 	}
 	@Override
-	public void updateUser(Session session, User newUser) {
+	public void updateUser(Session session, User user) {
 		int enableUserNumber = tirc.ma.dexipher_config.ServerSettings.getInstance().getEnableUserNumber();
 		int enableCount = 0;
-		boolean oldUserEnabled = false;
 		//check all user
 		for(User u:findAllUser(session)) {
-			if(newUser.getAccount().equals(u.getAccount()) && u.isEnabled())
-				oldUserEnabled = true;
+			if(user.getID().equals(u.getID()) && !u.isEnabled() && user.isEnabled())
+				enableCount++;
 			
 			if(u.isEnabled())
 				enableCount++;
 		}
 		 //remove empty group
-		Iterator<String> iterator = newUser.getGrantedDataRoles().iterator();
+		Iterator<String> iterator = user.getGrantedDataRoles().iterator();
 		while(iterator.hasNext()) {
 			String group = iterator.next();
 			if(group.equals("")) 
 				iterator.remove();
 		}
-		//user enable數量大於等於限制數量,及user disable -> enable  
-		if(enableCount >= enableUserNumber && (!oldUserEnabled && newUser.isEnabled()) )
+		//verify enable user count
+		if(enableCount > enableUserNumber)
 			throw new DexipherModelException(Reason.EXCEED_ENABLE_LIMIT, String.valueOf(enableUserNumber));
 		
-		authModel.update(newUser);
+		authModel.update(user);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.UPDATE,User.class,newUser.getID(),"user",newUser.getAccount());
+		logModel.create(session,null,EAction.UPDATE,User.class,user.getID(),"user",user.getAccount());
 	}
 	
 	@Override
@@ -523,7 +540,7 @@ public class AccountModelImpl implements AccountModel {
 	public void setServerSettings(Session session, ServerSettings setting) {
 		tirc.ma.dexipher_config.ServerSettings instance = tirc.ma.dexipher_config.ServerSettings.getInstance();
 		instance.setCalibration_expiration_days(setting.getCalibrationExpirationDays());
-		instance.setFrame_location(setting.getFrameLocation());
+		//instance.setFrame_location(setting.getFrameLocation());  //not necessarily
 		instance.setAllow_MD_suspend(setting.isAllowMDSuspend());
 		instance.setAllow_RUO_suspend(setting.isAllowRUOSuspend());
 		instance.setMD_expired_hours(setting.getMdExpiredHours());
@@ -531,6 +548,19 @@ public class AccountModelImpl implements AccountModel {
 		instance.setRUO_expired_hours(setting.getRuoExpiredHours());
 		instance.setStorage_warning_size(setting.getStorageWarningSize());
 		instance.setAllow_mixed_scan(setting.isAllowMixedScan());
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		instance.setGeneric_view_radius(setting.getGenericRadius());
+		instance.setQuantitative_view_radius(setting.getQuantitativeRadius());
+		//#505 - [CR20190417-2.10.27] 新增 Well Position Calibration Criterion欄位，此值設定做Well Position校正 時，判斷成功或失敗的標準
+		instance.setA1_calib_offset_x(setting.getA1CalibOffsetX());
+		instance.setA1_calib_offset_y(setting.getA1CalibOffsetY());
+		//#507 - [CR20190417-2.10.29]新增 Bead Combination Similarity Rate 欄位，可設定Kit Enc比對Bead 組合之相似度
+		instance.setKitEnc_match_rate(setting.getKitEncMatchRate());
+		//#506 - [CR20190417-2.10.28] 新增 Server Image File Location 欄位，可設定Server 放置實驗產生照片之檔案路徑
+		instance.setData_location(setting.getDataLocation());
+		//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+		instance.setLow_bead_count(setting.getLowBeadCount());
+		
 		instance.save();
 		
 		//checkAssaySuspend when change setting
@@ -553,6 +583,21 @@ public class AccountModelImpl implements AccountModel {
 		setting.setRuoExpiredHours(instance.getRUO_expired_hours());
 		setting.setStorageWarningSize(instance.getStorage_warning_size());
 		setting.setAllowMixedScan(instance.isAllow_mixed_scan());
+		setting.setVersion(instance.getVer()); 
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		setting.setGenericRadius(instance.getGeneric_view_radius());
+		setting.setQuantitativeRadius(instance.getQuantitative_view_radius());
+		//#505 - [CR20190417-2.10.27] 新增 Well Position Calibration Criterion欄位，此值設定做Well Position校正 時，判斷成功或失敗的標準
+		setting.setA1CalibOffsetX(instance.getA1_calib_offset_x());
+		setting.setA1CalibOffsetY(instance.getA1_calib_offset_y());
+		//#507 - [CR20190417-2.10.29]新增 Bead Combination Similarity Rate 欄位，可設定Kit Enc比對Bead 組合之相似度
+		setting.setKitEncMatchRate(instance.getKitEnc_match_rate());
+		//#506 - [CR20190417-2.10.28] 新增 Server Image File Location 欄位，可設定Server 放置實驗產生照片之檔案路徑
+		setting.setDataLocation(instance.getData_location());
+		//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+		setting.setLowBeadCount(instance.getLow_bead_count());
+		setting.setTempLocation(instance.getTemp_location());
+		
 		return setting;
 	}
 

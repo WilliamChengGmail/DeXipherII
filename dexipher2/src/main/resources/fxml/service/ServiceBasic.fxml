@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -15,7 +19,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane prefHeight="727.0" prefWidth="825.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.service.ServiceBasicController">
+<StackPane prefHeight="727.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.service.ServiceBasicController">
    <children>
       <GridPane hgap="5.0">
         <columnConstraints>
@@ -31,7 +35,7 @@
          <children>
             <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent;" GridPane.columnIndex="1">
                <content>
-                  <VBox prefHeight="200.0" prefWidth="100.0">
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0">
                      <children>
                         <TitledPane animated="false" text="Motor Control">
                           <content>
@@ -203,6 +207,54 @@
                               </GridPane>
                            </content>
                         </TitledPane>
+                        <TitledPane animated="false" expanded="false" text="Bead Recognize">
+                           <content>
+                              <VBox spacing="10.0">
+                                 <children>
+                                    <HBox>
+                                       <children>
+                                          <GridPane HBox.hgrow="SOMETIMES">
+                                             <columnConstraints>
+                                                <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" />
+                                                <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" />
+                                             </columnConstraints>
+                                             <rowConstraints>
+                                                <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
+                                             </rowConstraints>
+                                             <children>
+                                                <RadioButton fx:id="v5RadioBtn" mnemonicParsing="false" text="V5">
+                                                   <toggleGroup>
+                                                      <ToggleGroup fx:id="beadTypeToggleGroup" />
+                                                   </toggleGroup>
+                                                </RadioButton>
+                                                <RadioButton fx:id="v8RadioBtn" mnemonicParsing="false" selected="true" text="V8" toggleGroup="$beadTypeToggleGroup" GridPane.columnIndex="1" />
+                                             </children>
+                                          </GridPane>
+                                       </children>
+                                    </HBox>
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <CheckBox fx:id="recogImgChkBox" mnemonicParsing="false" />
+                                          <HBox fx:id="recogImgInfoPane" alignment="CENTER_LEFT" disable="true" spacing="5.0" HBox.hgrow="SOMETIMES">
+                                             <children>
+                                                <TextField fx:id="recogImgTextField" HBox.hgrow="SOMETIMES" />
+                                                <Button fx:id="recogImgSelectBtn" mnemonicParsing="false" text="..." />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <Label text="Bead Count: " />
+                                          <Label fx:id="recogBeadCountLabel" maxWidth="1.7976931348623157E308" text="0" HBox.hgrow="SOMETIMES" />
+                                          <Button fx:id="recogBtn" mnemonicParsing="false" text="Recognize" />
+                                          <Button fx:id="recogDetailBtn" mnemonicParsing="false" text="Details" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+                           </content>
+                        </TitledPane>
                         <TitledPane animated="false" expanded="false" text="Auto Focus">
                            <content>
                               <GridPane vgap="5.0">
@@ -347,7 +399,7 @@
             </ScrollPane>
             <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent;" GridPane.columnIndex="2">
                <content>
-                  <VBox prefHeight="200.0" prefWidth="100.0">
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0">
                      <children>
                         <TitledPane animated="false" text="System Status 1">
                           <content>
@@ -472,8 +524,17 @@
             </ScrollPane>
             <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: transparent;" GridPane.columnIndex="3">
                <content>
-                  <VBox prefHeight="200.0" prefWidth="100.0">
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0">
                      <children>
+                        <TitledPane animated="false" text="Camera Image Buffer">
+                          <content>
+                              <StackPane>
+                                 <children>
+                                    <Canvas fx:id="preview_canvas" height="150.0" width="200.0" />
+                                 </children>
+                              </StackPane>
+                          </content>
+                        </TitledPane>
                         <TitledPane animated="false" text="System Health">
                           <content>
                               <GridPane>

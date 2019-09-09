@@ -30,7 +30,13 @@ public:
 	
 	BOOL createFileMapping(int buf_size, string name);
 
-	void writeData(int src_start, const char* data, int length);
+	int writeData(int dest_start, const char* data, int length);
+
+	int readData(char* data, int start, int len);
+
+	int readByte(char* data, int idx);
+
+	int writeByte(char data, int idx);
 
 	BOOL deinit();
 private:

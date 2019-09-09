@@ -13,9 +13,9 @@
    <children>
       <HBox fx:id="barPane" alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="600.0" spacing="5.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <TitledPane fx:id="tpReplicate" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="replicate" HBox.hgrow="SOMETIMES">
+            <TitledPane fx:id="tpReplicate" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" maxWidth="150.0" text="sample&#10;replicate" wrapText="true" HBox.hgrow="SOMETIMES">
                <content>
-                  <ComboBox fx:id="cbRepNum" promptText="1" />
+                  <ComboBox fx:id="cbRepNum" minHeight="35.0" promptText="1" />
                </content>
             </TitledPane>
             <TitledPane fx:id="tpDirection" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="direction" HBox.hgrow="SOMETIMES">
@@ -43,7 +43,7 @@
                <content>
                   <HBox fx:id="typePane" alignment="CENTER" spacing="5.0">
                      <children>
-                        <JFXToggleNode fx:id="btnT1" minHeight="42.0" minWidth="42.0" selected="true" styleClass="platebar-toggle-node">
+                        <JFXToggleNode fx:id="btnT1" maxWidth="1.7976931348623157E308" minHeight="50.0" minWidth="42.0" selected="true" styleClass="platebar-toggle-node" textAlignment="CENTER" wrapText="true" HBox.hgrow="SOMETIMES">
                            <graphic>
                               <Label />
                            </graphic>
@@ -51,12 +51,12 @@
                               <ToggleGroup fx:id="typeGroup" />
                            </toggleGroup>
                         </JFXToggleNode>
-                        <JFXToggleNode fx:id="btnT2" minHeight="42.0" minWidth="42.0" styleClass="platebar-toggle-node" toggleGroup="$typeGroup">
+                        <JFXToggleNode fx:id="btnT2" maxWidth="1.7976931348623157E308" minHeight="50.0" minWidth="42.0" styleClass="platebar-toggle-node" textAlignment="CENTER" toggleGroup="$typeGroup" wrapText="true" HBox.hgrow="SOMETIMES">
                            <graphic>
                               <Label />
                            </graphic>
                         </JFXToggleNode>
-                        <JFXToggleNode fx:id="btnT3" minHeight="42.0" minWidth="42.0" styleClass="platebar-toggle-node" toggleGroup="$typeGroup">
+                        <JFXToggleNode fx:id="btnT3" maxWidth="1.7976931348623157E308" minHeight="50.0" minWidth="42.0" styleClass="platebar-toggle-node" textAlignment="CENTER" toggleGroup="$typeGroup" wrapText="true" HBox.hgrow="SOMETIMES">
                            <graphic>
                               <Label />
                            </graphic>
@@ -65,8 +65,8 @@
                   </HBox>
                </content>
             </TitledPane>
-            <JFXButton fx:id="btnRemove" minHeight="42.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Remove" />
-            <JFXButton fx:id="btnReset" minHeight="42.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Reset" />
+            <JFXButton fx:id="btnRemove" minHeight="50.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Remove" />
+            <JFXButton fx:id="btnReset" minHeight="50.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Reset" />
          </children>
       </HBox>
    </children>

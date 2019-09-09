@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TreeTableColumn?>
+<?import javafx.scene.control.TreeTableView?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane fx:id="rootPane" prefHeight="323.0" prefWidth="363.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.report.AssayHistoryTableController">
+   <children>
+      <TreeTableView fx:id="tb_DataList" prefHeight="200.0" prefWidth="200.0">
+         <columns>
+            <TreeTableColumn fx:id="tc_status" maxWidth="100.0" prefWidth="70.0" text="Status" />
+            <TreeTableColumn fx:id="tc_assayname" prefWidth="200.0" text="Assay Name" />
+            <TreeTableColumn fx:id="tc_sn" maxWidth="100.0" prefWidth="60.0" text="SN" />
+            <TreeTableColumn fx:id="tc_type" prefWidth="160.0" text="Type" />
+            <TreeTableColumn fx:id="tc_createdtime" prefWidth="180.0" text="Created Time" />
+         </columns>
+      </TreeTableView>
+   </children>
+</StackPane>

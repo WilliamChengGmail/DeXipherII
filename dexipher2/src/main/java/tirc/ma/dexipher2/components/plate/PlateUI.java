@@ -2,13 +2,14 @@ package tirc.ma.dexipher2.components.plate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -801,27 +802,57 @@ public class PlateUI implements PlateUIInterface {
 	public boolean deleteCurrSelection() {
 		System.out.println("currSelection:" + currSelection);
 		if(currSelection.size() > 0){
-			for(Integer i:currSelection){
-				System.out.println("remove step 1 idx:" +i);
-				//先把UI從Pane上移除
-				removePlateUIWellBaseFromPane(gridRoot[i], wellFront[i]);
-				wellFront[i] = null;			
-			}
-			
-			List<Integer> tmpSelection = new ArrayList<Integer>(currSelection);
-			
-			//移除目前選擇
-			currSelection.clear();
-			
-			triggerOnDeleteEvent(typeListManager.getInsertedItemByListOfWellIdx(tmpSelection));
-			
-			//移除selectedItem
-			typeListManager.removeByWellIdx(tmpSelection);
-			
-			triggerOnCleanSelectionEvent();
+			deleteByWellIdx(currSelection);
 			return true;
 		}
 		return false;
+	}
+	
+	@Override
+	public boolean deleteCurrSelectionPlusSameID() {
+		System.out.println("deleteCurrSelectionPlusSameID currSelection:" + currSelection);
+		if(currSelection.size() > 0){
+			List<Integer> tmpSelection = new ArrayList<Integer>(currSelection);
+			List<SelectedItem> siList = typeListManager.getInsertedItemByListOfWellIdx(tmpSelection);
+			Set<Integer> needDeleteSet = new HashSet<Integer>();
+			for(SelectedItem si:siList) {
+				if(!needDeleteSet.contains(si.wellIdx)) {
+					System.out.println(String.format("typeListManager.getInsertedItemByTypeAndSequenceIdx(%d, %d)", si.type, si.sequenceIdx ));
+					List<SelectedItem> sameTypeAndSequenceList = typeListManager.getInsertedItemByTypeAndSequenceIdx(si.type, si.sequenceIdx);
+					for(SelectedItem si2:sameTypeAndSequenceList) {
+						needDeleteSet.add(si2.wellIdx);
+					}
+				}
+			}
+			System.out.println("need delte item set:" + needDeleteSet);
+			deleteByWellIdx(new ArrayList(needDeleteSet));
+			return true;
+		}
+		return false;
+	}
+	
+	private boolean deleteByWellIdx(List<Integer> idxs) {
+		for(Integer i:idxs){
+			System.out.println("remove step 1 idx:" +i);
+			//先把UI從Pane上移除
+			removePlateUIWellBaseFromPane(gridRoot[i], wellFront[i]);
+			wellFront[i] = null;			
+		}
+		
+		List<Integer> tmpSelection = new ArrayList<Integer>(idxs);
+		
+		//移除目前選擇
+		currSelection.clear();
+		
+		List<SelectedItem> getDeleteItems = typeListManager.getInsertedItemByListOfWellIdx(tmpSelection);
+		
+		//移除selectedItem
+		typeListManager.removeByWellIdx(tmpSelection);
+		
+		triggerOnDeleteEvent(getDeleteItems);
+		
+		triggerOnCleanSelectionEvent();
+		return true;
 	}
 	
 	@Override

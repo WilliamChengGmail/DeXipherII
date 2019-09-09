@@ -32,7 +32,7 @@ public class ErrorInfo {
 		ErrorName.set(name);
 	}
 	public StringProperty ErrorNameProperty() {
-		return ErrorCode;
+		return ErrorName;
 	}
 	
 	public String getResolution() {

@@ -32,6 +32,7 @@ import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.UIModule;
 import tirc.ma.dexipher2.tools.DialogUtil;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.User;
@@ -95,6 +96,10 @@ public class ObjectPermissionController implements IChildWindowContent {
 
     @FXML
     private Label lb_read;
+
+    //#443 - [CR20190417-1.11.5] 置換 說明group欄位字樣置換為 Members in Sharing Group:
+    @FXML
+    private Label lb_members_text;  
     
     @FXML
     private Label lb_membername;
@@ -157,6 +162,10 @@ public class ObjectPermissionController implements IChildWindowContent {
     	chbox_wrowner.textProperty().bind(I18N.createStringBinding("objectpermission.write_owner_checkbox"));
     	chbox_wrgroup.textProperty().bind(I18N.createStringBinding("objectpermission.write_group_checkbox"));
     	chbox_wrothers.textProperty().bind(I18N.createStringBinding("objectpermission.write_others_checkbox"));
+    	
+    	//#443 - [CR20190417-1.11.5] 置換 說明group欄位字樣置換為 Members in Sharing Group:
+    	lb_members_text.textProperty().bind(I18N.createStringBinding("objectpermission.group_members_label"));
+
     }
     
     // UI Background Setting
@@ -373,11 +382,11 @@ public class ObjectPermissionController implements IChildWindowContent {
   	//
   	// implement IChildWindowContent interface
   	//
-  	//====================================================	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+  	//====================================================		
+	//@Override
+	//public void setWorkspace(Workspace workspace) {
+	//	this.workspace = workspace;
+	//}
 
 	@Override
 	public Node getContentNode() {
@@ -385,9 +394,8 @@ public class ObjectPermissionController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;		
 	}
 
 	@Override

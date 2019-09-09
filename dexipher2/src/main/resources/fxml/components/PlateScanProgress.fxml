@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" prefWidth="400.0" xmlns="http://javafx.com/javafx/8.0.111" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.components.plate.PlateScanProgressController">
+<VBox alignment="CENTER" prefWidth="400.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.components.plate.PlateScanProgressController">
    <children>
       <AnchorPane styleClass="info-desc">
          <children>
@@ -25,8 +25,8 @@
       <JFXProgressBar fx:id="progressBar" maxWidth="1.7976931348623157E308" progress="0.21" />
       <AnchorPane styleClass="info-desc">
          <children>
-            <Label fx:id="bottomText1" layoutY="5.0" text="Time Left: 00:00:00" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-            <Label fx:id="bottomText2" alignment="CENTER_RIGHT" layoutX="163.0" layoutY="5.0" text="Time Elapsed: 00:00:00" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+            <Label fx:id="bottomText1" alignment="CENTER_RIGHT" layoutY="5.0" text="Time Left: 00:00:00" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+            <Label fx:id="bottomText2" layoutX="163.0" layoutY="5.0" text="Time Elapsed: 00:00:00" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
          </children>
       </AnchorPane>
    </children>

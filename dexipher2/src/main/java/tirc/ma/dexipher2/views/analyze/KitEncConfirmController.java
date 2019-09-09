@@ -1,6 +1,8 @@
 package tirc.ma.dexipher2.views.analyze;
 
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -29,12 +31,15 @@ import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.DialogUtil;
+import tirc.ma.dexipher2.tools.KitEncDecoder;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.KitEnc;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ui.controls.InputHelper;
 
 public class KitEncConfirmController implements IChildWindowContent {
 	
@@ -46,8 +51,8 @@ public class KitEncConfirmController implements IChildWindowContent {
 	private String assayId; 
 	private EAnalyzerType type;
 	
-    @FXML
-    private Label lb_title;
+    //@FXML
+    //private Label lb_title;
 
     @FXML
     private TableView<KitEncChoiceItem> tbl_kit;
@@ -57,18 +62,27 @@ public class KitEncConfirmController implements IChildWindowContent {
 
     @FXML
     private TableColumn<KitEncChoiceItem, String> tcol_wells;
+    
+    //#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
+    @FXML
+    private TableColumn<KitEncChoiceItem, Integer> kitNameCol;
 
     @FXML
-    private TableColumn<KitEncChoiceItem, Integer> tcol_options;
-   
-    @FXML
-    private TableColumn<KitEncChoiceItem, String> versionTableColumn;  //#364 - v6/v7 coexistence
+    private TableColumn<KitEncChoiceItem, String> lotNumberCol;
 
+    //@FXML
+    //private TableColumn<KitEncChoiceItem, String> versionTableColumn;  //#364 - v6/v7 coexistence
+    
     @FXML
     private Button btn_confirm;
 
     @FXML
     private Button btn_cancel;
+    
+    //#515 - [CR20190417-1.6.5] Add an "Import Enc file" button    
+    @FXML
+    private Button importBtn;
+    
         
     @FXML
     private AnchorPane rootPane;
@@ -81,18 +95,24 @@ public class KitEncConfirmController implements IChildWindowContent {
 		init_tbl_kit();				
 		init_language();
 		registerAction_btn_confirm();
-		registerAction_btn_cancel();				
+		registerAction_btn_cancel();	
+		registerAction_importBtn();
 	}
 
+
 	private void init_language() {
-		lb_title.textProperty().bind(I18N.createStringBinding("kit_confirm.information"));
+		//lb_title.textProperty().bind(I18N.createStringBinding("kit_confirm.information"));
 		tcol_sample.textProperty().bind(I18N.createStringBinding("kit_confirm.col.sample"));
 		tcol_wells.textProperty().bind(I18N.createStringBinding("kit_confirm.col.wells"));
-		tcol_options.textProperty().bind(I18N.createStringBinding("kit_confirm.col.kit_lot_number"));
+		//#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
+		kitNameCol.textProperty().bind(I18N.createStringBinding("kit_confirm.col.kit_name"));
+		lotNumberCol.textProperty().bind(I18N.createStringBinding("kit_confirm.col.lot_number"));
 		//#364 - v6/v7 coexistence
-		versionTableColumn.textProperty().bind(I18N.createStringBinding("kit_confirm.col.version")); 
+		//versionTableColumn.textProperty().bind(I18N.createStringBinding("kit_confirm.col.version")); 
 		btn_confirm.textProperty().bind(I18N.createStringBinding("kit_confirm.confirm_btn"));
-		btn_cancel.textProperty().bind(I18N.createStringBinding("kit_confirm.cancel_btn"));		
+		btn_cancel.textProperty().bind(I18N.createStringBinding("kit_confirm.cancel_btn"));
+		//#515 - [CR20190417-1.6.5] Add an "Import Enc file" button
+		importBtn.textProperty().bind(I18N.createStringBinding("kit_confirm.import_btn"));
 	}
 
 	public PublishSubject<Boolean> getResultSubject() {
@@ -157,13 +177,65 @@ public class KitEncConfirmController implements IChildWindowContent {
 		.subscribe();
 	}
 
+
+	private void registerAction_importBtn() {
+		ServerManager server = UICoordinator.getInstance().getServerManager();
+		
+    	JavaFxObservable.actionEventsOf(importBtn)
+    	.observeOn(JavaFxScheduler.platform())
+    	.map(ae->DialogUtil.openFileChooser(
+    			I18N.get("filedialog.title.import_enc"), //#393: 多國語言修正
+    			"*.enc", 
+    			"Import files (*.enc)"))
+    	.filter(optional->optional.isPresent())
+    	.map(optional->optional.get())
+    	.observeOn(Schedulers.io())
+    	.doOnNext(file->{
+    		KitEnc item = KitEncDecoder.decode(file);
+			String id = server.createKitENC(item);
+			InputStream is = new FileInputStream(file);
+			server.uploadKitEnc(id, is);
+			is.close();			
+    	})
+    	// reload
+    	.map(file->server.checkKitAssayExisted(this.assayId))     	
+    	.observeOn(JavaFxScheduler.platform())
+    	.doOnError(ex->DeXipherUtil.logAndShowErrorDialog(logger, "failed to import kit enc file", ex))
+    	.retry()
+		.subscribe(map->{
+			this.load(this.assayId, this.type, map);
+		});
+	}
+	
 	private void init_tbl_kit() {
 		tcol_sample.setCellValueFactory(v->v.getValue().nameProperty());
 		tcol_wells.setCellValueFactory(v->v.getValue().wellsProperty());
-		tcol_options.setCellValueFactory(v->v.getValue().indexProperty().asObject()); // value
-		tcol_options.setCellFactory(c->new LotNumbersValueCell()); // how to render
-		versionTableColumn.setCellValueFactory(v->v.getValue().versionProperty()); //#364 - v6/v7 coexistence
+		
+		//#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
+		kitNameCol.setCellValueFactory(v->v.getValue().indexProperty().asObject()); // value
+		kitNameCol.setCellFactory(c->new LotNumbersValueCell(this)); // how to render
+		//#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
+		lotNumberCol.setCellValueFactory(v->v.getValue().lotNumberProperty());
+
+		//versionTableColumn.setCellValueFactory(v->v.getValue().versionProperty()); //#364 - v6/v7 coexistence
+		
 		tbl_kit.setItems(kitEncTableData);
+	}
+	
+	public void checkUserSelection() {
+		
+		boolean ready = true;
+		for (int i=0; i<kitEncTableData.size(); i++) {
+			KitEncChoiceItem item = kitEncTableData.get(i);
+			if (item.getOptions().size()<2) continue;
+			if (item.indexProperty().get()<0) {
+				ready = false;	
+				break;
+			}
+		}
+				
+		this.btn_confirm.setDisable(!ready);
+		
 	}
 		
 	public void load(String assayId, EAnalyzerType type, Map<Integer,KitEncCandidate> kitConfirmData) {
@@ -174,6 +246,8 @@ public class KitEncConfirmController implements IChildWindowContent {
 		logger.debug("keys:{}", kitConfirmData.keySet());
 		logger.debug("values: {}", kitConfirmData.values());
 		
+		kitEncTableData.clear();
+		
 		kitConfirmData.values().forEach(item->{
 			//logger.debug("mapItem: {}", item);
 			KitEncChoiceItem kitEncItem = new KitEncChoiceItem();
@@ -181,29 +255,43 @@ public class KitEncConfirmController implements IChildWindowContent {
 			kitEncTableData.add(kitEncItem);
 			logger.debug("KitEncChoiceItem:{}", kitEncItem);
 		});		
+		
+		kitEncTableData.sort((a, b)->{
+			int ret = KitEncChoiceItem.compare(a, b);
+			return ret;
+		});
+		
+		checkUserSelection();		
 	}
 	
 	class LotNumbersValueCell extends TableCell<KitEncChoiceItem, Integer> {
+		private KitEncConfirmController controller;
 		
 		private final ChoiceBox<String> cbList = new ChoiceBox<>();
 		{
 			cbList.setMaxWidth(Double.MAX_VALUE);
+			cbList.setMaxHeight(Double.MAX_VALUE);
 			
 			JavaFxObservable.valuesOf(cbList.valueProperty())
-			.doOnComplete(()->{
-				System.out.println("!!!!!completed");
-			})
-			.doOnDispose(()->{
-				System.out.println("!!!!disposed");
-			})
-			.subscribe(item->{
-				KitEncChoiceItem kitItem = (KitEncChoiceItem)this.getTableRow().getItem();
-				kitItem.indexProperty().set(cbList.getSelectionModel().getSelectedIndex());
+			.doOnComplete(()->{})
+			.doOnDispose(()->{})
+			.subscribe(e->{				
+				int idx = cbList.getSelectionModel().getSelectedIndex();
+				if (idx>=0) {
+					KitEncChoiceItem kitItem = (KitEncChoiceItem)this.getTableRow().getItem();
+					kitItem.indexProperty().set(idx);
+					//#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
+					KitEnc enc = kitItem.getKitEncList(idx);
+					kitItem.lotNumberProperty().set(enc.getLotNumber());
+				}
+				controller.checkUserSelection();
 			});			
 		}
 		
-		public LotNumbersValueCell() {
+		public LotNumbersValueCell(KitEncConfirmController controller) {
 			super();
+			this.controller = controller;
+			InputHelper.addInputCheckStyle(cbList);
 		}
 		
 	    @Override
@@ -211,7 +299,9 @@ public class KitEncConfirmController implements IChildWindowContent {
 	        super.updateItem(idx, empty);
 
 	        KitEncChoiceItem kitItem = (KitEncChoiceItem)this.getTableRow().getItem();
-
+	        
+	        InputHelper.showInputCheckErrorStyle(cbList, false);
+	        
 	        if (empty || idx == null || kitItem==null) {
 	            setGraphic(null);
 	        } else {	        	
@@ -231,7 +321,8 @@ public class KitEncConfirmController implements IChildWindowContent {
 	        		cbList.getItems().addAll(options);
 	        		cbList.getSelectionModel().select(idx);
 	        		setText(null);
-		            setGraphic(cbList);
+		            setGraphic(cbList);		
+		            InputHelper.showInputCheckErrorStyle(cbList, (idx<0));
 		            break;
 	        	}
 	        }
@@ -300,11 +391,11 @@ public class KitEncConfirmController implements IChildWindowContent {
 	//====================================================	
 	private Workspace workspace;
         
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-		
-	}
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//		
+//	}
 
 	@Override
 	public Node getContentNode() {
@@ -312,8 +403,8 @@ public class KitEncConfirmController implements IChildWindowContent {
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
 		
 	}
 

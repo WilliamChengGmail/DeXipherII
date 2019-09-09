@@ -46,7 +46,7 @@ public class CalibrationEncDecode {
 			// set enc information
 			enc_output.setId(UUID.randomUUID().toString());
 			enc_output.setKitId(node.valueOf( "Kit_ID" ));
-			enc_output.setLotNumber(node.valueOf( "Protocol_Name" )); //#383: [CR20190104-7#5] Calibration Workspace 介面欄位調整
+			enc_output.setLotNumber(node.valueOf( "Protocol_Name" )); //#383: [CR20190104-7#5] 改成抓取ENC中CAL的資料
 			enc_output.setLotId1(Integer.parseInt(node.valueOf( "Lot_ID_1" )));
 			enc_output.setLotId2(Integer.parseInt(node.valueOf( "Lot_ID_2" )));
 			enc_output.setExpirationDate(node.valueOf( "Expiration_Date" ).replace("T", " "));

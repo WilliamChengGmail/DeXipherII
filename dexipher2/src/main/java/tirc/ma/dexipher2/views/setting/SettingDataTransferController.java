@@ -141,8 +141,8 @@ public class SettingDataTransferController  extends WorkspaceController{
     	cb_type.setValue(typeList[0]);
     	
     	//
-    	initialUserBox();
-    	initialGroupBox();
+    	//initialUserBox();
+    	//initialGroupBox();
 
     	//
     	registTypeCombobox();

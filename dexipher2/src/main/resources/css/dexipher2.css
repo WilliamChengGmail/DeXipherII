@@ -1,49 +1,24 @@
-
-@font-face {
-    src: url("../fonts/Roboto-Regular.ttf");
-}
-@font-face {
-    src: url("../fonts/Roboto-Bold.ttf");
-}
-@font-face {
-    src: url("../fonts/RobotoMono-Regular.ttf");
-}
-@font-face {
-    src: url("../fonts/RobotoMono-Bold.ttf");
-}
-
 .root{	  	
-	-fx-font-family: "Roboto";
-	-fx-font-smoothing-type: gray;
-    -fx-background: rgb(255, 255, 255);     
+	-fx-font-family: "Arial";
+	-fx-font-size: 13.0;
+
+    -fx-background: WHITE;
     
-	-d2-color-green-a1:  #6FCDB2;
-	-d2-color-green-a2:  #9CD6C8;
-	-d2-color-green-c4:  #00B08D;
+    -d2-theme-main-color:      #0082CB;
+    -d2-theme-secondary-color: #00B08D;
+	-d2-theme-third-color:     #757575;
 	
-	-d2-color-blue-a0:   #0082CB;
-	-d2-color-blue-b0:   #64B5E2;	
-	-d2-color-blue-b1:   #B4D8EE;	
-	-d2-color-blue-b2:   #D2E8F5;
-	-d2-color-blue-c5:   #005BCB;
-	-d2-color-dark-blue: #2A3457;
-	
-	-d2-color-gray-d0:   #58595B;	
-	-d2-color-gray-d1:   #757575;	
-	-d2-color-gray-d2:   #979797;	
-	-d2-color-gray-d3:   #D7D7D7;	
-	-d2-color-gray-d4:   #D8D8D8;	
-	-d2-color-gray-d5:   #E5E5E5;
-	
-	-d2-color-pink-c0:   #EE3D7F;
-	-d2-color-red-c1:    #E74D3D;
-	-d2-color-orange-c2: #FF6C36;
-	-d2-color-orange-c3: #F49C15;
-	 
-	-d2-color-white: #FFFFFF;
-	
-	-fx-font-size: 13;
-		
+    -d2-theme-header-color:	   derive(-d2-theme-third-color, 98%);
+    -d2-theme-mainmenu-selected-color: derive(-d2-theme-secondary-color, 50%);
+    
+    -d2-theme-well-count-color:  #E74D3D;
+    -d2-theme-close-hover-color:  #E74D3D;
+    
+    -d2-theme-input-check-color: lightcoral;
+    -d2-theme-child-assay-color: wheat;
+    -d2-theme-picode-keyword-color: derive(-d2-theme-main-color, 90%);
+    -d2-theme-assay-status-icon-color: #7cb342;	
+    
 }
 
 
@@ -55,236 +30,63 @@
  #login-bg {
 	-fx-background-image: url("../images/login/login_bg.png");
 	-fx-background-size:  stretch;
-    -fx-border-color: -d2-color-green-a1;	
+    -fx-border-color: -d2-theme-secondary-color;
 }
 
 .server-combobox {
-	-fx-background-color: -d2-color-white;
-	-fx-background-insets: 0;
-	-fx-border-color: -d2-color-green-a2;
-	-fx-font-size: 15;
-	-fx-text-fill: -d2-color-gray-d0;	
+	-fx-background-color: WHITE;
+	-fx-background-insets: 0.0;
+	-fx-border-color: -d2-theme-secondary-color; 
+	-fx-font-size: 15.0;
 }
 .server-combobox:focused {
-   -fx-border-color:-d2-color-green-c4;
+   -fx-border-color:  -d2-theme-secondary-color;
 }
 .server-combobox:editable .text-field {
-	-fx-text-fill: -d2-color-gray-d0;
-	-fx-background-color: -d2-color-white;
+	-fx-background-color: WHITE;
 }
 .server-combobox:editable .arrow-button {
-	-fx-background-color: -d2-color-white;
+	-fx-background-color: WHITE;
 }
 
 .login-text-field {
-	-fx-background-color: -d2-color-white; 
-	-fx-border-color: -d2-color-green-a2;
-	-fx-font-size: 15;
-	-fx-text-fill: -d2-color-gray-d0;
+	-fx-background-color: WHITE; 
+	-fx-border-color: -d2-theme-secondary-color; 
+	-fx-font-size: 15.0;
 }
 
 .login-text-field:focused {
-   -fx-border-color:-d2-color-green-c4;
+   -fx-border-color:  -d2-theme-secondary-color;
 }
 
 .login-button {
-	-fx-background-color: -d2-color-blue-a0; 
-    -fx-text-fill: white;
-    -fx-font-size: 15;
+	-fx-background-color:  -d2-theme-main-color; 
+    -fx-text-fill: WHITE;
+    -fx-font-size: 15.0;
 }
 .login-button:hover {
-	-fx-background-color: derive( -d2-color-blue-a0, 20%);
+	-fx-background-color: derive(-d2-theme-main-color, 20.0%);
 }
 
 /*******************************************************************************
- *                                                                             *
+ *                                                                             
  * Table (Default Style)							                       				   *
- *                                                                             *
+ *                                                                             
  ******************************************************************************/
-.table-view .filler,
-.table-view .column-header {
-	-fx-background-color: -d2-color-dark-blue;	 
-	
-	-fx-border-color: -d2-color-white; 	
-	-fx-border-width:  0 1 0 0;
-}
-
-.table-view .column-header .label, 
-.table-view .filler .label, 
-.table-view .column-drag-header .label {
-	-fx-text-fill: -d2-color-white;
-	-fx-font-weight: NORMAL;
-}
-
 .table-view .table-row-cell .table-cell {
-	-fx-alignment: CENTER_LEFT;	
+	/*-fx-alignment: CENTER_LEFT;*/	
 }
-
 .table-view .table-row-cell {
-	-fx-cell-size: 27pt;
+	-fx-cell-size: 30.0px;
 }
-
-.table-view .column-header .arrow {  
-   -fx-mark-color:  -d2-color-white ;  
-}  
-/*
-.table-view  {
-	-fx-background-color: -d2-color-green-a1, -d2-color-gray-d5;
-}
-
-.table-view:focused {
-	-fx-background-insets: -1, 1;
-	-fx-background-radius: 0;
-}
-
-.table-view .filler,
-.table-view .column-header {
-
-	-fx-background-color: -d2-color-blue-b0;
-	
-	-fx-border-color: -d2-color-white; 	
-	-fx-border-width:  0 1 1 0;
-	 
-}
-
-.table-view .column-header-background .table-column:last-visible {	
-	-fx-border-width:  0 0 1 0;
-}
-
-
-
-.table-view .column-header .label, 
-.table-view .filler .label, 
-.table-view .column-drag-header .label
-{
-	-fx-alignment: CENTER_LEFT;
-    -fx-padding: 0 0 0 5;
-	-fx-text-fill: -d2-color-white;
-}
-
-.table-view .table-row-cell, 
-.table-view .tree-table-row-cell {
-	-fx-background-color: transparent;
-		
-}
-
-.table-view .table-row-cell .table-cell {
-	-fx-border-color: -d2-color-white; 	
-	-fx-border-width:  0 1 1 0;
-
-	-fx-alignment: CENTER_LEFT;	
-	-fx-padding: 0 0 0 5;
-	-fx-text-fill: -d2-color-blue-a0;
-}
-
-.table-view .table-row-cell .table-cell:last-visible {
-	-fx-border-width:  0 0 1 0;
-}
-
-.table-view .table-row-cell:selected .table-cell {
-	-fx-background-color:  -d2-color-blue-b1;	
-}
-
-.table-view .table-row-cell:empty .table-cell{
-	-fx-border-width: 0;
-}
-
-.table-view .scroll-bar > .decrement-button {
-	-fx-pref-width: 20;
-	-fx-pref-height: 20;
-}
-
-.table-view .scroll-bar > .increment-button {
-	-fx-pref-width: 20;
-	-fx-pref-height: 20;
-}
-
-.table-view .scroll-bar > .thumb {
-	-fx-background-color: -d2-color-blue-b0;
-}
-
-.table-view .table-row-cell:bg-color-1{
-    -fx-background-color: -d2-color-green-a1;
-}
-
-.table-view .table-row-cell:bg-color-1 .table-cell{
-	-fx-text-fill: -d2-color-white;
-}
-*/
 .table-view .input-check:invalid-value {
-	-fx-background-color: -d2-color-red-c1 !important;
-	-fx-background-insets: 1;
-	-fx-text-fill: white !important;	
+	-fx-background-color: -d2-theme-input-check-color !important;
+	-fx-background-insets: 1.0;
+	-fx-text-fill: WHITE !important;	
 }
 
-/*******************************************************************************
- *                                                                             *
- * Table (Style 1)							                       				   *
- *                                                                             *
- ******************************************************************************/
-.table-view-s1  {
-	-fx-background-color: -d2-color-gray-d3, -d2-color-white;
-}
-
-.table-view-s1:focused {	
-	-fx-background-insets: -1, 1;
-	-fx-background-radius: 0;
-}
-
-.table-view-s1 .filler,
-.table-view-s1 .column-header {
-	
-	/*-fx-size: 27;*/
-	
-	-fx-background-color: -d2-color-blue-b0;
-	
-	-fx-border-color: -d2-color-gray-d3;
-	-fx-border-width: 0 1 1 0;
- 		
-}
-
-.table-view-s1 .column-header-background .table-column:last-visible {
-	-fx-border-width:  0 0 1 0;
-}
-
-.table-view-s1 .column-header .label, 
-.table-view-s1 .filler .label, 
-.table-view-s1 .column-drag-header .label
-{
-	-fx-alignment: CENTER_LEFT;
-    -fx-padding: 0 0 0 5;
-	-fx-text-fill: -d2-color-white;
-
-}
-
-.table-view-s1 .table-row-cell, 
-.table-view-s1 .tree-table-row-cell {
-	-fx-cell-size: 27pt;
-	-fx-background-color: transparent;
-	
-}
-
-.table-view-s1 .table-row-cell .table-cell {
-	
-	-fx-border-color: -d2-color-gray-d3; 	
-	-fx-border-width:  0 1 1 0;
- 	
-	-fx-alignment: CENTER_LEFT;	
-	-fx-padding: 0 0 0 5;
-	-fx-text-fill: -d2-color-blue-a0;
-	-fx-font-family: "Roboto Mono";
-}
-
-.table-view-s1 .table-row-cell .table-cell:last-visible {
-	-fx-border-width:  0 0 1 0;
-}
-
-.table-view-s1 .table-row-cell:selected .table-cell {
-	-fx-background-color:  -d2-color-blue-b1;	
-}
-
-.table-view-s1 .table-row-cell:empty .table-cell{
-	-fx-border-width: 0;
+.sample-desc-table .table-column {
+	-fx-alignment: CENTER;
 }
 
 
@@ -297,74 +99,30 @@
 .spreadsheet-cell.title-cell:filled:selected ,
 .spreadsheet-cell.title-cell:filled:focused:selected,
 .spreadsheet-cell.title-cell:filled:focused:selected:hover {
-    -fx-background-color: -d2-color-blue-a0;
+    -fx-background-color:  -d2-theme-main-color;
 }
 .spreadsheet-cell.title-cell:hover {
-    -fx-background-color: -d2-color-blue-a0; 
+    -fx-background-color:  -d2-theme-main-color; 
 }
 
 .spreadsheet-cell.title-cell{
-    -fx-background-color: -d2-color-blue-a0 ;
+    -fx-background-color:  -d2-theme-main-color;
     -fx-text-fill: WHITE;
     -fx-font-weight: BOLD;
     -fx-alignment: CENTER;	
 }
 
 .spreadsheet-cell {
-	-fx-border-color: -d2-color-gray-d3;
-	-fx-border-width: 0 1 1 0;
+	-fx-border-color: -d2-theme-third-color;
+	-fx-border-width: 0.0 1.0 1.0 0.0;
 	-fx-alignment: CENTER_LEFT;	
-	-fx-padding: 0 0 0 5;
+	-fx-padding: 0.0 0.0 0.0 5.0;
 }
-
+ 
 .spreadsheet-cell.error{
-	-fx-background-color: lightcoral;
+	-fx-background-color: -d2-theme-input-check-color;
 
 }
-
-/*******************************************************************************
- *                                                                             *
- * Text, Text field & Text area                                                *
- *                                                                             *
- ******************************************************************************/
-/*
-.text {
-	-fx-font-smoothing-type: gray;
-}
-
-.text-area, .text-field {
-	-fx-background-color: transparent;
-	-fx-background-radius: 2.0;
-	-fx-padding: 0.5em 0.5em 0.5em 0.1em;
-	-fx-border-color: -swatch-grey;
-	-fx-border-width: 0 0 2 0;
-	-fx-prompt-text-fill: derive(-dark, 50.0%);
-	-fx-highlight-fill: rgb(94.0, 203.0, 234.0);
-}
-
-.text-area .text, .text-field>*>.text {
-	-fx-effect: null;
-	-fx-fill: -dark;
-}
-
-.text-area {
-	-fx-padding: 0.15em;
-}
-
-.text-area .content {
-	-fx-padding: 0.7em;
-	-fx-border-width: 0.0;
-	-fx-background-color: transparent;
-}
-
-.text-area:focused  .content {
-	-fx-background-color: transparent;
-}
-
-.text-area:focused, .text-field:focused {
-	-fx-border-color: -swatch-500;
-}
- */
 
 /*******************************************************************************
  *                                                                             *
@@ -372,19 +130,17 @@
  *                                                                             *
  ******************************************************************************/
 .header {   
-	-fx-background-color: -d2-color-gray-d5;  
+	-fx-background-color: -d2-theme-header-color;
 }
 .header-title {
-	/*-fx-font-family: "Roboto";*/
 	-fx-font-weight: BOLD;
-	-fx-font-size: 22;
-	-fx-text-fill: -d2-color-blue-a0; /*5rgb(0, 130, 203);*/ 	
+	-fx-font-size: 22.0;
+	-fx-text-fill:  -d2-theme-main-color;
 }
 .header-user {
-	/*-fx-font-family: "Roboto";*/
 	-fx-font-weight: BOLD;
-	-fx-font-size: 18;
-	-fx-text-fill: -d2-color-blue-a0; 
+	-fx-font-size: 18.0;
+	-fx-text-fill:  -d2-theme-main-color; 
 }
 
 /*******************************************************************************
@@ -393,13 +149,13 @@
  *                                                                             *
  ******************************************************************************/
 .logout-button{
-	/*-fx-font-family: "Roboto";*/	
-	-fx-font-size:  15;
-	-fx-border-color: -d2-color-green-c4;
-	-fx-text-fill: -d2-color-green-c4;
+	-fx-font-size:  15.0;
+	-fx-font-weight: BOLD;
+	-fx-border-color:  -d2-theme-secondary-color; 
+	-fx-text-fill:  -d2-theme-secondary-color;
 }
 .logout-button:hover {
-	-fx-background-color: derive(-d2-color-gray-d5, 20%) 
+	-fx-background-color: -d2-theme-header-color;
 }
 
 /*******************************************************************************
@@ -408,38 +164,8 @@
  *                                                                             *
  ******************************************************************************/
 .footer {
-	-fx-background-color: -d2-color-gray-d5;  
+	-fx-background-color: -d2-theme-header-color;  
 }
-
-
-/*******************************************************************************
- *                                                                             *
- * ProgressBar                                                                 *
- *                                                                             *
- ******************************************************************************/
-/*
-.progress-bar>.track {
-	-fx-background-color: -d2-color-white;
-	-fx-background-radius: 2.0;
-	-fx-padding: 0.0;
-}
-
-.progress-bar>.bar {
-	-fx-background-color: -d2-color-orange-c2;
-	-fx-background-radius: 2.0;
-	-fx-background-insets: 0.0;
-	-fx-border-width: 0.0;
-	-fx-effect: null;
-}
-
-.progress-bar:indeterminate>.bar {
-	-fx-background-color: derive(-d2-color-orange-c2, 50.0%);
-	-fx-background-radius: 2.0;
-	-fx-background-insets: 0.0;
-	-fx-border-width: 0.0;
-	-fx-effect: null;
-}
- */
 
 
 /*******************************************************************************
@@ -448,17 +174,16 @@
  *                                                                             *
  ******************************************************************************/
 .basic-button {
-	/*-fx-font-size:  10pt;*/
-	-fx-background-color: -d2-color-blue-a0; 
-    -fx-text-fill: -d2-color-white;
+	-fx-background-color:  -d2-theme-main-color; 
+    -fx-text-fill: WHITE;
     -fx-font-weight: BOLD;
 }
 .basic-button > .jfx-svg-glyph {
-	-jfx-size: 10;
+	-jfx-size: 10.0;
 	-fx-background-color: WHITE;
 }
 .basic-button:hover {
-	-fx-background-color: derive(-d2-color-blue-a0, 20%) 
+	-fx-background-color: derive( -d2-theme-main-color, 20.0%) 
 }
 
 
@@ -468,16 +193,16 @@
  *                                                                             *
  ******************************************************************************/
 .menu-tab-pane  {
-  -fx-tab-min-height:40;
-  -fx-tab-max-height:40;
+  -fx-tab-min-height:40.0;
+  -fx-tab-max-height:40.0;
   
-  -fx-tab-min-width:120;
+  -fx-tab-min-width:120.0;
   
-  background-color: -d2-color-blue-a0;
-  tab-default-color: -d2-color-blue-a0;
-  text-default-color: -d2-color-white;
-  tab-selected-color: -d2-color-green-a1;
-  text-selected-color: -d2-color-blue-a0;
+  background-color:  -d2-theme-main-color;
+  tab-default-color:  -d2-theme-main-color;
+  text-default-color: WHITE;
+  tab-selected-color:  -d2-theme-mainmenu-selected-color;  
+  text-selected-color:  -d2-theme-main-color;
   
   
  }
@@ -491,14 +216,14 @@
 }
  
 .menu-tab-pane .tab-selected-line {
-    /*-fx-background-color: -d2-color-blue-a0;*/
-    -fx-pref-height: 2;
+    /*-fx-background-color:  -d2-theme-main-color;*/
+    -fx-pref-height: 2.0;
 }
 
 .menu-tab-pane .menu-tab-null {
 	visibility: false;
-	-fx-min-width:0;
-  	-fx-max-width:0;
+	-fx-min-width:0.0;
+  	-fx-max-width:0.0;
 }
 
 .menu-tab-pane .menu-tab {
@@ -507,9 +232,9 @@
 }
 .menu-tab-pane .menu-tab .tab-label { 
     -fx-font-weight: BOLD;
-	-fx-font-size: 16;
+	-fx-font-size: 16.0;
     -fx-text-fill: text-default-color;
-    -fx-graphic-text-gap: 10;
+    -fx-graphic-text-gap: 10.0;
 }
 .menu-tab-pane .menu-tab:selected {
     -fx-background-color: tab-selected-color;
@@ -520,10 +245,10 @@
 }
 
 .menu-button-pane {
-	-fx-max-width: 100;
-	-fx-max-height: 40;
-	-fx-padding: 0 5 0 0;
-	-fx-spacing: 2;	
+	-fx-max-width: 100.0;
+	-fx-max-height: 40.0;
+	-fx-padding: 0.0 5.0 0.0 0.0;
+	-fx-spacing: 2.0;	
 }
 /******************************************************************************
  *                                                                             
@@ -531,37 +256,37 @@
  *                                                                             
  ******************************************************************************/
  .custom-tab-pane {
-  -fx-tab-min-width: 90; 	
+  -fx-tab-min-width: 90.0; 	
  }
  
  .custom-tab-pane > .tab-header-area > .tab-header-background {
-  -fx-background-color:white;
-  -fx-border-color: lightgray;
-  -fx-border-width: 0 0 1 0;
+  -fx-background-color: WHITE;
+  -fx-border-color: -d2-theme-header-color;
+  -fx-border-width: 0.0 0.0 1.0 0.0;
 }
 
 .custom-tab-pane .tab{
-    -fx-background-insets: 0 1 0 1,0,0;
-    -fx-background-color: #e6e6e6;
+    -fx-background-insets: 0.0 1.0 0.0 1.0,0.0,0.0;
+    -fx-background-color: -d2-theme-header-color
 }
 
 .custom-tab-pane .tab .tab-label{
-	-fx-text-fill: -d2-color-blue-a0;
+	-fx-text-fill:  -d2-theme-main-color;
 } 
 
 .custom-tab-pane .tab:selected {
-    -fx-background-insets: 0 1 0 1,0,0;
-    -fx-background-color: -d2-color-blue-a0;
+    -fx-background-insets: 0.0 1.0 0.0 1.0,0.0,0.0;
+    -fx-background-color:  -d2-theme-main-color;
 }
  
 .custom-tab-pane .tab:selected .tab-label{
 	-fx-font-weight: BOLD;
-	-fx-text-fill: -d2-color-white;
+	-fx-text-fill: WHITE;
 } 
 
 .custom-tab-pane .custom-content {
-	-fx-border-color: lightgray;
-	-fx-border-width: 0 1 1 1;
+	-fx-border-color: -d2-theme-header-color;
+	-fx-border-width: 0.0 1.0 1.0 1.0;
 } 
 
 /******************************************************************************
@@ -577,25 +302,22 @@
 
 .child-window .title-pane .label {
 	-fx-font-weight: BOLD;
-	-fx-text-fill: -d2-color-blue-a0;
+	-fx-text-fill:  -d2-theme-main-color;
 }
 
 .child-window .title-pane {
-	-fx-border-color: -d2-color-green-c4;
-	-fx-border-width: 0 0 1 0;	
+	-fx-border-color:  -d2-theme-secondary-color; 
+	-fx-border-width: 0.0 0.0 1.0 0.0;	
 }
 
 .child-window .shadow-pane {
-	-fx-background-color: rgba(0,0,0,0.2);
+	-fx-background-color: rgba(0.0,0.0,0.0,0.2);
 } 
 
 .child-window .main-pane {
-	-fx-background-color: -d2-color-white;
-	/*-fx-background-radius: 2;*/ 
-	-fx-border-color:  -d2-color-green-c4;
-	-fx-border-width: 1;
-	/*-fx-border-radius: 2;*/
-	/*-fx-effect: dropshadow(gaussian, black, 20, 0, 0, 0);*/
+	-fx-background-color: WHITE;
+	-fx-border-color:   -d2-theme-secondary-color;
+	-fx-border-width: 1.0;
 
 }
 
@@ -608,32 +330,53 @@
 	-fx-background-color: transparent;
 }
 .close-button .jfx-svg-glyph {
-	-fx-background-color: -d2-color-blue-a0;
-	-jfx-size: 12;
+	-fx-background-color:  -d2-theme-main-color;
+	-jfx-size: 12.0;
 }
 .close-button .jfx-rippler {
-	-jfx-rippler-fill: -d2-color-white ;
+	-jfx-rippler-fill: WHITE ;
 }
 
 .close-button:hover{
-	-fx-background-color: -d2-color-red-c1; 	
+	-fx-background-color: -d2-theme-close-hover-color; 	
 }
 .close-button:hover .jfx-svg-glyph {
-	-fx-background-color: -d2-color-white;
+	-fx-background-color: WHITE;
 }
 
- 
+/*******************************************************************************
+ *                                                                             *
+ * info Button                                                                  *
+ *                                                                             *
+ ******************************************************************************/
+.info-button {
+	-fx-background-color: transparent;
+}
+.info-button .jfx-svg-glyph {
+	-fx-background-color:  -d2-theme-main-color;
+	-jfx-size: 14.0;
+}
+.info-button .jfx-rippler {
+	-jfx-rippler-fill: WHITE ;
+}
+
+.info-button:hover{
+	-fx-background-color:   -d2-theme-main-color; 	
+}
+.info-button:hover .jfx-svg-glyph {
+	-fx-background-color: WHITE;
+} 
+
 /*******************************************************************************
  *                                                                             *
  * Plate UI                                                   *
  *                                                                             *
  ******************************************************************************/
  .plate {
-	-fx-background-color: -d2-color-white;
- 	-fx-border-color: -d2-color-green-c4;	
+	-fx-background-color: WHITE;
+ 	-fx-border-color:  -d2-theme-secondary-color;
  }
  
-
 /*******************************************************************************
  *                                                                             *
  * Well Count Label
@@ -641,23 +384,22 @@
  ******************************************************************************/
 .well-count-label {
 
-    -fx-pref-width: 25px;
-    -fx-pref-height: 25px;
+    -fx-pref-width: 25.0px;
+    -fx-pref-height: 25.0px;
     
-    -fx-background-color: -d2-color-red-c1;    
-    -fx-background-radius: 25px;
+    -fx-background-color: -d2-theme-well-count-color;    
+    -fx-background-radius: 25.0px;
     
-    -fx-border-color: -d2-color-white;
-    -fx-border-radius: 25px;
-    -fx-border-width: 2px;
+    -fx-border-color: WHITE;
+    -fx-border-radius: 25.0px;
+    -fx-border-width: 2.0px;
     
-    -fx-text-fill: -d2-color-white !important;
+    -fx-text-fill: WHITE !important;
 	-fx-font-weight: BOLD;
-	-fx-font-size: 9;
+	-fx-font-size: 9.0;
 	-fx-alignment: center;
 	
 }
-
 
 /*******************************************************************************
  *                                                                             *
@@ -671,28 +413,6 @@
 	-fx-shape: "";
 }
 
-/*******************************************************************************
- *                                                                             *
- * titled pane
- *                                                                             *
- ******************************************************************************/
-.titled-pane > .title 
-{
-    -fx-background-color: -d2-color-white, -d2-color-dark-blue;
-    -fx-background-insets: 0, 1 0 0 0;
-    -fx-background-radius: 0 0 0 0;
-
-	-fx-alignment: center;
-
-}
-.titled-pane > .title > .text {
-	-fx-fill: -d2-color-white;
-} 
-
-.titled-pane > .title > .arrow-button .arrow {
-	-fx-background-color: -d2-color-white;
-}
-
  
  /*******************************************************************************
  *                                                                             *
@@ -700,8 +420,8 @@
  *                                                                             *
  ******************************************************************************/
  .popup-dialog {
- 	 -fx-background-color: -d2-color-white;
- 	 -fx-border-color:  -d2-color-gray-d3;
+ 	 -fx-background-color: WHITE;
+ 	 -fx-border-color:  -d2-theme-third-color; 
  }
  
  /******************************************************************************
@@ -711,28 +431,23 @@
  ******************************************************************************/
  .title-border {
  	-fx-content-display: top; 
-
-    -fx-background-color: -d2-color-white;
-     
-    -fx-border-insets: 10 0 5 0; 
-    /*-fx-border-radius: 2;*/
-	-fx-border-color: -d2-color-green-c4;
-    -fx-border-width: 1; 
+    -fx-background-color: WHITE;     
+    -fx-border-insets: 10.0 0.0 5.0 0.0; 
+	-fx-border-color:  -d2-theme-secondary-color; 
+    -fx-border-width: 1.0; 
 
  }
  
  .title-border-title {
- 	-fx-padding: 0 2 0 2;
- 	-fx-background-color: -d2-color-white; 
-    -fx-translate-x: 5; 
-    -fx-translate-y: -10;
-    -fx-text-fill:  -d2-color-gray-d0; 
-    /*-fx-font-size: 13; */
-
+ 	-fx-padding: 0.0 2.0 0.0 2.0;
+ 	-fx-background-color: WHITE; 
+    -fx-translate-x: 5.0; 
+    -fx-translate-y: -10.0;
+    -fx-text-fill:  -d2-theme-third-color; 
  }
  
  .title-border-content {
- 	-fx-padding: 10;
+ 	-fx-padding: 10.0;
  }
  
 
@@ -743,10 +458,10 @@
  *                                                                             *
  ******************************************************************************/
 .input-check:invalid-value {
-	-fx-background-color: lightcoral;
-	-fx-background-insets: 1;
+	-fx-background-color: -d2-theme-input-check-color;
+	-fx-background-insets: 1.0;
 	-fx-text-fill: white;	
-    -fx-background-radius: 2;
+    -fx-background-radius: 2.0;
 }
 
 
@@ -757,14 +472,14 @@
  *                                                                             *
  ******************************************************************************/
 .combo-box-input-check:invalid-value{
-	-fx-background-color: lightcoral;
-    -fx-background-radius: 2;
+	-fx-background-color: -d2-theme-input-check-color;
+    -fx-background-radius: 2.0;
     -fx-text-fill: white;
 }
 
 .combo-box-input-check:invalid-value .text-field{
-	-fx-background-color: lightcoral;
-    -fx-background-radius: 2;
+	-fx-background-color: -d2-theme-input-check-color;
+    -fx-background-radius: 2.0;
     -fx-text-fill: white;
 }
  
@@ -774,12 +489,12 @@
  *                                                                             *
  ******************************************************************************/
  .info-title-vertical {
- 	-fx-padding: 0 0 0 2;
- 	-fx-text-fill: -d2-color-gray-d0;
+ 	-fx-padding: 0.0 0.0 0.0 2.0;
+ 	-fx-text-fill: -d2-theme-third-color;
  }
  
   .info-title {
- 	-fx-text-fill: -d2-color-gray-d0;
+ 	-fx-text-fill: -d2-theme-third-color;
  }
  
  /****************************************************************************** 
@@ -787,83 +502,66 @@
  *  Plate Tool Bar
  * 
  *****************************************************************************/
-
 .platebar-toggle-node {
-	-jfx-toggle-color: -d2-color-blue-a0;
-	-fx-text-fill: gray;
+	-jfx-toggle-color:  -d2-theme-main-color;
+	-fx-text-fill: -d2-theme-third-color; 
 	-fx-font-weight: BOLD;
 }
 
 .platebar-toggle-node:selected  {
-	-fx-text-fill: -d2-color-white;
+	-fx-text-fill: WHITE;
 }
 
 
-
-/**********************
-.text-field {
-	-fx-background-color: -d2-color-blue-a0, white;
-	-fx-background-radius:0;
+ /****************************************************************************** 
+ *
+ *  Preview Popup 
+ * 
+ *****************************************************************************/
+.preview-btn .jfx-svg-glyph {
+ 	-fx-background-color:  -d2-theme-main-color;
 }
-
-
-.combo-box {
-	-fx-background-color: white,-d2-color-blue-a0;
-	-fx-background-radius:0;
-	
-}
-
-.combo-box:focused {
-	-fx-background-color: -d2-color-blue-a0;	
-}
-
-.combo-box .list-cell:selected .text {
-	-fx-fill: white;
-}
-
-.combo-box .arrow-button  {
-	-fx-background-color: -d2-color-blue-a0;
-	-fx-background-radius:0;
-}
-.combo-box .arrow-button .arrow  {
-	-fx-background-color: white;	
-}
-
- ************************************/
  
- .preview-btn .jfx-svg-glyph {
- 	-fx-background-color: -d2-color-blue-a0;
- }
+.preview-popup .jfx-popup-container{
+    -fx-background-color: rgba(0,0,0,0.8);
+    -fx-background-radius: 5.0;
+}
  
+ /*********************************************************
+  * 
+  * Status Bar
+  * 
+  ********************************************************/
 .status-bar {
-	-fx-min-height: 40;
+	-fx-min-height: 40.0;
+	-fx-background-color: -d2-theme-header-color;
 }
 
 .status-bar .status-label {
-	-fx-padding: 0 5 0 5;
+	-fx-padding: 0.0 5.0 0.0 5.0;
 }
 .status-bar .right-items {
     -fx-alignment: center-right ;
-    -fx-spacing: 5;
-    -fx-padding: 0 5 0 0;
+    -fx-spacing: 5.0;
+    -fx-padding: 0.0 5.0 0.0 0.0;
 }
 
 .status-bar .left-items {
     -fx-alignment: center-right ;
-    -fx-spacing: 5;
-    -fx-padding: 0 0 0 5;
+    -fx-spacing: 5.0;
+    -fx-padding: 0.0 0.0 0.0 5.0;
 }
 
 .status-icon {
- 	-fx-border-color: -d2-color-green-c4;
- 	-fx-padding: 5;
- 	-fx-border-radius:5;
-	-fx-border-width: 1; 	
+ 	-fx-border-color:  -d2-theme-secondary-color; 
+ 	-fx-padding: 5.0;
+ 	-fx-border-radius:5.0;
+	-fx-border-width: 1.0; 	
 }
 
 .plate-guide {
-	-fx-background-color: -d2-color-white;
-	-fx-border-color: -d2-color-green-c4;
+	-fx-background-color: WHITE;
+	-fx-border-color:  -d2-theme-secondary-color; 
 }
 
 .plate-guide-image {
@@ -880,6 +578,85 @@
  * 
  ******************************************************************************/
  .assay-status {
-	-fx-background-color: #7cb342;
-	-jfx-size: 18;
+	-fx-background-color: -d2-theme-assay-status-icon-color;
+	-jfx-size: 18.0;
 }
+
+/******************************************************************************
+ * 
+ * TreeTableView 
+ * 
+ ******************************************************************************/
+.tree-table-row-cell:child-assay {
+    -fx-background: -d2-theme-child-assay-color;
+}
+
+.tree-table-row-cell .tree-table-cell {
+	-fx-alignment: CENTER_LEFT;	
+}
+.tree-table-row-cell {
+	-fx-cell-size: 30.0px;
+}
+
+/******************************************************************************
+ * 
+ * picode formula calculator
+ * 
+ ******************************************************************************/
+
+.picode-keyword {
+    -fx-font-weight: bold;
+    -rtfx-background-color: -d2-theme-picode-keyword-color;
+}
+
+.picode-formula-editor {
+	-fx-border-color:  -d2-theme-secondary-color;
+    -fx-border-width: 1.0;
+    -fx-border-insets: -5.0 0.0 -5.0 0.0;
+} 
+
+.picode-formula-editor:focused {
+	-fx-border-color:  -d2-theme-main-color;	
+} 
+
+.picode-calculator-number-btn{
+	-fx-background-color:  darkslategrey; 
+    -fx-text-fill: WHITE;
+    -fx-font-weight: BOLD;
+}
+.picode-calculator-operator-btn{
+	-fx-background-color:  ORANGE; 
+    -fx-text-fill: WHITE;
+    -fx-font-weight: BOLD;	
+}
+
+.picode-calculator-combobox {
+	-fx-background-color: ORANGE;
+}
+
+.picode-calculator-combobox .arrow{
+    -fx-background-color: WHITE;
+}
+
+.picode-calculator-combobox-prompt {
+	-fx-text-fill: WHITE;
+	-fx-font-weight: bold;
+}
+
+
+
+/******************************************************************************
+ * 
+ * weighting-help pane
+ * 
+ ******************************************************************************/
+.weighting-help-pane .jfx-popup-container{
+    -fx-background-color: rgba(0,0,0,0.8);
+    -fx-background-radius: 5.0;
+}
+
+.weighting-help-pane .label {
+	-fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+

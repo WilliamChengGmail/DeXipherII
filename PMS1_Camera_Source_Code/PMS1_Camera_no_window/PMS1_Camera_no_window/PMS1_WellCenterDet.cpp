@@ -63,6 +63,8 @@ void PMS1_WellCenterDet::onStop()
 
 void PMS1_WellCenterDet::imgInput(cv::Mat* img, std::string* metadata)
 {
+	if (m_imageShareWriter != NULL && m_imageShareWriter->isInit())
+		m_imageShareWriter->writeImage(*img);
 	LOG_TRACE(m_class_name, "imgInput (channel:%d) type:%d", img->channels(), img->type());
 	if (!CommandBuilder::hasCommand(metadata, CameraShoot)) {
 		m_processImg.release();

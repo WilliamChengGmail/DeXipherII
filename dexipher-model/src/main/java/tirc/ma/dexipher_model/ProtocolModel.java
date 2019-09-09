@@ -88,6 +88,7 @@ public interface ProtocolModel {
 	 * @param inputStream Protocol資料壓縮檔
 	 */
 	void importProtocolData(Session session, InputStream inputStream);
-
+	
+	void refreshStatus();
 
 }

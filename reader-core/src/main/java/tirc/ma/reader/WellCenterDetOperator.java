@@ -49,9 +49,9 @@ public class WellCenterDetOperator {
 	
 	private FramePattern pattern;
 	
-	private int WellDiameter 		= 6000;		  
-	private float Img_umperPixel 	= 1.058820f;  
-	private float motor_umperStep 	= 0.3125f;  
+	public static int WELL_DIAMETER 		= 6000;		  
+	public static float UM_PER_IMG_PIXEL 	= 1.058820f;  
+	public static float UM_PER_MOTOR_STEP 	= 0.3125f;  
 	
 	//private int pre_orilocX;
 	//private int pre_orilocY;
@@ -83,7 +83,7 @@ public class WellCenterDetOperator {
 	 * @param value
 	 */
 	public void setWellDiameter(int value) {
-		WellDiameter = value;
+		WELL_DIAMETER = value;
 	}
 	/**
 	 * 設定照片中的一個像素(pixel)相當於多少micrometer(um)
@@ -92,7 +92,7 @@ public class WellCenterDetOperator {
 	 * @param value
 	 */
 	public void setImgumperPixel(int value) {
-		Img_umperPixel = value;
+		UM_PER_IMG_PIXEL = value;
 	}
 	/**
 	 * 設定圓心辨識所需要的拍照模版
@@ -133,9 +133,9 @@ public class WellCenterDetOperator {
 			RCWellCenterEnterReq req = new RCWellCenterEnterReq();
 			req.setcenterMotorPosX(stepX);
 			req.setcenterMotorPosY(stepY);
-			req.setwellDiameter(WellDiameter);
-			req.setmotorumperStep(motor_umperStep);
-			req.setimgumperPixel(Img_umperPixel);
+			req.setwellDiameter(WELL_DIAMETER);
+			req.setmotorumperStep(UM_PER_MOTOR_STEP);
+			req.setimgumperPixel(UM_PER_IMG_PIXEL);
 			req.setimgBit(8);
 
 			return mm.execute(req)
@@ -214,8 +214,8 @@ public class WellCenterDetOperator {
 			
 			// 取得well距離原點的step
 			LocationInPlate loc = plateInfo.getWell(this.wellIdx); //well距離a1的距離(um)
-			int wellStepX = (int)(this.a1StepX+loc.getX()/this.motor_umperStep); //轉換為step並加上a1
-			int wellStepY = (int)(this.a1StepY+loc.getY()/this.motor_umperStep);
+			int wellStepX = (int)(this.a1StepX+loc.getX()/this.UM_PER_MOTOR_STEP); //轉換為step並加上a1
+			int wellStepY = (int)(this.a1StepY+loc.getY()/this.UM_PER_MOTOR_STEP);
 			
 			// 計算各frame拍照位置(a1為參考原點)
 			this.pattern.setCx(loc.getX());

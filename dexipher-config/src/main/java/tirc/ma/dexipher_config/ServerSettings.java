@@ -1,6 +1,8 @@
 package tirc.ma.dexipher_config;
 
 import java.io.File;
+import java.nio.file.Paths;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /**
@@ -23,19 +25,19 @@ public class ServerSettings extends AbstractSettings {
 	/**
 	 * 預設實驗照片儲存位置
 	 */
-	public final static String FRAME_LOCATION = HOME_PATH + File.separator +"images";
+	public final static String FRAME_FOLDER = "images";
 	/**
 	 * 預設KitEnc檔案儲存位置
 	 */
-	public final static String KITENC_LOCATION = HOME_PATH + File.separator +"kitEnc";
+	public final static String KITENC_FOLDER = "kitEnc";
 	/**
 	 * 預設備份Assay儲存位置
 	 */
-	public final static String BACKUP_LOCATION = HOME_PATH + File.separator +"backup";
+	public final static String BACKUP_FOLDER = "backup";
 	/**
 	 * 預設暫存目錄
 	 */
-	public final static String TEMP_LOCATION = HOME_PATH + File.separator +"temp";
+	public final static String TEMP_FOLDER = "temp";
 	
 	/**
 	 * 資料庫連線字串
@@ -65,20 +67,52 @@ public class ServerSettings extends AbstractSettings {
 		if (loadDefault("db_username", "")) change = true; // empty string for default value
 		if (loadDefault("db_password", "")) change = true; // empty string for default value
 		if (loadDefault("storage_warning_size", 10)) change = true; // G
-		if (loadDefault("frame_location", FRAME_LOCATION)) change = true;
-		if (loadDefault("kitEnc_location", KITENC_LOCATION)) change = true;
-		if (loadDefault("backup_location", BACKUP_LOCATION)) change = true;
-		if (loadDefault("temp_location", TEMP_LOCATION)) change = true;
+		//if (loadDefault("frame_location", FRAME_LOCATION)) change = true;
+		//if (loadDefault("kitEnc_location", KITENC_LOCATION)) change = true;
+		//if (loadDefault("backup_location", BACKUP_LOCATION)) change = true;
+		//if (loadDefault("temp_location", TEMP_LOCATION)) change = true;
 		if (loadDefault("calibration_expiration_days", 60)) change = true; // days
 		if (loadDefault("reminder_start_days", 40)) change = true; // days
 		if (loadDefault("allow_MD_suspend", false)) change = true;
-		if (loadDefault("MD_expired_hours", 10)) change = true; // hours
+		if (loadDefault("MD_expired_hours", 24)) change = true; // hours //#503 - [CR20190417-2.10.25] 預設值24
 		if (loadDefault("allow_RUO_suspend", false)) change = true;
-		if (loadDefault("RUO_expired_hours", 10)) change = true; // hours
+		if (loadDefault("RUO_expired_hours", 24)) change = true; // hours //#503 - [CR20190417-2.10.25] 預設值24
 		if (loadDefault("enableUserNumber", 10)) change = true;
 		if (loadDefault("assay_backup_days", 30)) change = true; // days
 		if (loadDefault("allow_mixed_scan", false)) change = true;
+		//#507 - [CR20190417-2.10.29]新增 Bead Combination Similarity Rate 欄位，可設定Kit Enc比對Bead 組合之相似度，若大於此相似度，則判定此well與此Kit Enc 是匹配成功。
+		if (loadDefault("kitEnc_match_rate", 2)) change = true;
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		if (loadDefault("generic_view_radius", 3200)) change = true;
+		if (loadDefault("quantitative_view_radius", 2400)) change = true;
+		//#505 - [CR20190417-2.10.27] 新增 Well Position Calibration Criterion欄位，此值設定做Well Position校正 時，判斷成功或失敗的標準
+		if (loadDefault("a1_calib_offset_x", 2400)) change = true;
+		if (loadDefault("a1_calib_offset_y", 2400)) change = true;
+		
+		//#506 - [CR20190417-2.10.28] 新增 Server Image File Location 欄位，可設定Server 放置實驗產生照片之檔案路徑
+		if (loadDefault("data_location",HOME_PATH)) change = true;
+		
+		//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+		if (loadDefault("low_bead_count", 5)) change = true;
 
+		if (getVer()<2) {
+			this.setVer(2);
+			change |= true;;
+		}
+				
+		return change;
+	}
+	
+	public boolean revise() {
+		boolean change = false;
+		
+		if (null!=getData().remove("frame_location"))  change |= true;
+		if (null!=getData().remove("kitEnc_location"))  change |= true;
+		if (null!=getData().remove("backup_location"))  change |= true;
+		if (null!=getData().remove("temp_location"))  change |= true;
+		
+
+		
 		return change;
 	}
 	
@@ -110,15 +144,16 @@ public class ServerSettings extends AbstractSettings {
 	}
 	/**
 	 * 取得資料庫連線字串
+	 * Example: 192.168.158.181:52226
 	 * @return
 	 */
 	@JsonIgnore	
 	public String getDb_url() {
-		return get("db_url");
+		return get("db_address");
 	}
 	@JsonIgnore	
 	public void setDb_url(String db_url) {
-		set("db_url", db_url);
+		set("db_address", db_url);
 	}
 	/**
 	 * 取得資料庫登入名稱
@@ -144,18 +179,6 @@ public class ServerSettings extends AbstractSettings {
 	@JsonIgnore	
 	public void setDb_password(String db_password) {
 		set("db_password", db_password);
-	}
-	/**
-	 * 取得實驗照片儲存位置
-	 * @return
-	 */
-	@JsonIgnore	
-	public String getFrame_location() {
-		return get("frame_location");
-	}
-	@JsonIgnore	
-	public void setFrame_location(String frame_location) {
-		set("frame_location", frame_location);		
 	}
 	/**
 	 * 取得校正過期逾期天數
@@ -241,18 +264,7 @@ public class ServerSettings extends AbstractSettings {
 	public void setEnableUserNumber(int enableUserNumber) {
 		set("enableUserNumber", enableUserNumber);
 	}
-	/**
-	 * 取得KitEnc檔案儲存位置
-	 * @return
-	 */
-	@JsonIgnore	
-	public String getKitEnc_location() {
-		return get("kitEnc_location");
-	}
-	@JsonIgnore	
-	public void setKitEnc_location(String kitEnc_location) {
-		set("kitEnc_location", kitEnc_location);
-	}
+
 	/**
 	 * 取得一個完成的實驗移動到備份目錄的時間 
 	 * @return
@@ -266,31 +278,6 @@ public class ServerSettings extends AbstractSettings {
 		set("assay_backup_days", assay_backup_days);
 	}
 	/**
-	 * 取得備份目錄
-	 * @return
-	 */
-	@JsonIgnore	
-	public String getBackup_location() {
-		return get("backup_location");
-	}
-	@JsonIgnore	
-	public void setBackup_location(String backup_location) {
-		set("backup_location", backup_location);
-	}
-	/**
-	 * 取得暫存目錄
-	 * @return
-	 */
-	@JsonIgnore	
-	public String getTemp_location() {
-		return get("temp_location");
-	}
-	@JsonIgnore	
-	public void setTemp_location(String temp_location) {
-		set("temp_location", temp_location);
-	}
-	
-	/**
 	 * 實驗是否允許混合V6、V7辨識
 	 * @return
 	 */
@@ -302,4 +289,106 @@ public class ServerSettings extends AbstractSettings {
 	public void setAllow_mixed_scan(boolean allow_mixed_scan) {
 		set("allow_mixed_scan", allow_mixed_scan);
 	}
+	/**
+	 * kit_enc比對率
+	 * @return
+	 */
+	@JsonIgnore	
+	public int getKitEnc_match_rate() {
+		return get("kitEnc_match_rate");
+	}
+	@JsonIgnore	
+	public void setKitEnc_match_rate(int kitEnc_match_rate) {
+		set("kitEnc_match_rate", kitEnc_match_rate);
+	}	
+	
+	//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+	@JsonIgnore
+	public int getGeneric_view_radius() {
+		return get("generic_view_radius");
+	}
+	@JsonIgnore	
+	public void setGeneric_view_radius(int radius) {
+		set("generic_view_radius", radius);
+	}
+	@JsonIgnore
+	public int getQuantitative_view_radius() {
+		return get("quantitative_view_radius");
+	}
+	@JsonIgnore	
+	public void setQuantitative_view_radius(int radius) {
+		set("quantitative_view_radius", radius);
+	}
+	
+	//#505 - [CR20190417-2.10.27] 新增 Well Position Calibration Criterion欄位，此值設定做Well Position校正 時，判斷成功或失敗的標準
+	@JsonIgnore
+	public int getA1_calib_offset_x() {
+		return get("a1_calib_offset_x");
+	}
+	@JsonIgnore	
+	public void setA1_calib_offset_x(int radius) {
+		set("a1_calib_offset_x", radius);
+	}
+	@JsonIgnore
+	public int getA1_calib_offset_y() {
+		return get("a1_calib_offset_y");
+	}
+	@JsonIgnore	
+	public void setA1_calib_offset_y(int radius) {
+		set("a1_calib_offset_y", radius);
+	}
+	
+	//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
+	@JsonIgnore
+	public int getLow_bead_count() {
+		return get("low_bead_count");
+	}
+	@JsonIgnore	
+	public void setLow_bead_count(int count) {
+		set("low_bead_count", count);
+	}	
+
+
+	@JsonIgnore
+	public String getData_location() {
+		return get("data_location");
+	}	
+	@JsonIgnore
+	public  void setData_location(String location) {
+		set("data_location", location);
+	}	
+	
+	/**
+	 * 取得實驗照片儲存位置
+	 * @return
+	 */
+	@JsonIgnore	
+	public String getFrame_location() {
+		return Paths.get(getData_location(), FRAME_FOLDER).normalize().toString();
+	}
+	/**
+	 * 取得KitEnc檔案儲存位置
+	 * @return
+	 */
+	@JsonIgnore	
+	public String getKitEnc_location() {
+		return Paths.get(getData_location(), KITENC_FOLDER).normalize().toString();
+	}	
+	/**
+	 * 取得暫存目錄
+	 * @return
+	 */
+	@JsonIgnore	
+	public String getTemp_location() {
+		return Paths.get(getData_location(), TEMP_FOLDER).normalize().toString();
+	}
+	/**
+	 * 取得備份目錄
+	 * @return
+	 */
+	@JsonIgnore	
+	public String getBackup_location() {
+		return Paths.get(getData_location(), BACKUP_FOLDER).normalize().toString();
+	}	
+	
 }

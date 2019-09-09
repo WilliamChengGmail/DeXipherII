@@ -63,6 +63,8 @@ public class PlateScanLayoutController {
     @FXML
     private Label lbSelected; //#393: 多國語言修正
     
+    @FXML
+    private Pane extraPane;
         
     //guide pane
     @FXML
@@ -128,6 +130,8 @@ public class PlateScanLayoutController {
 		
 		init_preview();
 		registerAction_preview();
+		
+		
 	}
 
 	private void init_language() {
@@ -213,10 +217,12 @@ public class PlateScanLayoutController {
 		IconResizeOption option = new IconResizeOption(icon,16,18,20);
 		UICoordinator.getInstance().getIconResizeOptions().add(option);
 				
-		previewBtn.setDisable(true);
+		//previewBtn.setDisable(true);
 		
 		previewController = PreviewController.create();		
 		previewPopup.setPopupContent(previewController.getRootPane());
+		
+		previewPopup.getStyleClass().add("preview-popup");
 		
 	}
 
@@ -225,7 +231,7 @@ public class PlateScanLayoutController {
 		.subscribe(ae->{
 			previewPopup.show(previewBtn, PopupVPosition.TOP, PopupHPosition.RIGHT,
 					-previewBtn.getWidth()/2, previewBtn.getHeight()/2 );
-		});
+		});		
 	}	
 
 	private void registerAction_plateLayout() {		
@@ -263,6 +269,10 @@ public class PlateScanLayoutController {
     
     public Pane getAssayLegendPane() {
     	return this.assayLegend;
+    }
+    
+    public Pane getExtraPane() {
+    	return this.extraPane;
     }
 		
     public static PlateScanLayoutController create() {    	

@@ -1,14 +1,21 @@
 package tirc.ma.dexipher2.tools;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -35,12 +42,15 @@ import tirc.ma.dexipher_model.AssayWell;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayWellType;
+import tirc.ma.dexipher_model.EExpiredFlag;
+import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
+import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.RawAssay;
-import tirc.ma.dexipher_model.ReportDataField;
 import tirc.ma.dexipher_model.User;
 import tirc.ma.reader.CalibrationParameter;
 import tirc.ma.reader.Plate96Info;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class AssayReportExcel {
 	
@@ -53,8 +63,17 @@ public class AssayReportExcel {
 	private String WriteFile_Path = new String();
 	
 	private CellStyle ct;
-	private CellStyle ct_err;
+	private CellStyle ct_align_center;
 	private CellStyle ct_black;
+
+	private CellStyle ct_header1;
+	private CellStyle ct_header2;
+	
+	private CellStyle ct_pass;
+	private CellStyle ct_fail;
+	private CellStyle ct_err;
+	private CellStyle ct_alert;
+	
 	
 	// Summary report
 	private int well_num 		= 0;
@@ -68,9 +87,19 @@ public class AssayReportExcel {
 	
 	// Data
 	private int radius;
-	private ReportDataField ctrlDataField;
+	//private ReportDataField ctrlDataField;
 	
 	private Assay assay = null;
+	//#474 - [CR20190417-2.7.7] 增Export Excel-Summary Result Tab formula欄位，若為定性Assay資訊
+	private Protocol protocol;
+	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+	private DateTimeFormatter dateTimeFormatter;
+	private DateTimeFormatter dateFormatter;
+	
+	private boolean fullColumnMode = false;
+	
+	private List<ESummaryReportColumn> summaryReportColumns = new ArrayList<>();
+ 	private List<ESampleInfoColumn> sampleInfoColumns = new ArrayList<>();
 	
 	//#362 - scope setting for protocol 
 	public AssayReportExcel(File file, int radius) {
@@ -81,11 +110,12 @@ public class AssayReportExcel {
 		// initial
 		ExcelProc_Obj = new ExcelProduce();
 		
-		User loginUser = server.getLoginUser();
+		//User loginUser = server.getLoginUser();
 		
 		//#362 - scope setting for protocol 
 		this.radius = radius;
 		
+		/*
 		ctrlDataField = loginUser.getReportDataField();
 		if(ctrlDataField==null) {
 			ctrlDataField = new ReportDataField();
@@ -97,28 +127,38 @@ public class AssayReportExcel {
 			ctrlDataField.setMicroDiscType(true);
 			ctrlDataField.setMicroDiscDesc(true);
 		}
+		*/
+	}
+	
+	public void setDateTimeFormatter(DateTimeFormatter dateTimeFormatter, DateTimeFormatter dateFormatter) {
+		this.dateFormatter = dateFormatter;
+		this.dateTimeFormatter = dateTimeFormatter;
+	}
+	
+	public void setfullColumnMode(boolean b) {
+		this.fullColumnMode = b;
 	}
 	
 	//
-	private void set_RawReportInfo(XSSFWorkbook book,  int sheetidx, String AssayName, String Time_create) {
+	private void set_RawReportInfo(XSSFWorkbook book,  int sheetidx, String AssayName, LocalDateTime createdTime) {
 		
 		XSSFSheet sheet = book.getSheetAt(sheetidx);
 		
 		ExcelProc_Obj.setCellValueasStyle(sheet.getRow(2), 1, AssayName, ct);
-		ExcelProc_Obj.setCellValueasStyle(sheet.getRow(2), 3, Time_create, ct);
+		ExcelProc_Obj.setCellValueasStyle(sheet.getRow(2), 3, createdTime.format(dateTimeFormatter), ct); //#551 - 所有時區統一美式顯示:”月/日/年,時間
 		if (radius<0) {
-			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(6), 0, "Raw Data(21 Frames)", ct_black);			
+			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(6), 0, "Raw Data(21 Frames)", ct_header1);			
 		} else {
-			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(6), 0, "Raw Data(" + String.valueOf(radius) + "um)", ct_black);
+			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(6), 0, "Raw Data(" + String.valueOf(radius) + "um)", ct_header1);
 		}
 		// select the column appear
 		int startIdx = 2;
 		CellStyle cs_title = sheet.getRow(7).getCell(0).getCellStyle();
 
 		//#364 - v6/v7 coexistence
-		if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++, "Scan Type", cs_title);
-		if(ctrlDataField.getFrameID())	ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++,"Frame ID", cs_title);
-		if(ctrlDataField.getFrameSeq()) ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++, "Frame Seq", cs_title);
+		//if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++, "Scan Type", cs_title);
+		ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++,"Frame ID", cs_title);
+		ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++, "Frame Seq", cs_title);
 		ExcelProc_Obj.setCellValueasStyle(sheet.getRow(7), startIdx++, "MFI", cs_title);
 		while(true) {
 			if(startIdx<5) {
@@ -139,15 +179,16 @@ public class AssayReportExcel {
 		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, well, ct);
 		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, picode, ct);
 		//#364 - v6/v7 coexistence
-		if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, AssayConvUtil.getMicroDiscVersion(version), ct); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
-		if(ctrlDataField.getFrameID())	ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, frameid, ct);
-		if(ctrlDataField.getFrameSeq())	ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, frameseq, ct);
+		//if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, AssayConvUtil.getMicroDiscVersion(version), ct); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
+		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, frameid, ct);
+		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, frameseq, ct);
 		ExcelProc_Obj.setCellValueasStyle(new_row, colidx++, mfi, ct);
 	}
 	
 	public void RawReport_SingleWell_Create( 
 			int wellIdx, 
-			String rawAssayId,
+			//String rawAssayId,
+			Assay assay,
 			List<BeadDist> beadDistList, 
 			Map<String, List<Bead>> filteredResult, 
 			ERecognitionVersion wellVersion, 
@@ -155,14 +196,19 @@ public class AssayReportExcel {
 		//
 		InputStream is = getClass().getClassLoader().getResourceAsStream("Raw_Report_Sample.xlsx");
 		XSSFWorkbook new_item = ExcelProc_Obj.load(is);
+		try { 
+			is.close(); 
+		} catch (IOException ex) {
+			logger.error("faile to close", ex);
+		}
 		
 		// initial cell style
 		ct = new_item.getSheetAt(0).getRow(2).getCell(1).getCellStyle();
-		ct_black = new_item.getSheetAt(0).getRow(0).getCell(0).getCellStyle();
+		ct_header1 = new_item.getSheetAt(0).getRow(0).getCell(0).getCellStyle();
 		
 		// set report information
-		RawAssay rawAssay = server.getRawAssaybyID(rawAssayId);
-		set_RawReportInfo(new_item,0, rawAssay.getAssayName(), rawAssay.getCreatedTS());
+		RawAssay rawAssay = assay.getRawAssay();//server.getRawAssaybyID(rawAssayId);
+		set_RawReportInfo(new_item,0, rawAssay.getAssayName(), ObjectConverter.convert(rawAssay.getCreatedTS(), LocalDateTime.class));
 		
 		// Set RawData Sheet Name
 		if (radius<0) {
@@ -204,10 +250,10 @@ public class AssayReportExcel {
 	}
 	
 	//
-	private void set_SummaryReportInfo(XSSFWorkbook book, int sheet_startidx, String AssayName, String Time, String Account, int Min_MicroDisc_Count, float Replicate_mfi) {
+	private void set_SummaryReportInfo(XSSFWorkbook book, int sheet_startidx, String AssayName, LocalDateTime time, String Account, int Min_MicroDisc_Count, float Replicate_mfi) {
 		for(int sheetidx=sheet_startidx;sheetidx<(3+sheet_startidx);sheetidx++) {
 			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(2), 1, AssayName, ct);
-			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(2), 3, Time, ct);
+			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(2), 3, time.format(dateTimeFormatter), ct);
 			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(3), 1, Account, ct);
 			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(3), 3, Min_MicroDisc_Count, ct);
 			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(4), 1, well_num, ct);
@@ -301,6 +347,7 @@ public class AssayReportExcel {
 			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+2), piCodeBeginCol.get(), "", ct);
 			piCodeBeginCol.incrementAndGet();
 		});
+				
 		
 		for (int i=0; i<headerSize; i++) {
 			ExcelProduce.copyRow(sheet, sheet, discCountHeaderRow+i, mfiHeaderRow+i, new HashMap<>());
@@ -308,7 +355,20 @@ public class AssayReportExcel {
 		sheet.getRow(mfiHeaderRow).getCell(0).setCellValue("MFI");
 	
 	}
-    
+
+	private void summaryResult_clear_mfi_template(XSSFSheet sheet) {
+		int beginRow = 13;
+		int endRow = 15;
+		int beginCol = 0;
+		int endCol = 1;
+		
+		for (int r=beginRow; r<=endRow; r++) {
+			for (int c=beginCol; c<=endCol; c++) {
+				sheet.getRow(r).createCell(c);
+			}
+		}		
+	}
+	
 	//#371: excel output performance tunning
 	//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 	private void set_SummaryReport_SummaryResult_Page(XSSFWorkbook book, int sheetidx, ObservableList<ReportTableItem> records) {
@@ -326,7 +386,8 @@ public class AssayReportExcel {
 		int headerSize = 3;
 		int discCountHeaderBeginRowIdx = 9;
 		int mfiHeaderBeginRowIdx = discCountHeaderBeginRowIdx+headerSize+sortedMap.size()+1;
-		
+				
+		summaryResult_clear_mfi_template(sheet);
 		summaryResult_create_header(sheet, piCodeList, discCountHeaderBeginRowIdx, mfiHeaderBeginRowIdx, headerSize);
 		
 		int discCountDataBeginRowIdx = discCountHeaderBeginRowIdx+headerSize;
@@ -360,14 +421,115 @@ public class AssayReportExcel {
 			
 			dataRowIdx.incrementAndGet();
 		});
+		
+		//#474 - [CR20190417-2.7.7] 增Export Excel-Summary Result Tab formula欄位，若為定性Assay資訊
+		if (null != this.protocol && EProtocolType.QUALITATIVE==this.protocol.getProtocolType()) {
+			List<FormulaDesc> formulaList = new ArrayList<>();			
+			String[] list = this.protocol.getConditions();
+			if (null != list) {
+				for (String s: list) {
+					FormulaDesc formula = JsonUtil.fromJsonString(s, FormulaDesc.class);
+					if (null != formula) formulaList.add(formula);
+				}				
+			}
+			logger.debug("qualitative protocol formula size:{}", formulaList.size());
+			
+			if (!formulaList.isEmpty()) {
+				int formulaBeginRowIdx = mfiHeaderBeginRowIdx+headerSize+sortedMap.size()+1;
+				summaryResult_write_formula_section(sheet, formulaBeginRowIdx, sortedMap, formulaList);
+			}			
+		}		
 	}
 	
+		
+	private void summaryResult_write_formula_section(XSSFSheet sheet, int beginIdx, Map<String, List<ReportTableItem>> data, List<FormulaDesc> formulaList) {
+		
+		int headerSize = summaryResult_create_formula_header(sheet, beginIdx, formulaList);		
+		summaryResult_create_formula_content(sheet, beginIdx+headerSize, data, formulaList);
+	}
+	
+	private int summaryResult_create_formula_header(XSSFSheet sheet, int beginIdx, List<FormulaDesc> formulaList) {
+
+		int row = 0;
+		XSSFRow xssRow = sheet.createRow(beginIdx+row);
+		row++;
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 0, "Formula", this.ct_header2);
+
+		xssRow = sheet.createRow(beginIdx+row);
+		row++;
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 0, "", this.ct_black);
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 1, "πCode", this.ct_black);
+		for (int i=0; i<formulaList.size(); i++) {
+			ExcelProc_Obj.setCellValueasStyle(xssRow, (2+i), "F"+i , this.ct_black);
+		}
+		
+		xssRow = sheet.createRow(beginIdx+row);
+		row++;
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 0, "Well", this.ct);
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 1, "WellType", this.ct);
+		for (int i=0; i<formulaList.size(); i++) {
+			ExcelProc_Obj.setCellValueasStyle(xssRow, (2+i), formulaList.get(i).getCompleteFormula(), ct);
+		}		
+		
+		return row;
+	}
+	
+	private void summaryResult_create_formula_content(XSSFSheet sheet, int beginIdx,  Map<String, List<ReportTableItem>> data, List<FormulaDesc> formulaList) {
+		Set<Entry<String, List<ReportTableItem>>> set = data.entrySet();
+		Iterator<Entry<String, List<ReportTableItem>>> it = set.iterator();
+		int row = 0;
+		while(it.hasNext()) {
+			Entry<String, List<ReportTableItem>> entry = it.next();
+			summaryResult_create_formula_row(sheet, (beginIdx+row), entry.getValue(), formulaList);
+			row++;
+		}		
+	}
+	
+	private void summaryResult_create_formula_row(XSSFSheet sheet, int beginIdx, List<ReportTableItem> itemList, List<FormulaDesc> formulaList) {
+		
+		if (itemList.isEmpty()) return;
+		
+		//prepare script runner and put variable in it.
+		FormulaEvaluator runner = new FormulaEvaluator();		
+		for (int i=0; i<itemList.size(); i++) {
+			ReportTableItem item = itemList.get(i);
+			runner.setVariable(item.getPiCode(), item.getMfi());
+		}		
+		
+		XSSFRow xssRow = sheet.createRow(beginIdx);				
+		ReportTableItem item = itemList.get(0);
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 0, item.getWellName(), ct);
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 1, item.getWellType(), ct);
+		
+		for (int i=0; i<formulaList.size();i++) {
+			FormulaDesc desc = formulaList.get(i);
+			runner.setFormulaDesc(desc);			
+			int col = (2+i);			
+			try {
+				boolean result = runner.evaluate();
+				if (result) {
+					ExcelProc_Obj.setCellValueasStyle(xssRow, col, desc.getYesMappingMsg(), this.ct_pass);
+				} else {
+					ExcelProc_Obj.setCellValueasStyle(xssRow, col, desc.getNoMappingMsg(), this.ct_fail);					
+				}				
+			} catch (Exception ex) {
+				ExcelProc_Obj.setCellValueasStyle(xssRow, col, "-", this.ct_align_center);
+			}
+		}		
+	}
 	
 	/*==================================
 	 * 
 	 * SummaryReport Sheet Functions 
 	 * 
 	 =================================*/
+	private String getDescText(LocalDate date) {
+		if (null==date) {
+			return "-";
+		} else {
+			return date.format(dateFormatter);
+		}
+	}
 	private String getDescText(String text) {
 		if (null==text || text.isEmpty()) 
 			return "-";
@@ -377,65 +539,125 @@ public class AssayReportExcel {
 	
 	private void addSummryReport_Row(XSSFRow row, ReportTableItem item, int minMicroDiscCount, float maxMfiCV, boolean bSummaryRow) {
 
-		int index = 0;
-		
-		ExcelProc_Obj.setCellValueasStyle(row, index++, item.getWellType(), ct);
-		ExcelProc_Obj.setCellValueasStyle(row, index++, item.getPiCode(), ct);
-		//#364 - v6/v7 coexistence
-		if (ctrlDataField.getScanType()) {
-			Bead bead = item.getBeads().get(0);
-			ExcelProc_Obj.setCellValueasStyle(row, index++, AssayConvUtil.getMicroDiscVersion(bead.getVersion()), ct); //#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
-		}
-		
-		ExcelProc_Obj.setCellValueasStyle(row, index++, item.getWellName(), ct);
-
-		// MircoDisc Count
-		ExcelProc_Obj.setCellValueasStyle(row, index++, item.getBeadCount(), item.getBeadCount()>minMicroDiscCount?ct:ct_err);
-
-		ExcelProc_Obj.setCellValueasStyle(row, index++, item.getMfi(), ct);
-		
-		if(ctrlDataField.getSpecimenID())		ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getSpecimenID()), ct);
-		if(ctrlDataField.getCancerType())		ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getCancerType()), ct);
-		if(ctrlDataField.getPatientName())		ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getPatientName()), ct);
-		if(ctrlDataField.getPatientDOB())		ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getPatientDOB()), ct);
-		if(ctrlDataField.getSampleDesc())		ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getSampleDesc()), ct);
-		
-		//#360 -  dilution for RUO/MD quantitative
-		if(ctrlDataField.getDilution() && isQuantitativeAssay()) {
-			double dilution = item.getSample().getDilution();
-			ExcelProc_Obj.setCellValueasStyle(row, index++, String.valueOf(dilution), ct);
-		}
-		
-		if(ctrlDataField.getMicroDiscType())	ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getBeadType()), ct);
-		if(ctrlDataField.getMicroDiscDesc())	ExcelProc_Obj.setCellValueasStyle(row, index++, getDescText(item.getBeadDesc()), ct);
-		if(ctrlDataField.getMfi_sd()) {
-			if(bSummaryRow) {
-				ExcelProc_Obj.setCellValueasStyle(row, index++, item.getMfiSD(), ct);
-			} else {
-				ExcelProc_Obj.setCellValueasStyle(row, index++, "-", ct);
-			}
-		}
-		if(ctrlDataField.getMfi_cv()) {
-			if(bSummaryRow) {
-				if(maxMfiCV==0) {
-					ExcelProc_Obj.setCellValueasStyle(row, index++, item.getMfiCV(), ct);
+		for (int ci=0; ci<summaryReportColumns.size(); ci++) {
+			
+			CellStyle style = this.ct;
+			
+			String value = "";
+			
+			switch(summaryReportColumns.get(ci)) {
+			case CancerType:
+				value = getDescText(item.getCancerType());
+				break;
+			case Dilution:
+				double dilution = item.getSample().getDilution();
+				value = String.valueOf(dilution);				
+				break;
+			case MFI:
+				value = String.valueOf(item.getMfi());
+				break;
+			case MFI_SD:
+				if(bSummaryRow) {
+					value = String.valueOf(item.getMfiSD());
 				} else {
-					ExcelProc_Obj.setCellValueasStyle(row, index++, item.getMfiCV(), (item.getMfiCV()<maxMfiCV)?ct:ct_err);
+					value = "-";
+				}				
+				break;
+			case MFI_SV:
+				if(bSummaryRow) {
+					value = String.valueOf(item.getMfiCV());
+					if(maxMfiCV!=0) {
+						if (item.getMfiCV()>=maxMfiCV) style = ct_err;
+					}
+				} else {
+					value = "-";
 				}
-			} else {
-				ExcelProc_Obj.setCellValueasStyle(row, index++, "-", ct);
-			}
+				break;
+			case PatientDOB:
+				value = getDescText(item.getPatientDOB());
+				break;
+			case PatientID:
+				value = getDescText(item.getSampleDesc());				
+				break;
+			case PatientName:
+				value = getDescText(item.getPatientName());
+				break;
+			case PiCode:
+				value = item.getPiCode();
+				break;
+			case PiCodeAnalyte:
+				value = getDescText(item.getBeadType());
+				break;
+			case PiCodeCount:
+				if (item.getBeadCount() < minMicroDiscCount) style = ct_err;
+				value = String.valueOf(item.getBeadCount());
+				break;
+			case PiCodeDesc:
+				value = getDescText(item.getBeadDesc());
+				break;
+			case SpecimenID:
+				value = getDescText(item.getSpecimenID());
+				break;
+			case Well:
+				value = item.getWellName();
+				break;
+			case WellType:
+				value = item.getWellType();
+				break;
+			default:
+				break;			
+			}			
+			ExcelProc_Obj.setCellValueasStyle(row, ci, value, style);
 		}
+		
 	}
 	
 	private void set_SummaryReport_SummaryReport_Page(XSSFWorkbook book, int sheetidx, ObservableList<ReportTableItem> records, int minMicroDiscCount, float maxMfiCV) {
 		//=================================================
 		// header 
 		//=================================================
-		int col_StartCheckIdx = 2;
+		//int col_StartCheckIdx = 2;
+		
 		// select the column appear
 		CellStyle cs_title = book.getSheetAt(sheetidx).getRow(9).getCell(0).getCellStyle();
+		cs_title.setWrapText(true);		
+		
+		//#545 - 點擊”Data”，出現的Assay訊息視窗中，表格中Portal功能相關的欄位，應與System中Portal選項開啟與否同步顯現或隱藏
+		//#548 - 增加欄位”πCode Analyte”顯示”Blank, Analyte…”，並增加欄位”πCode Description”，拿掉欄位”Scan type”(V8)，Portal功能相關的欄位，與system中Portal選項開啟與否同步顯現或隱藏
+
+		//clear title row
+		for (int ci=0; ci<ESummaryReportColumn.values().length; ci++) {
+			book.getSheetAt(sheetidx).getRow(9).createCell(ci);
+		}
+
+		//create title row
+		summaryReportColumns.clear();
+		summaryReportColumns.add(ESummaryReportColumn.WellType);
+		summaryReportColumns.add(ESummaryReportColumn.PiCode);
+		summaryReportColumns.add(ESummaryReportColumn.Well);
+		summaryReportColumns.add(ESummaryReportColumn.PiCodeCount);
+		summaryReportColumns.add(ESummaryReportColumn.MFI);
+		summaryReportColumns.add(ESummaryReportColumn.SpecimenID);
+		summaryReportColumns.add(ESummaryReportColumn.PatientID);		
+		if (fullColumnMode) {
+			summaryReportColumns.add(ESummaryReportColumn.CancerType);
+			summaryReportColumns.add(ESummaryReportColumn.PatientName);
+			summaryReportColumns.add(ESummaryReportColumn.PatientDOB);			
+			if (isQuantitativeAssay()) {
+				summaryReportColumns.add(ESummaryReportColumn.Dilution);							
+			}
+		} 
+		summaryReportColumns.add(ESummaryReportColumn.PiCodeAnalyte);
+		summaryReportColumns.add(ESummaryReportColumn.PiCodeDesc);
+		summaryReportColumns.add(ESummaryReportColumn.MFI_SD);
+		summaryReportColumns.add(ESummaryReportColumn.MFI_SV);
+		
+		for (int ci=0; ci<summaryReportColumns.size(); ci++) {
+			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), ci, summaryReportColumns.get(ci).getName(), cs_title);
+		}
+		/*
 		//#364 - v6/v7 coexistence
+		
 		if(ctrlDataField.getScanType()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Scan Type", cs_title);		
 		ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Well", cs_title);
 		ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "MicroDisc Count", cs_title);
@@ -444,7 +666,7 @@ public class AssayReportExcel {
 		if(ctrlDataField.getCancerType()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Cancer Type", cs_title);
 		if(ctrlDataField.getPatientName()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Patient Name", cs_title);
 		if(ctrlDataField.getPatientDOB()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++,  "Patient DOB", cs_title);
-		if(ctrlDataField.getSampleDesc()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Sample Description", cs_title);
+		if(ctrlDataField.getSampleDesc()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Patient ID", cs_title);
 		//#360 -  dilution for RUO/MD quantitative
 		if(ctrlDataField.getDilution() && isQuantitativeAssay()) {
 			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "Dilution", cs_title);
@@ -453,6 +675,9 @@ public class AssayReportExcel {
 		if(ctrlDataField.getMicroDiscDesc()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "MircoDisc Description", cs_title);
 		if(ctrlDataField.getMfi_sd()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++,"MFI SD", cs_title);
 		if(ctrlDataField.getMfi_cv()) ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(9), col_StartCheckIdx++, "MFI CV", cs_title);
+		*/
+		
+		/*
 		while(true) {
 			if(col_StartCheckIdx<14) {
 				book.getSheetAt(sheetidx).getRow(9).createCell(col_StartCheckIdx++);
@@ -460,6 +685,7 @@ public class AssayReportExcel {
 			else
 				break;
 		}
+		*/
 		
 		//=================================================
 		// data 
@@ -490,22 +716,33 @@ public class AssayReportExcel {
 		// header
 		// =================================================
 		int headerRow = 11;
-		int headerCol = 2;
+		//int headerCol = 2;
 		CellStyle cs_title = book.getSheetAt(sheetidx).getRow(headerRow).getCell(0).getCellStyle();
 
-		// clear orig. sample description field
-		book.getSheetAt(sheetidx).getRow(11).createCell(headerCol);
-
-		if (ctrlDataField.getSampleDesc()) {
-			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(headerRow), headerCol++,
-					"Sample Description", cs_title);
+		//clear title row
+		for (int ci=0; ci<ESampleInfoColumn.values().length; ci++) {
+			book.getSheetAt(sheetidx).getRow(11).createCell(ci);
 		}
-		// #360 - dilution for RUO/MD quantitative
-		if (ctrlDataField.getDilution() && isQuantitativeAssay()) {
-			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(headerRow), headerCol++, "Dilution",
-					cs_title);
+		
+		//create title row
+		sampleInfoColumns.clear();
+		
+		sampleInfoColumns.add(ESampleInfoColumn.WellType);
+		sampleInfoColumns.add(ESampleInfoColumn.Well);
+		sampleInfoColumns.add(ESampleInfoColumn.PatientID);
+		if (this.fullColumnMode) {
+			if (isQuantitativeAssay()) {
+				sampleInfoColumns.add(ESampleInfoColumn.Dilution);				
+			}			
 		}
-
+		
+		for (int ci=0; ci<sampleInfoColumns.size(); ci++) {
+			ExcelProc_Obj.setCellValueasStyle(book.getSheetAt(sheetidx).getRow(headerRow), 
+					ci,
+					sampleInfoColumns.get(ci).getName(), 
+					cs_title);			
+		}
+		
 		// =================================================
 		// data
 		// =================================================
@@ -522,25 +759,32 @@ public class AssayReportExcel {
 			if (checkedSample.contains(sample)) continue;
 			checkedSample.add(sample); 
 
-			int col = 0;
 			XSSFRow row = book.getSheetAt(sheetidx).createRow(itemRow++);
-			ExcelProc_Obj.setCellValueasStyle(row, col++, record.getWellType(), ct);
-
-			String wellList = "";
-			for (AssayWell well : sample.getAssayWells()) {
-				if (!wellList.isEmpty()) wellList += ",";
-				wellList += Plate96Info.Index2Name(well.getWellIdx());
-			}
-
-			ExcelProc_Obj.setCellValueasStyle(row, col++, wellList, ct);
-
-			if (ctrlDataField.getSampleDesc()) {
-				ExcelProc_Obj.setCellValueasStyle(row, col++, record.getSampleDesc(), ct);
-			}
-			// #360 - dilution for RUO/MD quantitative
-			if (ctrlDataField.getDilution() && isQuantitativeAssay()) {
-				double dilution = sample.getDilution();
-				ExcelProc_Obj.setCellValueasStyle(row, col++, String.valueOf(dilution), ct);
+			
+			for (int ci=0; ci<sampleInfoColumns.size(); ci++) {
+				String value = "";
+				
+				switch (sampleInfoColumns.get(ci)) {
+				case Dilution:
+					double dilution = sample.getDilution();
+					value = String.valueOf(dilution);
+					break;
+				case PatientID:
+					value = record.getSampleDesc();
+					break;
+				case Well:
+					for (AssayWell well : sample.getAssayWells()) {
+						if (!value.isEmpty()) value += ",";
+						value += Plate96Info.Index2Name(well.getWellIdx());
+					}
+					break;
+				case WellType:
+					value = record.getWellType();
+					break;
+				default:
+					break;				
+				}
+				ExcelProc_Obj.setCellValueasStyle(row, ci, value, ct);
 			}
 		}
 	}
@@ -553,7 +797,7 @@ public class AssayReportExcel {
 	//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
 	private SXSSFWorkbook set_SummaryReport_RawData_Page(XSSFWorkbook new_item,  int sheetidx, Assay assay, ObservableList<ReportTableItem> records) {
 		// Set Data to Raw Data Page
-		set_RawReportInfo(new_item, sheetidx, assay.getRawAssay().getAssayName(), assay.getCreatedTS());
+		set_RawReportInfo(new_item, sheetidx, assay.getRawAssay().getAssayName(), ObjectConverter.convert(assay.getCreatedTS(), LocalDateTime.class));
 		
 		//採用streaming方式寫入大量資料
 		SXSSFWorkbook sxsswb = new SXSSFWorkbook(new_item);
@@ -597,14 +841,42 @@ public class AssayReportExcel {
 		
 		InputStream is = getClass().getClassLoader().getResourceAsStream("Report_Sample.xlsx");
 		XSSFWorkbook new_item = ExcelProc_Obj.load(is);
+		try {
+			is.close();
+		} catch (IOException ex) {
+			logger.error("failed to close", ex);
+		}
 		
 		// initial cell style
-		ct = new_item.getSheetAt(1).getRow(2).getCell(1).getCellStyle();
-		ct_err = new_item.getSheetAt(1).getRow(2).getCell(4).getCellStyle();
-		ct_black = new_item.getSheetAt(0).getRow(0).getCell(0).getCellStyle();
+		this.ct = new_item.getSheetAt(0).getRow(2).getCell(1).getCellStyle();
+		this.ct_black = new_item.getSheetAt(0).getRow(1).getCell(0).getCellStyle();
+
+		this.ct_header1 = new_item.getSheetAt(0).getRow(0).getCell(0).getCellStyle();
+		this.ct_header2 = new_item.getSheetAt(1).getRow(9).getCell(0).getCellStyle();	
 		
-		// clear error style cell
+		this.ct_align_center = new_item.getSheetAt(1).getRow(1).getCell(4).getCellStyle();
+		this.ct_err = new_item.getSheetAt(1).getRow(2).getCell(4).getCellStyle();
+		this.ct_pass = new_item.getSheetAt(1).getRow(3).getCell(4).getCellStyle();
+		this.ct_fail = new_item.getSheetAt(1).getRow(4).getCell(4).getCellStyle();	
+		this.ct_alert = new_item.getSheetAt(1).getRow(0).getCell(4).getCellStyle();
+		
+		
+		// clear style template cells
+		new_item.getSheetAt(1).getRow(0).createCell(4);
+		new_item.getSheetAt(1).getRow(1).createCell(4); 
 		new_item.getSheetAt(1).getRow(2).createCell(4);
+		new_item.getSheetAt(1).getRow(3).createCell(4);
+		new_item.getSheetAt(1).getRow(4).createCell(4);
+
+		
+		//#475 - [CR20190417-2.7.8] 新增 Export Excel-各Tab畫面，若此筆Assay資訊使用超過校正日期時，需在上方顯示紅色字樣 Calibration has been overdue XX day
+		if (EExpiredFlag.EXPIRED==assay.getRawAssay().getExpiredFlag()) {
+			for (int sheetIdx=0; sheetIdx<=3; sheetIdx++) {
+				XSSFSheet sheet = new_item.getSheetAt(sheetIdx);
+				String s = String.format("Calibration has been overdue %d days.", assay.getRawAssay().getExpiredDay());
+				ExcelProc_Obj.setCellValueasStyle(sheet.getRow(0), 2, s, ct_alert);	
+			}
+		}
 		
 		// Set RawData Sheet Name
 		if (radius<0) {
@@ -662,7 +934,8 @@ public class AssayReportExcel {
 				
 		//
 		User login_user = server.getLoginUser();
-		set_SummaryReportInfo(new_item, 1, assay.getRawAssay().getAssayName(), assay.getCreatedTS(),
+		set_SummaryReportInfo(new_item, 1, assay.getRawAssay().getAssayName(), 
+				ObjectConverter.convert(assay.getCreatedTS(), LocalDateTime.class),
 				login_user.getAccount(), Min_MicroDisc_Count, Replicate_mfi);
 				
 		// set information to page
@@ -695,5 +968,56 @@ public class AssayReportExcel {
 		}
 		return false;
 	}
+
+	//#474 - [CR20190417-2.7.7] 增Export Excel-Summary Result Tab formula欄位，若為定性Assay資訊
+	public void setProtocol(Protocol protocol) {
+		this.protocol = protocol;		
+	}
+
+	
+	
+	public enum ESummaryReportColumn {
+		WellType("Well Type"),
+		PiCode("πCode No."),
+		Well("Well"),
+		PiCodeCount("πCode\nCount") ,
+		MFI("MFI"),
+		SpecimenID("Specimen ID"),
+		PatientID("Patient ID"),
+		CancerType("Cancer\nType"),
+		PatientName("Patient\nName"),
+		PatientDOB("Patient\nDOB"),
+		Dilution("Dilution"),
+		PiCodeAnalyte("πCode\nAnalyte"),
+		PiCodeDesc("πCode\nDescription"),
+		MFI_SD("MFI SD"),
+		MFI_SV("MFI CV");
+		
+		private String name;
+		ESummaryReportColumn(String name) {
+			this.name = name;
+		}
+		
+		public String getName() {
+			return name;
+		}
+	}
+	
+	public enum ESampleInfoColumn {
+		WellType("Well Type"),
+		Well("Well"),
+		PatientID("Patient ID"),
+		Dilution("Dilution");
+
+		private String name;
+		ESampleInfoColumn(String name) {
+			this.name = name;
+		}
+		
+		public String getName() {
+			return name;
+		}		
+	}
+	
 
 }

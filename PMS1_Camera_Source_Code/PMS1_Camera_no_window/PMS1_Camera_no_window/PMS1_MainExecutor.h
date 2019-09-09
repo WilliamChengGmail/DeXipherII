@@ -304,6 +304,7 @@ public:
 			delete commDispatcher;
 			commDispatcher = NULL;
 		}
+		//Jim: 20190730 為了改code，將其重新啟動，先前測試在某些壓力測試情況下，將myController的deinit取消，才能夠正確的關閉程式。
 		if (myController){
 			delete myController;
 			myController = NULL;
@@ -389,7 +390,7 @@ private:
 	std::string m_algoName;
 	std::string m_cameraType;
 
-	bool b_exit_pressure_text = false;
+	bool b_exit_pressure_test = false;
 
 	void installFunctions(){
 		clearMenu();
@@ -671,6 +672,30 @@ private:
 			Sleep(3000);
 			algo->sendResult();
 			algo->release();
+		}
+	}
+
+	void testBetterIdParam(){
+		if (PMS1_BetterId* algo = dynamic_cast<PMS1_BetterId*>(betterIDController->getAlgorithm())){
+			algo->setCommController(&commController);
+			int bits = 0;
+			cin >> bits;
+			int mode = 0;
+			cin >> mode;
+			int flu = 0;
+			cin >> flu;
+			string path;
+			cin >> path;
+			cout << "-- start recog --" << endl;
+			algo->initial(1388, 1038);
+			algo->setPictureFlag(flu);
+			algo->setFastIdParams(0, 1, 1, 27, 0.95);
+			algo->setImageBits(bits);
+			algo->setMode(mode);
+			betterIDController->doRecog(path);
+			algo->sendResult();
+			algo->release();
+			cout << "-- finish recog --" << endl;
 		}
 	}
 
@@ -1042,7 +1067,7 @@ private:
 		int i = 0;
 		CaptureErrorType err = Success;
 
-		while (i < total && !me->b_exit_pressure_text){
+		while (i < total && !me->b_exit_pressure_test){
 			err = me->myController->prepareToSetFeatureValue();
 			if (err != Success){
 				LOG_ERROR(me->m_class_name, "fail to do prepareToSetFeatureValue()");
@@ -1086,7 +1111,7 @@ private:
 		me->stopPreview();
 
 		LOG_TRACE(me->m_class_name, "==================================");
-		if (me->b_exit_pressure_text){
+		if (me->b_exit_pressure_test){
 			LOG_TRACE(me->m_class_name, "user cancel! executed %d times", i);
 		}
 		else {
@@ -1101,14 +1126,14 @@ private:
 	}
 
 	void vimbaPressureTest(){
-		b_exit_pressure_text = false;
+		b_exit_pressure_test = false;
 
 		std::thread t(pressureTestThread, this);
 		t.detach();
 	}
 
 	void exitVimbaTest(){
-		b_exit_pressure_text = true;
+		b_exit_pressure_test = true;
 	}
 
 	void testBroadcast(){
@@ -1183,6 +1208,8 @@ private:
 			[&]{ testBetterId2(); });
 		add("Init", "testBetterId3","testBetterId3 ( case )",
 			[&]{ testBetterId3(); });
+		add("Init", "testBetterIdParam", "testBetterIdParam ( bits, mode(0,6,7), flu(0,1), path )",
+			[&]{ testBetterIdParam(); });
 	}
 
 	virtual void onInit() override{
@@ -1195,7 +1222,7 @@ private:
 		commDispatcher->resetErrorCode();
 
 		int ret = init(Capturer_algorithm, //Capturer_algorithm, //FileReader_algorithm, //Capturer_algorithm_no_buffer,
-			AlgoPMS1_BetterId, //AlgoPMS1_AutoFocus, //_AutoFocusLowLight, //_AutoFocusAlgo,
+			AlgoPMS1_AutoFocus, //AlgoPMS1_AutoFocus, //_AutoFocusLowLight, //_AutoFocusAlgo,
 			CameraTypeVimba);//CameraTypeVimba);
 		this->setIgnoreCmd(false);
 	}

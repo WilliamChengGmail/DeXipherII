@@ -1,6 +1,7 @@
 package tirc.ma.dexipher2.views.panel;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,18 +20,22 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TreeTableCell;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.report.AssayHistoryRecord;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.EPanelStatus;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.Panel;
@@ -95,7 +100,7 @@ public class PanelController extends WorkspaceController {
     private TableColumn<PanelRecord, String> tc_name;
 
     @FXML
-    private TableColumn<PanelRecord, String> tc_time;
+    private TableColumn<PanelRecord, LocalDateTime> tc_time;
     
     @FXML
     private TableColumn<PanelRecord, String> tc_status;
@@ -110,7 +115,7 @@ public class PanelController extends WorkspaceController {
 		UI_TextLanguage_init();
 		UI_Function_Select();
 		
-		TableInfoUpdate();
+		
     }
     
     private void UI_TextLanguage_init() {
@@ -204,7 +209,22 @@ public class PanelController extends WorkspaceController {
     	//
     	tc_name.setCellValueFactory(cellData -> cellData.getValue().NameProperty());
     	tc_desc.setCellValueFactory(cellData -> cellData.getValue().DescriptionProperty());
-    	tc_time.setCellValueFactory(cellData -> cellData.getValue().CreateTimeProperty());
+    	tc_time.setCellValueFactory(cellData -> cellData.getValue().createdTimeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	tc_time.setCellFactory(tc-> new TableCell<PanelRecord, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
     	tc_status.setCellValueFactory(cellData -> cellData.getValue().StatusInfoProperty());
     	
     	//
@@ -446,5 +466,14 @@ public class PanelController extends WorkspaceController {
     	ahpane_root.getChildren().remove(page);
     	//spane_root.setDisable(false);
     }
+
+	@Override
+	public void onFirstSelected() {
+		super.onFirstSelected();
+		
+		TableInfoUpdate();
+	}
+    
+    
 	
 }

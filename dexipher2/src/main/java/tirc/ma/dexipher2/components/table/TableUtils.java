@@ -2,6 +2,8 @@ package tirc.ma.dexipher2.components.table;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.StringTokenizer;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -9,6 +11,7 @@ import java.util.TimerTask;
 import javafx.application.Platform;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
@@ -25,6 +28,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import tirc.ma.dexipher_config.DeXipherSettings;
 
 public class TableUtils {
 
@@ -187,24 +191,26 @@ public class TableUtils {
 		System.out.println(pasteString);
 
 		int rowClipboard = -1;
+				
+		String[] rowStrings = pasteString.split("\n");
 		
-		StringTokenizer rowTokenizer = new StringTokenizer( pasteString, "\n");
-		while( rowTokenizer.hasMoreTokens()) {
+		for (int ri=0; ri<rowStrings.length; ri++) {
 
 			rowClipboard++;
 			
-			String rowString = rowTokenizer.nextToken();
+			String rowString = rowStrings[ri];
 			
-		    StringTokenizer columnTokenizer = new StringTokenizer( rowString, "\t");
-
+			String[] columnStrings  = rowString.split("\t");
+			
 		    int colClipboard = -1;
 		    
-		    while( columnTokenizer.hasMoreTokens()) {
-
+		    for (int ci=0; ci<columnStrings.length; ci++) {
+		    
 		    	colClipboard++;
 
 		    	// get next cell data from clipboard
-		    	String clipboardCellContent = columnTokenizer.nextToken();
+		    	String clipboardCellContent = columnStrings[ci];
+		    	clipboardCellContent = clipboardCellContent.trim();
 
 		    	// calculate the position in the table cell
 		    	int rowTable = pasteCellPosition.getRow() + rowClipboard;
@@ -218,28 +224,21 @@ public class TableUtils {
 		    		continue;
 		    	}
 		    	
-        	    // System.out.println( rowClipboard + "/" + colClipboard + ": " + cell);
-		    	
 		    	// get cell
 		    	TableColumn tableColumn = table.getColumns().get(colTable);
 		    	ObservableValue observableValue = tableColumn.getCellObservableValue(rowTable);
 		    	
-		    	System.out.println( rowTable + "/" + colTable + ": " +observableValue);
+		    	System.out.println( "row:"+rowTable + ", col:" + colTable + " orig:" + observableValue + " new:"+clipboardCellContent);
 		    	
-		    	// TODO: handle boolean, etc
-		    	if( observableValue instanceof DoubleProperty) { 
-		    		
-					try {
-						
+		    	if( observableValue instanceof DoubleProperty) { 		    		
+					try {						
 						double value = numberFormatter.parse(clipboardCellContent).doubleValue();
-						((DoubleProperty) observableValue).set(value);
-						
+						((DoubleProperty) observableValue).set(value);						
 					} catch (ParseException e) {
 						e.printStackTrace();
 					}
 		    		
-		    	}
-		    	else if( observableValue instanceof IntegerProperty) { 
+		    	}else if( observableValue instanceof IntegerProperty) { 
 		    		
 					try {
 						
@@ -250,23 +249,51 @@ public class TableUtils {
 						e.printStackTrace();
 					}
 		    		
-		    	}			    	
-		    	else if( observableValue instanceof StringProperty) { 
+		    	} else if( observableValue instanceof StringProperty) { 
 		    		
 		    		((StringProperty) observableValue).set(clipboardCellContent);
 		    		
-		    	} else {
+		    	} else if (observableValue instanceof ObjectProperty) {
+		    		boolean parsedSuccess = false;
+		    		ObjectProperty objProp = (ObjectProperty)observableValue;
+		    		// try LocalDate
+		    		LocalDate obj = parseLocalDate(clipboardCellContent);	
+		    		if (obj != null) parsedSuccess = setObjectProperty(objProp, obj);
+		    				    		
+		    		if (!parsedSuccess) {
+		    			System.out.println("failed to convert clipboard item:"+clipboardCellContent);
+		    			objProp.set(null);
+		    		}
 		    		
-		    		System.out.println("Unsupported observable value: " + observableValue);
-		    		
+		    	} else {		    		
+		    		System.out.println("Unsupported observable value: " + observableValue);		    		
 		    	}
-		    	
-		    	System.out.println(rowTable + "/" + colTable);
 		    }
-
 		}
-
 	}
+	
+	private static boolean setObjectProperty(ObjectProperty objProp, Object obj) {
+		try {
+			objProp.set(obj);			
+			return true;
+		} catch (Exception ex) {
+			System.out.println("failed to set object property value:"+obj);
+		}
+		return false;
+	}
+	
+	private static LocalDate parseLocalDate(String s) {
+		try {
+			LocalDate date = LocalDate.parse(s, DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+			if (null != date)	return date;
+		} catch (Exception ex) {}		    		
+		try {
+			LocalDate date = LocalDate.parse(s, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+			if (null != date)	return date;
+		} catch (Exception ex) {}		    		
+		return null;
+	}
+	
 	//#368 - 在表格中，有時表頭與內容沒有對齊的現象
 	/**
 	 * 修正JavaFx8表格，有時表頭與內容沒有對齊的現象
@@ -301,11 +328,9 @@ public class TableUtils {
 		    			double value = horizontalScrollBar.getValue();
 		    			horizontalScrollBar.setValue(value+1);
 		    			horizontalScrollBar.setValue(value);
-		    		}
-				
+		    		}				
 				});
-			}
-    		
+			}    		
     	}, delay);
     	
     }

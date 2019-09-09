@@ -7,6 +7,7 @@
 #include <opencv2/highgui/highgui.hpp>
 #include "ICommController.h"
 #include "PMS1_ImageSaveReporter.h"
+#include "ImageShareWriter.h"
 
 #define QUEUE_DEFAULT_CAPACITY 1000
 
@@ -28,6 +29,7 @@ public:
 	int outputWellCenterOffset(float& offsetX, float& offsetY);
 	void setCommController(ICommController* commController){ m_commController = commController; }
 	void setImageSaver(PMS1_ImageSaveReporter* saver){ m_saver = saver; };
+	void setImageShareWriter(ImageShareWriter* imageShareWriter){ m_imageShareWriter = imageShareWriter; }
 private:
 	Mat m_displayImg;
 	//因為有可能會改圖(blur)，所以儲存成另一張圖比較保險。
@@ -40,5 +42,6 @@ private:
 	int iCurMotorPosY = 0;
 	bool b_need_save = false;
 	PMS1_ImageSaveReporter* m_saver = NULL;
+	ImageShareWriter* m_imageShareWriter;
 };
 #endif // end of PMS1_BETTERID_H_

@@ -11,7 +11,11 @@ public class DeXipherException extends RuntimeException {
 		CALIB_PARAM_MISMATCH ("calibration parameter could be changed since the last experiment"),
 		READER_HARDWARE_ERROR ("reader hardware error({0})"), 
 		KITENC_NOT_FOUND ("kit enc not found.(id:{0})"), 
-		KITAPP_NOT_FOUND ("kit app not found.(name:{0}, version:{1})");
+		KITAPP_NOT_FOUND ("kit app not found.(name:{0}, version:{1})"),
+		WELL_CALIB_OFFSET_OUT_OF_RANGE ("calibration offset out of range"),
+		USER_CANCEL ("user cancel the operation"),
+		CALIB_CV_INCORRECT ("CV of all targets should be <= 5%");
+		
 		
 		private String messageFormat;
 		

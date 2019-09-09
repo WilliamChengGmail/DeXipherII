@@ -1,7 +1,12 @@
 package tirc.ma.dexipher2.views.calib;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
@@ -9,16 +14,16 @@ public class ImportKit {
 
 	private String ID;
 	private BooleanProperty Selected;
-	private StringProperty  ImportTime;
-	private StringProperty  ExpirationDate;
+	private ObjectProperty<LocalDateTime>  importedTime;
+	private ObjectProperty<LocalDate>  expirationDate;
 	private StringProperty 	KitName;
 	private StringProperty 	LotNumber;
 	
 	public ImportKit() {
 		ID = new String();
 		Selected = new SimpleBooleanProperty(false);
-		ImportTime = new SimpleStringProperty("");
-		ExpirationDate = new SimpleStringProperty("");
+		importedTime = new SimpleObjectProperty<>();
+		expirationDate = new SimpleObjectProperty<>();
 		KitName = new SimpleStringProperty("");
 		LotNumber = new SimpleStringProperty("");
 	}
@@ -40,24 +45,24 @@ public class ImportKit {
 		return Selected;
 	}
 	
-	public String getImportTime() {
-		return ImportTime.get();
+	public LocalDateTime getImportedTime() {
+		return importedTime.get();
 	}
-	public void setImportTime(String localDateTime) {
-		ImportTime.set(localDateTime);
+	public void setImportedTime(LocalDateTime localDateTime) {
+		importedTime.set(localDateTime);
 	}
-	public StringProperty ImportTimeProperty() {
-		return ImportTime;
+	public ObjectProperty<LocalDateTime> importedTimeProperty() {
+		return importedTime;
 	}
 	
-	public String getExpirationDate() {
-		return ExpirationDate.get();
+	public LocalDate getExpirationDate() {
+		return expirationDate.get();
 	}
-	public void setExpirationDate(String localDateTime) {
-		ExpirationDate.set(localDateTime);
+	public void setExpirationDate(LocalDate localDateTime) {
+		expirationDate.set(localDateTime);
 	}
-	public StringProperty ExpirationDateProperty() {
-		return ExpirationDate;
+	public ObjectProperty<LocalDate> expirationDateProperty() {
+		return expirationDate;
 	}
 	
 	public String getKitName() {

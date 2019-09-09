@@ -237,6 +237,27 @@ public class AssayController {
 
 		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 	}  	 
+	@RequestMapping(value = "", method = RequestMethod.DELETE, params = "temp")
+	public @ResponseBody ResponseEntity<?> deleteTempAssay(HttpServletRequest request,
+			@RequestParam("rawAssayId") String rawAssayId) {
+		JSONResult result = new JSONResult();
+
+		try{
+			Session session = (Session)request.getAttribute("session");
+
+			assayModel.deleteTempAssay(session, rawAssayId.equals("null")?null:rawAssayId);
+		}
+    	catch(DexipherModelException e1) {
+    		util.logException((Session)request.getAttribute("session"),e1,UserController.class);
+    		return new ResponseEntity<>(util.generateJSONResult(e1), HttpStatus.FORBIDDEN);
+    	}
+    	catch(Exception e){
+    		util.logException((Session)request.getAttribute("session"),e,UserController.class);
+    		return new ResponseEntity<JSONResult>(util.generateJSONResult(e), HttpStatus.FORBIDDEN);
+    	}
+
+		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+	} 
 	@RequestMapping(value = "/{assayId}/well/{wellIdx}/bead", method = RequestMethod.PUT)
 	public @ResponseBody ResponseEntity<?> updateAssayWell(HttpServletRequest request,
 			@PathVariable("assayId") String assayId,

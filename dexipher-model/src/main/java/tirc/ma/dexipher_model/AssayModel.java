@@ -190,4 +190,6 @@ public interface AssayModel {
 	 * 中斷匯入匯出行為
 	 */
 	void abortProcess();
+	
+	void deleteTempAssay(Session session, String rawAssayId);
 }

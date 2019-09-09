@@ -18,7 +18,12 @@ import org.controlsfx.control.spreadsheet.SpreadsheetView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.jfoenix.controls.JFXPopup;
+import com.jfoenix.controls.JFXPopup.PopupHPosition;
+import com.jfoenix.controls.JFXPopup.PopupVPosition;
+
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
+import javafx.beans.property.BooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
@@ -28,8 +33,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import tirc.ma.dexipher2.I18N;
+import tirc.ma.dexipher2.SVGIcons;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.protocol.ProtocolParamQuickFillController.FillRule;
 import tirc.ma.dexipher_model.EBeadType;
@@ -90,6 +97,13 @@ public class ProtocolParamController {
     @FXML
     private Pane methodPane;
     
+    @FXML
+    private Button weightingHelpBtn;
+    
+
+    private JFXPopup weightingHelpPopup;
+    
+    
     private ProtocolParamQuickFillController quickFillController;
     
     private ProtocolParamType analyteType = ProtocolParamType.Stardard;
@@ -103,7 +117,7 @@ public class ProtocolParamController {
 
     
     private EWeight[] weights = {
-        EWeight.BEST,	
+        EWeight.BEST,
     	EWeight.ONE_DIVIVE_Y,
     	EWeight.ONE_DIVIVE_X,
     	EWeight.ONE_DIVIVE_Y_SQUARE,
@@ -113,6 +127,7 @@ public class ProtocolParamController {
 
     private ECurveFitting[] curveFittings = {
       	ECurveFitting.BEST,
+      	ECurveFitting.LINEAR, //#436 - [CR20190417-1.10.2] 新增 Curve Fitting Method 選項新增一選項Linear
        	ECurveFitting.FOUR_PL,
        	ECurveFitting.FIVE_PL1,
        	ECurveFitting.FIVE_PL2,
@@ -132,23 +147,60 @@ public class ProtocolParamController {
     	init_language();
     	
     	registerAction_clearBtn();  
+
+    	//#435 - [CR20190417-1.10.1] 新增 Weight Method欄位旁新增一個I字樣的圖示，點擊觸發後，會跳出prompt視窗，說明此欄位各選項
+    	init_weightingHelpPopup();
+    	registerAction_weightingHelpBtn();
+    	
+    	//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    	JavaFxObservable.changesOf(cbCurveFittingMethod.valueProperty())
+    	.subscribe(change->{
+    		if (null!=this.dataDirty) this.dataDirty.set(true);
+    	});
+    	//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    	JavaFxObservable.changesOf(cbWeightMethod.valueProperty())
+    	.subscribe(change->{
+    		if (null!=this.dataDirty) this.dataDirty.set(true);
+    	});
+
     	
 	}
     
-    private String getString(EWeight method) {
+    //#435 - [CR20190417-1.10.1] 新增 Weight Method欄位旁新增一個I字樣的圖示，點擊觸發後，會跳出prompt視窗，說明此欄位各選項
+    private void init_weightingHelpPopup() {
+
+    	weightingHelpPopup = new JFXPopup();
+    	weightingHelpPopup.setPopupContent(buildWeightingMethodHelp());
+    	weightingHelpPopup.getStyleClass().add("weighting-help-pane");
+		
+	}
+
+    //#435 - [CR20190417-1.10.1] 新增 Weight Method欄位旁新增一個I字樣的圖示，點擊觸發後，會跳出prompt視窗，說明此欄位各選項
+    private void registerAction_weightingHelpBtn() {
+		weightingHelpBtn.setGraphic(SVGIcons.getInstance().get(SVGIcons.Type.Info));
+		weightingHelpBtn.disableProperty().bind(cbWeightMethod.disabledProperty());
+		
+		JavaFxObservable.actionEventsOf(weightingHelpBtn)
+		.subscribe(ae->{
+			weightingHelpPopup.show(weightingHelpBtn, PopupVPosition.TOP, PopupHPosition.RIGHT, -10, 10);
+		});
+		
+	}
+
+	private String getString(EWeight method) {
     	switch(method) {
     	case ONE_DIVIVE_Y:
-    		return "1/y";
+    		return I18N.get("quantitative.weighting_method.1_div_y");
     	case ONE_DIVIVE_X:
-    		return "1/x";
+    		return I18N.get("quantitative.weighting_method.1_div_x");
     	case ONE_DIVIVE_Y_SQUARE:
-    		return "1/y^2";
+    		return I18N.get("quantitative.weighting_method.1_div_y_sqr");
     	case ONE_DIVIVE_X_SQUARE:
-    		return "1/x^2";
+    		return I18N.get("quantitative.weighting_method.1_div_x_sqr");
     	case NONE:
-    		return "None";
+    		return I18N.get("quantitative.weighting_method.none");
     	case BEST:
-    		return "Best";
+    		return I18N.get("quantitative.weighting_method.best");
     	}
     	return "";
     }
@@ -156,13 +208,15 @@ public class ProtocolParamController {
     private String getString(ECurveFitting method) {
     	switch(method) {
     	case FOUR_PL:
-    		return "4PL";
+    		return I18N.get("quantitative.curve_fitting_method.4PL");
     	case FIVE_PL1:
-    		return "5PL";
+    		return I18N.get("quantitative.curve_fitting_method.5PL");
     	case FIVE_PL2:
-    		return "5PL V2";    		
+    		return I18N.get("quantitative.curve_fitting_method.5PL_V2");		
     	case BEST:
-    		return "Best";
+    		return I18N.get("quantitative.curve_fitting_method.best");
+		case LINEAR:
+			return I18N.get("quantitative.curve_fitting_method.linear");
     	}
     	return ""; 
     }
@@ -198,6 +252,7 @@ public class ProtocolParamController {
 		clearBtn.textProperty().bind(I18N.createStringBinding("protocol_detail.param.clear_btn"));
 		lbCurveFittingMethod.textProperty().bind(I18N.createStringBinding("protocol_detail.param.curve_fitting_method"));
 		lbWeightMethod.textProperty().bind(I18N.createStringBinding("protocol_detail.param.weight_method"));
+		
 	}
 
 
@@ -227,6 +282,8 @@ public class ProtocolParamController {
     				grid.getRows().add(buildWellRow(i, true));
     			}
     		}  
+    		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+    		if (null != this.dataDirty) dataDirty.set(true); 
     	});
     	
     	
@@ -445,6 +502,8 @@ public class ProtocolParamController {
 		} else {
 			cell.getStyleClass().add("error");
 		}
+		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+		if (null != this.dataDirty) dataDirty.set(true); 
 		
 	}
 	private boolean nonEmptyValidation(SpreadsheetCell cell) {
@@ -657,4 +716,45 @@ public class ProtocolParamController {
 		return rootPane;
 	}
 
+
+    //#435 - [CR20190417-1.10.1] 新增 Weight Method欄位旁新增一個I字樣的圖示，點擊觸發後，會跳出prompt視窗，說明此欄位各選項
+	private Pane buildWeightingMethodHelp() {
+		AnchorPane pane = new AnchorPane();
+		
+
+    	GridPane gridPane = new GridPane();
+
+		AnchorPane.setTopAnchor(gridPane, 10.0);
+		AnchorPane.setRightAnchor(gridPane, 10.0);
+		AnchorPane.setBottomAnchor(gridPane, 10.0);
+		AnchorPane.setLeftAnchor(gridPane, 10.0);
+		
+		pane.getChildren().add(gridPane);
+
+    	gridPane.setHgap(5.0);
+    	gridPane.setVgap(5.0);
+    	
+        Label weightingBestHelpLabel = new Label(I18N.get("quantitative.weighting_method.best.help"));
+        Label weighting1divYHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_y.help"));
+        Label weighting1divXHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_x.help"));
+        Label weighting1divYSqrHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_y_sqr.help"));
+        Label weighting1divXSqrHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_x_sqr.help"));
+        Label weightingNoneHelpLabel = new Label(I18N.get("quantitative.weighting_method.none.help"));
+		
+        gridPane.add(weightingBestHelpLabel, 0, 0);
+        gridPane.add(weighting1divYHelpLabel, 0, 1);
+        gridPane.add(weighting1divXHelpLabel, 0, 2);
+        gridPane.add(weighting1divYSqrHelpLabel, 0, 3);
+        gridPane.add(weighting1divXSqrHelpLabel, 0, 4);
+        gridPane.add(weightingNoneHelpLabel, 0, 5);
+        
+        return pane;
+
+	}
+	//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
+	private BooleanProperty dataDirty = null;
+	public void setDitryProperty(BooleanProperty dataDirty) {
+		this.dataDirty = dataDirty;
+	}
+	
 }

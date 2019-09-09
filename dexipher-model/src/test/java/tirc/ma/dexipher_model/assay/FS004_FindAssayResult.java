@@ -55,7 +55,7 @@ public class FS004_FindAssayResult extends TestMethodCollector {
 	@Test
 	@TestCaseInfo(input = "a assay id", expected="the assay")
 	public void TC001() throws Exception {
-		Assay assay = assayModel.findAssayResult(session, "assay_A11", 300, 0 ) ;
+		Assay assay = assayModel.findAssayResult(session, "assay_E10", -1, 4 ) ;
 		Gson gson = new Gson() ;
 		System.out.println( gson.toJson(assay) );
 		assertThat( assay, is(notNullValue()) ) ;

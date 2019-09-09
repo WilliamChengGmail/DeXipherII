@@ -1,5 +1,7 @@
 package tirc.ma.dexipher_model.account;
 
+import java.util.Collection;
+
 import javax.annotation.Resource;
 
 import org.junit.Before;
@@ -13,6 +15,8 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.google.gson.Gson;
 
 import tirc.authority.Session;
 import tirc.ma.dexipher_model.AccountModel;
@@ -125,6 +129,29 @@ public class FS019_UpdateUser extends TestMethodCollector {
 		User user = accountModel.findUserByAccount( session, AccountModel.PLEXBIO_ADMIN ) ;
 		user.getGrantedDataRoles().add("ALLDATA");
 		accountModel.updateUser(session, user);
+	}
+
+//	@Test
+	public void TC003() throws Exception {
+		Collection<User> users = accountModel.findAllUsers(session);
+		int enableCount = 0;
+		for(User u : users) {
+			if(u.isEnabled())
+				enableCount++;
+		}
+		System.out.println("enableCount : " + enableCount);
+		
+		for(int i = 0; i < 5 ; i++) {
+			User user = new User();
+			user.setAccount("A_"+i);
+			user.setEnabled(false);
+			user.setDefaultDataRole("A");
+			accountModel.createUser(session, user);
+			
+			user = accountModel.findUserByAccount( session, "A_"+i ) ;
+			user.setEnabled(true);
+			accountModel.updateUser(session, user);
+		}		
 	}
 
 

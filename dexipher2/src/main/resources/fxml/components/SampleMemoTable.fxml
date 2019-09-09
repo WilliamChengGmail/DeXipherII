@@ -8,14 +8,14 @@
    <children>
       <TableView fx:id="tbSample" prefHeight="200.0" prefWidth="200.0">
         <columns>
-          <TableColumn fx:id="tbcolName" minWidth="40.0" prefWidth="40.0" text="No." />
-          <TableColumn fx:id="tbcolWells" minWidth="60.0" prefWidth="60.0" text="Well" />
-            <TableColumn fx:id="tbcolSpecimenType" minWidth="80.0" text="Specimen ID" />
-            <TableColumn fx:id="tbcolCancerType" minWidth="100.0" prefWidth="100.0" text="Cancer Type" />
-            <TableColumn fx:id="tbcolPatName" minWidth="80.0" text="Name" />
-            <TableColumn fx:id="tbcolDOB" minWidth="80.0" text="DOB" />
-            <TableColumn fx:id="tbcolDesc" minWidth="120.0" prefWidth="120.0" text="Desc" />
-            <TableColumn fx:id="dilutionTableColumn" prefWidth="75.0" text="Dilution" />
+          <TableColumn fx:id="tbcolName" prefWidth="50.0" text="No." />
+          <TableColumn fx:id="tbcolWells" prefWidth="70.0" text="Well" />
+            <TableColumn fx:id="tbcolSpecimenType" prefWidth="120.0" text="Specimen ID" />
+            <TableColumn fx:id="tbcolDesc" prefWidth="120.0" text="Patient ID" />
+            <TableColumn fx:id="tbcolCancerType" prefWidth="120.0" text="Cancer Type" />
+            <TableColumn fx:id="tbcolPatName" prefWidth="120.0" text="Name" />
+            <TableColumn fx:id="tbcolDOB" prefWidth="120.0" text="DOB" />
+            <TableColumn fx:id="dilutionTableColumn" prefWidth="60.0" text="Dilution" />
         </columns>
       </TableView>
    </children>

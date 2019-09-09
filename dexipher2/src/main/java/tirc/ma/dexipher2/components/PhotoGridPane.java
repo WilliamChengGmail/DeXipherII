@@ -67,6 +67,7 @@ public class PhotoGridPane extends GridPane{
 		    			    			    	
 		    	ImageView imgView = new ImageView();
 		    	pane.getChildren().add(imgView);
+		    	//imgView.setPreserveRatio(true);
 		    			    	
 		    	imgView.fitWidthProperty().bind(pane.widthProperty());
 		    	imgView.fitHeightProperty().bind(pane.heightProperty());

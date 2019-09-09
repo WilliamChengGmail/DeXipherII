@@ -24,6 +24,8 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.gson.Gson;
+
 import tirc.authority.Session;
 import tirc.ma.dexipher_model.AccountModel;
 import tirc.ma.dexipher_model.Assay;
@@ -203,6 +205,14 @@ public class FS001_CreateAssay extends TestMethodCollector {
 				assertThat( assaySample2.getAssayWells(), hasItems( hasProperty("wellIdx", is(3)), hasProperty("wellIdx", is(4) ) ) ) ;
 			}
 		}
-
+		String rawAssayId = newAssay.getRawAssayId();
+		Assay foundAssay = assayModel.findAssayResult(session, id, -1, 4) ;
+		System.out.println("Asssay:"+new Gson().toJson(foundAssay));
+		
+		assayModel.deleteTempAssay(session, rawAssayId);
+		
+		foundAssay = assayModel.findAssayResult(session, id, -1, 4 ) ;
+		System.out.println("Asssay:"+new Gson().toJson(foundAssay));
+		
 	}
 }

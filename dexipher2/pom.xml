@@ -5,7 +5,7 @@
 
 	<groupId>tirc.ma</groupId>
 	<artifactId>dexipher2</artifactId>
-	<version>1.7.10.14</version>
+	<version>1.7.10.15.0910</version>
 	<packaging>jar</packaging>
 
 	<name>DeXipher2</name>
@@ -69,6 +69,14 @@
     		<artifactId>controlsfx</artifactId>
     		<version>8.40.14</version>
 		</dependency>
+		
+		<!-- https://mvnrepository.com/artifact/org.fxmisc.richtext/richtextfx -->
+		<dependency>
+		    <groupId>org.fxmisc.richtext</groupId>
+		    <artifactId>richtextfx</artifactId>
+		    <version>0.10.1</version>
+		</dependency>
+		
 			 
 		<dependency>	 
 			<groupId>tirc.ma</groupId>
@@ -99,7 +107,21 @@
   			<artifactId>dexipher-crypto</artifactId>
   			<version>0.1</version>
   		</dependency>
-  
+
+		<dependency>
+			<groupId>tirc.ma</groupId>
+			<artifactId>dexipher-qrcode</artifactId>
+			<version>0.3</version>
+
+			<exclusions>
+			   <exclusion>
+			       <groupId>org.slf4j</groupId>
+			        <artifactId>slf4j-log4j12</artifactId>
+			    </exclusion>
+			</exclusions>
+						
+		</dependency>
+		
 		<!-- opencv modules here -->
 		<!-- mvn install:install-file -DgroupId=opencv.com -DartifactId=opencv -Dversion=3.3 -Dfile=opencv-330.jar -Dpackaging=jar -DgeneratePom=true
         mvn install:install-file -Dfile=opencv_java330.dll -DgroupId=opencv.com -DartifactId=opencv64  -Dversion=3.3 -Dpackaging=dll -DgeneratePom=true  -->
@@ -185,8 +207,10 @@
   			<artifactId>dexipher-config</artifactId>
 		  	<version>0.1</version>
 		</dependency>	
+
 				
 	</dependencies>
+	
 
 	<build>
 		<finalName>${project.artifactId}</finalName>

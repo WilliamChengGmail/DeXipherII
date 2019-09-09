@@ -3,6 +3,7 @@
 <?import com.jfoenix.controls.JFXButton?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.TitledPane?>
 <?import javafx.scene.control.ToggleGroup?>
@@ -11,8 +12,9 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane fx:id="ahpane_root" prefHeight="581.0" prefWidth="944.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.setting.SettingPlexbioController">
+<AnchorPane fx:id="ahpane_root" prefHeight="690.0" prefWidth="944.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.setting.SettingPlexbioController">
    <children>
       <GridPane hgap="10.0" layoutX="35.0" layoutY="32.0" prefHeight="425.0" prefWidth="631.0" vgap="10.0" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="30.0">
          <columnConstraints>
@@ -35,127 +37,181 @@
                   </HBox>
                </children>
             </AnchorPane>
-            <GridPane fx:id="gd_root" hgap="5.0" vgap="5.0" GridPane.columnIndex="1">
-               <columnConstraints>
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints minHeight="120.0" prefHeight="120.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="120.0" prefHeight="120.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-               </rowConstraints>
-               <children>
-                  <TitledPane fx:id="ruoSuspendPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="RUO Suspend" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                     <content>
-                        <GridPane>
-                           <columnConstraints>
-                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
-                           </columnConstraints>
-                           <rowConstraints>
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                           </rowConstraints>
-                           <children>
-                              <Label fx:id="lb_ruomsg" text="Allow Suspend when analyzing" />
-                              <RadioButton fx:id="rb_ruosuspendno" mnemonicParsing="false" text="No" GridPane.rowIndex="1" />
-                              <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.rowIndex="2">
+            <ScrollPane fx:id="scrollPane" fitToWidth="true" style="-fx-background-color: transpant;" GridPane.columnIndex="1">
+               <content>
+                  <VBox fx:id="optionPane" spacing="10.0">
+                     <children>
+                        <TitledPane fx:id="reminderPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Reminder">
+                           <content>
+                              <VBox spacing="5.0">
                                  <children>
-                                    <RadioButton fx:id="rb_ruosuspendyes" mnemonicParsing="false" text="Yes, Expiration" />
-                                    <TextField fx:id="tf_ruosuspendyes" prefHeight="23.0" prefWidth="80.0" />
-                                    <Label fx:id="lb_ruohours" text="Hours" />
+                                    <Label fx:id="lb_calibraexpdays" text="Calibration Expiration Days :" />
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="tf_calibraexpdays" />
+                                          <Label fx:id="lb_expir_days" text="days" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="lb_reminderstartdays" text="Reminder Start Days :" />
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="tf_reminderstartdays" />
+                                          <Label fx:id="lb_reminder_days" text="days" />
+                                       </children>
+                                    </HBox>
                                  </children>
-                              </HBox>
-                           </children>
-                        </GridPane>
-                     </content>
-                  </TitledPane>
-                  <TitledPane fx:id="reminderPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Reminder">
-                     <content>
-                        <GridPane prefHeight="100.0" prefWidth="200.0">
-                           <columnConstraints>
-                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
-                           </columnConstraints>
-                           <rowConstraints>
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                           </rowConstraints>
-                           <children>
-                              <Label fx:id="lb_calibraexpdays" text="Calibration Expiration Days :" />
-                              <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="5.0" GridPane.rowIndex="1">
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                        <TitledPane fx:id="beadMixedOptionTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="V6, V7 Scan">
+                           <content>
+                              <VBox spacing="10.0">
                                  <children>
-                                    <TextField fx:id="tf_calibraexpdays" />
-                                    <Label fx:id="lb_expir_days" text="days" />
+                                    <Label fx:id="beadMixedOptionDescLabel" text="V6, V7 scan in the same well" />
+                                    <RadioButton fx:id="disableBeadMixedOptionRadioButton" mnemonicParsing="false" selected="true" text="No">
+                                       <toggleGroup>
+                                          <ToggleGroup fx:id="beadMixedOptionToggleGroup" />
+                                       </toggleGroup>
+                                    </RadioButton>
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <RadioButton fx:id="enableBeadMixedOptionRadioButton" mnemonicParsing="false" text="Yes" toggleGroup="$beadMixedOptionToggleGroup" />
+                                       </children>
+                                    </HBox>
                                  </children>
-                              </HBox>
-                              <Label fx:id="lb_reminderstartdays" text="Reminder Start Days :" GridPane.rowIndex="2" />
-                              <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="5.0" GridPane.rowIndex="3">
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                        <TitledPane fx:id="radiusTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Radius">
+                           <content>
+                              <VBox spacing="5.0">
                                  <children>
-                                    <TextField fx:id="tf_reminderstartdays" />
-                                    <Label fx:id="lb_reminder_days" text="days" />
+                                    <HBox alignment="CENTER_LEFT">
+                                       <children>
+                                          <Label fx:id="genericRadiusLabel" text="Quick Read, Qualitative Radius: " />
+                                       </children>
+                                    </HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="genericRadiusTextField" />
+                                          <Label fx:id="genericRadiusUnitLabel" text="um" />
+                                       </children>
+                                    </HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <Label fx:id="quantitativeRadiusLabel" text="Quantitative Radius:" />
+                                       </children>
+                                    </HBox>
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="quantitativeRadiusTextField" />
+                                          <Label fx:id="quantitativeRadiusUnitLabel" text="um" />
+                                       </children>
+                                    </HBox>
                                  </children>
-                              </HBox>
-                           </children>
-                        </GridPane>
-                     </content>
-                  </TitledPane>
-                  <TitledPane fx:id="mdSuspendPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="MD Suspend" GridPane.rowIndex="1">
-                     <content>
-                        <GridPane fx:id="lb_mdsuspend" hgap="10.0">
-                           <columnConstraints>
-                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
-                           </columnConstraints>
-                           <rowConstraints>
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                           </rowConstraints>
-                           <children>
-                              <Label fx:id="lb_mdmsg" text="Allow Suspend when analyzing" />
-                              <RadioButton fx:id="rb_mdsuspendno" mnemonicParsing="false" text="No" GridPane.rowIndex="1" />
-                              <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="5.0" GridPane.rowIndex="2">
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                        <TitledPane fx:id="suspensionTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Assay Suspension">
+                           <content>
+                              <VBox spacing="10.0">
                                  <children>
-                                    <RadioButton fx:id="rb_mdsuspendyes" mnemonicParsing="false" text="Yes, Expiration" />
-                                    <TextField fx:id="tf_mdsuspendyes" prefHeight="23.0" prefWidth="80.0" />
-                                    <Label fx:id="lb_mdhours" text="Hours" />
+                                    <Label fx:id="suspensionMsgLable" text="Allow Assay Suspension during Analysis" />
+                                    <RadioButton fx:id="suspensionNoRadioBtn" mnemonicParsing="false" text="No" />
+                                    <GridPane>
+                                       <columnConstraints>
+                                          <ColumnConstraints hgrow="NEVER" minWidth="10.0" prefWidth="70.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+                                       </columnConstraints>
+                                       <rowConstraints>
+                                          <RowConstraints minHeight="10.0" vgrow="SOMETIMES" />
+                                          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                       </rowConstraints>
+                                       <children>
+                                          <RadioButton fx:id="suspensionYesRadioBtn" mnemonicParsing="false" text="Yes, " />
+                                          <HBox fx:id="mdSuspensionPane" alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1">
+                                             <children>
+                                                <Label fx:id="mdAssayLabel" text="IntelliPlex Assays" />
+                                                <TextField fx:id="mdSuspensionTimeoutTextField" prefWidth="50.0" />
+                                                <Label fx:id="mdSuspensionHourLabel" text="Hours" />
+                                             </children>
+                                          </HBox>
+                                          <HBox fx:id="genericSuspensionPane" alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                             <children>
+                                                <Label fx:id="genericAssayLabel" text="Generic Assays" />
+                                                <TextField fx:id="genericSuspensionTimeoutTextField" prefWidth="50.0" />
+                                                <Label fx:id="genericSuspensionHourLabel" text="Hours" />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </GridPane>
                                  </children>
-                              </HBox>
-                           </children>
-                        </GridPane>
-                     </content>
-                  </TitledPane>
-                  <TitledPane fx:id="beadMixedOptionTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="V6, V7 Scan" GridPane.columnIndex="1">
-                     <content>
-                        <GridPane>
-                           <columnConstraints>
-                              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
-                           </columnConstraints>
-                           <rowConstraints>
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                              <RowConstraints maxHeight="30.0" minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                           </rowConstraints>
-                           <children>
-                              <Label fx:id="beadMixedOptionDescLabel" text="V6, V7 scan in the same well" />
-                              <RadioButton fx:id="disableBeadMixedOptionRadioButton" mnemonicParsing="false" selected="true" text="No" GridPane.rowIndex="1">
-                                 <toggleGroup>
-                                    <ToggleGroup fx:id="beadMixedOptionToggleGroup" />
-                                 </toggleGroup>
-                              </RadioButton>
-                              <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.rowIndex="2">
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                        <TitledPane fx:id="beadCombTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="MicroDisc Combination">
+                           <content>
+                              <VBox spacing="5.0">
                                  <children>
-                                    <RadioButton fx:id="enableBeadMixedOptionRadioButton" mnemonicParsing="false" text="Yes" toggleGroup="$beadMixedOptionToggleGroup" />
+                                    <Label fx:id="beadCombMsgLabel" text="Similarity Rate:" />
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="beadCombRateTextField" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="lowBeadCountLabel" text="Low Bead Count:" />
+                                    <HBox>
+                                       <children>
+                                          <TextField fx:id="lowBeadCountTextField" />
+                                       </children>
+                                    </HBox>
                                  </children>
-                              </HBox>
-                           </children>
-                        </GridPane>
-                     </content>
-                  </TitledPane>
-               </children>
-            </GridPane>
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                        <TitledPane fx:id="a1CalibTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="A1 Calibration">
+                          <content>
+                              <VBox spacing="5.0">
+                                 <children>
+                                    <Label fx:id="a1CalibXMsgLabel" text="X Criterion:" />
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="a1CalibXTextField" />
+                                          <Label fx:id="a1CalibXUnitLabel" text="steps" />
+                                          <Label fx:id="a1CalibXUmValue" text="( 0 um)" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="a1CalibYMsgLabel" text="Y Criterion:" />
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="a1CalibYTextField" />
+                                          <Label fx:id="a1CalibYUnitLabel" text="steps" />
+                                          <Label fx:id="a1CalibYUmValue" text="( 0 um)" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+                          </content>
+                        </TitledPane>
+                        <TitledPane fx:id="repoPathTitledPane" animated="false" collapsible="false" maxHeight="1.7976931348623157E308" text="Server Repository Location">
+                           <content>
+                              <VBox spacing="5.0">
+                                 <children>
+                                    <Label fx:id="repoPathMsgLabel" text="Location (Remote):" />
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <TextField fx:id="imgPathTextField" prefWidth="500.0" />
+                                       </children>
+                                    </HBox>
+                                    <Label />
+                                 </children>
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                     </children>
+                  </VBox>
+               </content>
+            </ScrollPane>
          </children>
       </GridPane>
    </children>

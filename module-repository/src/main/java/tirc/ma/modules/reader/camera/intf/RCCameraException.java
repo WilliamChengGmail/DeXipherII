@@ -14,7 +14,10 @@ public class RCCameraException extends ModuleException {
 		CAMERA_BAD_PARAMETER		,
 		CAMERA_OFF_LINE				,
 		CAMERA_COMM_INIT_FAIL		,
-		CAMERA_COMM_FAIL
+		CAMERA_COMM_FAIL			, 
+		WELL_CENTER_DET_ERROR		,
+		BEAD_DET_RECOG_ERROR		,
+		AUTOFOCUS_ERROR					
 
 	}
 	

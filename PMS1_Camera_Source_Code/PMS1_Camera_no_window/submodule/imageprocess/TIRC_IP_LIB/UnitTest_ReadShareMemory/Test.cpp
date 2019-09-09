@@ -18,8 +18,18 @@ private:
 			[&]{ TC001(); });
 		add("UnitTest", "TC002", "read memory",
 			[&]{ TC002(); });
-		add("UnitTest", "TC003", "deinit",
+		add("UnitTest", "TC003", "write data to MemoryShareCreator ( data )",
 			[&]{ TC003(); });
+		add("UnitTest", "TC004", "deinit",
+			[&]{ TC004(); });
+		add("UnitTest", "read", "read memory",
+			[&]{ doRead(); });
+		add("UnitTest", "write", "write data to MemoryShareCreator ( data )",
+			[&]{ doWrite(); });
+		add("UnitTest", "readByte", "read single byte (idx)",
+			[&]{ doReadSingleByte(); });
+		add("UnitTest", "writeByte", "write single byte ( data idx )",
+			[&]{ doWriteSingleByte(); });
 		add("MemoryLeakTest", "MLTC001", "Memory leak test of MemoryShareReader's init, deinit func.",
 			[&]{ MLTC001(); });
 		add("MemoryLeakTest", "MLTC002", "Memory leak test of MemoryShareReader's readData func.",
@@ -33,6 +43,24 @@ private:
 	void TC001(){
 		memoryShareReader.createFileMapping(2048, "MyFileMappingObject");
 	}
+
+	void doReadSingleByte(){
+		int user_input;
+		cin >> user_input;
+		char data = 0;
+		memoryShareReader.readByte(&data, user_input);
+		printf("readByte: %d\n", data);
+	}
+
+	void doWriteSingleByte(){
+		int user_input_data, user_input_idx;
+		cin >> user_input_data;
+		cin >> user_input_idx;
+		char data = 0;
+		memoryShareReader.writeByte(user_input_data, user_input_idx);
+		cout << "writeByte" << endl;
+	}
+
 
 	void doRead(){
 		char* buffer = new char[2048];
@@ -56,6 +84,24 @@ private:
 	}
 
 	void TC003(){
+		doWrite();
+	}
+
+	void doWrite(){
+		string user_input;
+		cin >> user_input;
+		int length = user_input.length();
+		char* buffer = new char[2048];
+		buffer[0] = length & 0x000000ff;
+		buffer[1] = (length & 0x0000ff00) >> 8;
+		buffer[2] = (length & 0x00ff0000) >> 16;
+		buffer[3] = (length & 0xff000000) >> 24;
+		CopyMemory(buffer + 4, user_input.c_str(), length);
+		memoryShareReader.writeData(0, buffer, length + 4);
+		delete buffer;
+	}
+
+	void TC004(){
 		memoryShareReader.deinit();
 	}
 

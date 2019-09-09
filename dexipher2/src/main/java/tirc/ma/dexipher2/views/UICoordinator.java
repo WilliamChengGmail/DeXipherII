@@ -1,18 +1,14 @@
 package tirc.ma.dexipher2.views;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
-
 import org.controlsfx.control.MaskerPane;
 import org.controlsfx.control.NotificationPane;
 import org.controlsfx.control.Notifications;
-import org.controlsfx.control.StatusBar;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,25 +21,26 @@ import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import tirc.ma.dexipher2.DeXipher2Application;
 import tirc.ma.dexipher2.DeXipherPrefs;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.tools.DateUtil;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.tools.LogSummary;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
@@ -89,8 +86,8 @@ public class UICoordinator {
 		
 	}
 	
-	public int normalTextFeildWordLimitSize = 64;
-	public int DateTextFeildWordLimitSize = 8;
+	public static int normalTextFeildWordLimitSize = 64;
+	public static int DateTextFeildWordLimitSize = 8;
 	
 	private DeXipher2Application mainApp;
 	private Stage mainStage;
@@ -102,7 +99,7 @@ public class UICoordinator {
 	private NotificationPane notificationBar;	
     private MaskerPane waitingMasker;
     
-    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    //private  DateTimeFormatter formatter = DeXipherUtil.DISPLAY_DATE_FORMATTER;
 	
 	//private HashMap<WorkspaceID, Pane> workspacePanes = new HashMap<>();
 	//private HashMap<WorkspaceID, WorkspaceController> workspaceControllers = new HashMap<>();
@@ -112,7 +109,7 @@ public class UICoordinator {
     private BooleanProperty scanning = new SimpleBooleanProperty(false);
 	
 	private LogSummary logSummary;
-	
+		
 	private UICoordinator() {
 	}
 	
@@ -545,10 +542,12 @@ public class UICoordinator {
 		iconResizeOptions.clear();
 		closeAllWorkspaces();
 	}
-
+	
+	/*
 	public DateTimeFormatter getGeneralDateTimeFormat() {
 		return formatter;
 	}
+	*/
 	
 	// #387: [CR20190104-8#3] DeXipher機台在讀取掃盤時，機台應顯示橘色燈號
 	private Disposable dispSystemBusyLed = null;
@@ -565,20 +564,86 @@ public class UICoordinator {
 		    			JavaFxObservable.valuesOf(readerManager.motorAutoHomingProperty()),
 		    			JavaFxObservable.valuesOf(readerOccupiedProperty()))
 		.observeOn(Schedulers.io())
+		.filter(i->readerManager.initializedProperty().get() && readerManager.connectedProperty().get())
 		.map(i->{
 			return (readerManager.motorAutoHomingProperty().get() || readerOccupiedProperty().get());
 		})
 		.doOnNext(busy->{
-			try {
-				if (busy) {
-					readerManager.setSystemLed(EnableState.ENABLE).blockingSubscribe();					
-				} else {
-					readerManager.setSystemLed(EnableState.DISABLE).blockingSubscribe();		
+			//#395 - retry to update system led
+			for (int count=0; count<3; count++) {
+				try {
+					logger.info("update system led(busy:{})", busy);
+					if (busy) {
+						readerManager.setSystemLed(EnableState.ENABLE).blockingSubscribe();					
+					} else {
+						readerManager.setSystemLed(EnableState.DISABLE).blockingSubscribe();		
+					}
+					break;
+				}catch(Exception e) {
+					logger.warn("failed to set system led", e);
 				}
-			}catch(Exception e) {
-				// nothing to do 
 			}
 		})
 		.subscribe();
+	}
+	
+	
+	public static <T> T createFXController(String fxmlPath) {
+    	FXMLLoader loader = UICoordinator.getInstance().createFXMLoader(fxmlPath);    	
+        if (null != loader) {
+        	try {
+        		loader.load();
+        		T controller = loader.<T>getController();
+        		return controller;    			
+       		} catch (IOException e) {
+       			logger.error(e.getMessage(), e);
+   			}
+       	}
+        return null;		    		
+	}
+	
+	//#472 - [CR20190417-2.7.2] 新增 計算機畫面，可使用小算盤功能輸入相關運算
+	private Disposable focusOwnerChangedListener = null;
+	private Node prevFocusNode = null;
+	private Node curFocusNode = null;
+	public void subscribeFocusOwnerChangedEvent() {
+		
+		if (null != focusOwnerChangedListener) {
+			focusOwnerChangedListener.dispose();
+			focusOwnerChangedListener = null;
+			prevFocusNode = null;
+			curFocusNode = null;
+		}
+		
+		focusOwnerChangedListener = JavaFxObservable.changesOf(mainStage.getScene().focusOwnerProperty())
+		.subscribe(changes->{			
+			prevFocusNode = changes.getOldVal();
+			curFocusNode = changes.getNewVal();
+		});		
+
+	}
+	public Node getPrevFocusNode() {
+		return prevFocusNode;
+	}
+	public Node getCurFocusNode() {
+		return curFocusNode;
+	}
+	
+	
+	/**
+	 * 檢查是否分析儀已接上且就緒, 假如未就緒，彈跳出警告視窗，並消化事件流
+	 */
+	public Observable<?> showReaderNotReadyRx () {
+		return Observable.just(1)		
+		.map(e->isReaderBusy())
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(busy->{
+			if (busy) {
+				String title = I18N.get("dialog.title.warn");
+				String content = I18N.get("dialog.content.reader_not_ready");
+				DialogUtil.showGenericDialog(AlertType.WARNING, title, null, content);				
+			}
+		})
+		.filter(busy->!busy);
 	}
 }

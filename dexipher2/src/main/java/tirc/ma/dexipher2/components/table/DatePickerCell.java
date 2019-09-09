@@ -14,7 +14,6 @@ import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.util.StringConverter;
-import tirc.ma.dexipher2.views.UICoordinator;
 
 public class DatePickerCell<S, T> extends TableCell<S, T> {
 
@@ -23,11 +22,15 @@ public class DatePickerCell<S, T> extends TableCell<S, T> {
 	// Converter for converting the text in the text field to the user type, and vice-versa:
     private StringConverter<T> converter;
     
-    public DatePickerCell(StringConverter<T> converter) {
+	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+	private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+	    
+    public DatePickerCell(StringConverter<T> converter, DateTimeFormatter formatter) {
     	
-    	DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+    	if (null!=formatter) {
+    		this.formatter = formatter;
+    	}
     	
-    	// test
     	datepicker.setConverter(new StringConverter<LocalDate>() {
     		@Override 
     	     public String toString(LocalDate date) {
@@ -50,13 +53,16 @@ public class DatePickerCell<S, T> extends TableCell<S, T> {
     	
     	//
     	this.converter = converter;
-    	itemProperty().addListener((obx, oldItem, newItem) -> {
+    	/*
+    	this.itemProperty().addListener((obx, oldItem, newItem) -> {
+        	System.out.println("item property:"+ newItem);
             if (newItem == null) {
                 setText(null);
             } else {
                 setText(converter.toString(newItem));
             }
         });
+        */
     	setGraphic(datepicker);
         setContentDisplay(ContentDisplay.TEXT_ONLY);
         
@@ -106,7 +112,7 @@ public class DatePickerCell<S, T> extends TableCell<S, T> {
     /**
      * Convenience converter that does nothing (converts Strings to themselves and vice-versa...).
      */
-    public static final StringConverter<String> IDENTITY_CONVERTER = new StringConverter<String>() {
+    public static final  StringConverter<String> IDENTITY_CONVERTER = new StringConverter<String>() {
 
         @Override
         public String toString(String object) {
@@ -123,22 +129,36 @@ public class DatePickerCell<S, T> extends TableCell<S, T> {
      * Convenience method for creating an EditCell for a String value.
      * @return
      */
-    public static <S> DatePickerCell<S, String> createDatePickerCell() {
-        return new DatePickerCell<S, String>(IDENTITY_CONVERTER);
+    public static <S> DatePickerCell<S, String> createDatePickerCell(DateTimeFormatter formatter) {
+
+        return new DatePickerCell<S, String>(IDENTITY_CONVERTER, formatter);
     }
+    
+
+    
+    /**
+     * Convenience method for creating an EditCell for a LocalDate value.
+     * @return
+     */
+    public static <S> DatePickerCell<S, LocalDate> createLocalDatePickerCell(StringConverter<LocalDate> converter,  DateTimeFormatter formatter) {
+    	        
+    	return new DatePickerCell<S, LocalDate>(converter, formatter);
+    }
+    
     
     // set the text of the text field and display the graphic
     @Override
     public void startEdit() {
-    	DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
-    	
+
         super.startEdit();
         
         String strDate = converter.toString(getItem());
-        if(null!=strDate && !strDate.isEmpty())
+        System.out.println("strDate:"+strDate);
+        if(null!=strDate && !strDate.isEmpty()) {
         	datepicker.setValue(LocalDate.parse(strDate, formatter));
-        else
+        } else {
         	datepicker.setValue(null);
+        }
         setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         datepicker.requestFocus();   
     }
@@ -157,7 +177,6 @@ public class DatePickerCell<S, T> extends TableCell<S, T> {
         // This block is necessary to support commit on losing focus, because the baked-in mechanism
         // sets our editing state to false before we can intercept the loss of focus.
         // The default commitEdit(...) method simply bails if we are not editing...
-    	System.out.println("===>"+item);
     	if (item!=null) {
 	        if (! isEditing() && ! item.equals(getItem())) {
 	            TableView<S> table = getTableView();
@@ -171,10 +190,30 @@ public class DatePickerCell<S, T> extends TableCell<S, T> {
 	        }
 	        super.commitEdit(item);
         }
-    	else {
-    		super.commitEdit(null);
+    	else {  
+            TableView<S> table = getTableView();
+            if (table != null) {
+                TableColumn<S, T> column = getTableColumn();
+                CellEditEvent<S, T> event = new CellEditEvent<>(table, 
+                        new TablePosition<S,T>(table, getIndex(), column), 
+                        TableColumn.editCommitEvent(), item);
+                Event.fireEvent(column, event);
+            }
+    		super.commitEdit(null);  
     	}
         
         setContentDisplay(ContentDisplay.TEXT_ONLY);
     }
+
+
+	@Override
+	protected void updateItem(T item, boolean empty) {
+		super.updateItem(item, empty);
+		
+		if (item == null || empty) {
+			setText(null);
+		} else {
+			 setText(converter.toString(item));
+		}
+	}
 }

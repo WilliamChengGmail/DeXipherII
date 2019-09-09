@@ -27,10 +27,15 @@ public class PlateUITypeListManager {
 	 * @return 帶有目前新增的數的物件
 	 */
 	public SelectedItem increase(int type, int repeat, int wellIdx, int limit){
+		//System.out.println(String.format("%d, %d, %d, %d", type, repeat, wellIdx, limit));
 		if(typeCount.get(type) == null)
 			typeCount.put(type, new ArrayList<SelectedItem>());
 		if(repeat == 0){
 			System.err.println("repeat is zero!!");
+			return null;
+		}
+		if(limit == 0) {
+			System.err.println("limit is zero!!");
 			return null;
 		}
 		List<SelectedItem> typeList = typeCount.get(type);		
@@ -38,11 +43,13 @@ public class PlateUITypeListManager {
 			SelectedItem item = new SelectedItem(type, wellIdx, 1);
 			typeList.add(item);
  			insertedItem[wellIdx] = item;
+ 			lastRepeatNum = repeat;
 			return item;
 		}
 		int theSameCount = 1;
 		SelectedItem lastItem = typeList.get(typeList.size()-1);
 		if( lastRepeatNum == NEVER_USE || lastRepeatNum == repeat ) { //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
+			//System.err.println(String.format("lastRepeatNum == NEVER_USE || lastRepeatNum == repeat %d, %d, %d, %d", lastRepeatNum, NEVER_USE, lastRepeatNum, repeat));
 			//System.out.println("lastNum:" + lastNum);
 			for(int i = typeList.size()-2;i>=0;i--){
 				SelectedItem currItem = typeList.get(i);
@@ -52,7 +59,7 @@ public class PlateUITypeListManager {
 					theSameCount++ ;
 			}
 		}else {
-			//System.out.println("repeat number change detected! Entering next number! lastRepeatNum:" + lastRepeatNum + ", input repeat:" + repeat);
+			//System.err.println("repeat number change detected! Entering next number! lastRepeatNum:" + lastRepeatNum + ", input repeat:" + repeat);
 			theSameCount = Integer.MAX_VALUE; //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
 		}
 		
@@ -63,7 +70,7 @@ public class PlateUITypeListManager {
 			if(limit != TYPE_NO_LIMIT){
 				int diffCount = getDiffCount(typeList);
 				if(diffCount >= limit){
-					System.err.println("curr type has " + diffCount + " different kind of samples, reach limit! ignore insert cmd!");
+					System.err.println("curr type has " + diffCount + " different kind of samples, reach limit("+limit+")! ignore insert cmd!");
 					return null;
 				}
 			}
@@ -90,6 +97,17 @@ public class PlateUITypeListManager {
 	
 	public List<SelectedItem> getInsertedItemByType(int type){
 		return typeCount.get(type);
+	}
+	
+	public List<SelectedItem> getInsertedItemByTypeAndSequenceIdx(int type, int sequenceIdx){
+		List<SelectedItem> list = typeCount.get(type);
+		List<SelectedItem> outputList = new ArrayList<SelectedItem>();
+		for(SelectedItem si:list) {
+			if(si.sequenceIdx == sequenceIdx) {
+				outputList.add(si);
+			}
+		}
+		return outputList;
 	}
 	
 	public SelectedItem[] getInsertedItemByWellSequence(){

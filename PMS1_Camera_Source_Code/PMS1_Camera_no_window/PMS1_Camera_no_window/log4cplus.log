@@ -137909,3 +137909,1211 @@
 20190110 10:41:20:289 [18080] INFO  CommController - Destroyed
 20190110 10:41:20:289 [18080] TRACE MainExecutor - Release all resources start
 20190110 10:41:20:289 [18080] TRACE MainExecutor - Release all resources done!
+20190304 11:55:09:812 [19528] INFO  CommController - Constructor
+20190304 11:55:09:842 [19528] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190304 11:55:10:089 [19528] INFO  CommController - ================ Register Comm Cmd ===================
+20190304 11:55:10:098 [19528] INFO  CmdExecutor - add command: CAMERA.init
+20190304 11:55:10:102 [19528] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190304 11:55:10:106 [19528] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190304 11:55:10:111 [19528] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190304 11:55:10:115 [19528] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190304 11:55:10:122 [19528] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190304 11:55:10:125 [19528] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190304 11:55:10:130 [19528] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190304 11:55:10:135 [19528] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190304 11:55:10:142 [19528] INFO  CmdExecutor - add command: CAMERA.shoot
+20190304 11:55:10:146 [19528] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190304 11:55:10:150 [19528] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190304 11:55:10:155 [19528] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190304 11:55:10:159 [19528] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190304 11:55:10:164 [19528] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190304 11:55:10:170 [19528] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190304 11:55:10:175 [19528] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190304 11:55:10:179 [19528] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190304 11:55:10:183 [19528] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190304 11:55:10:189 [19528] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190304 11:55:10:193 [19528] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190304 11:55:10:198 [19528] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190304 11:55:10:202 [19528] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190304 11:55:10:206 [19528] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190304 11:55:10:211 [19528] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190304 11:55:10:214 [19528] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190304 11:55:10:219 [19528] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190304 11:55:10:224 [19528] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190304 11:55:10:228 [19528] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190304 11:55:10:230 [19528] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190304 11:55:10:235 [19528] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190304 11:55:10:240 [19528] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190304 11:55:10:244 [19528] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190304 11:55:10:248 [19528] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190304 11:55:10:253 [19528] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190304 11:55:10:258 [19528] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190304 11:55:10:263 [19528] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190304 11:55:10:267 [19528] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190304 11:55:10:272 [19528] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190304 11:55:10:279 [19528] INFO  CommController - ======================================================
+20190304 11:55:10:288 [19528] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190304 11:55:30:850 [15704] INFO  CommController - Constructor
+20190304 11:55:30:850 [15704] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190304 11:55:30:898 [15704] INFO  CommController - ================ Register Comm Cmd ===================
+20190304 11:55:30:905 [15704] INFO  CmdExecutor - add command: CAMERA.init
+20190304 11:55:30:911 [15704] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190304 11:55:30:916 [15704] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190304 11:55:30:920 [15704] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190304 11:55:30:929 [15704] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190304 11:55:30:934 [15704] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190304 11:55:30:938 [15704] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190304 11:55:30:945 [15704] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190304 11:55:30:950 [15704] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190304 11:55:30:955 [15704] INFO  CmdExecutor - add command: CAMERA.shoot
+20190304 11:55:30:961 [15704] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190304 11:55:30:967 [15704] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190304 11:55:30:973 [15704] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190304 11:55:30:981 [15704] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190304 11:55:30:986 [15704] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190304 11:55:30:992 [15704] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190304 11:55:30:997 [15704] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190304 11:55:31:002 [15704] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190304 11:55:31:005 [15704] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190304 11:55:31:012 [15704] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190304 11:55:31:017 [15704] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190304 11:55:31:020 [15704] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190304 11:55:31:025 [15704] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190304 11:55:31:031 [15704] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190304 11:55:31:035 [15704] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190304 11:55:31:039 [15704] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190304 11:55:31:045 [15704] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190304 11:55:31:050 [15704] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190304 11:55:31:054 [15704] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190304 11:55:31:058 [15704] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190304 11:55:31:064 [15704] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190304 11:55:31:068 [15704] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190304 11:55:31:072 [15704] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190304 11:55:31:081 [15704] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190304 11:55:31:085 [15704] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190304 11:55:31:088 [15704] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190304 11:55:31:094 [15704] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190304 11:55:31:099 [15704] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190304 11:55:31:102 [15704] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190304 11:55:31:108 [15704] INFO  CommController - ======================================================
+20190304 11:55:31:116 [15704] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190304 11:56:19:349 [15704] TRACE MainExecutor - Exit
+20190304 11:56:19:354 [15704] TRACE PMS1_ME - Release all resources start
+20190304 11:56:20:962 [15704] TRACE meraPlugObserver - Destroyed
+20190304 11:56:21:790 [15704] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190304 11:56:21:790 [15704] INFO  moryShareCreator - no need deinit
+20190304 11:56:21:790 [15704] TRACE PMS1_ME - Release all resources done!
+20190304 11:56:21:805 [15704] INFO  moryShareCreator - no need deinit
+20190304 11:56:21:805 [15704] INFO  CommController - Destroyed
+20190304 11:56:21:805 [15704] TRACE MainExecutor - Release all resources start
+20190304 11:56:21:805 [15704] TRACE MainExecutor - Release all resources done!
+20190507 14:37:58:948 [30096] INFO  CommController - Constructor
+20190507 14:37:58:980 [30096] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190507 14:37:59:029 [30096] INFO  CommController - ================ Register Comm Cmd ===================
+20190507 14:37:59:041 [30096] INFO  CmdExecutor - add command: CAMERA.init
+20190507 14:37:59:046 [30096] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190507 14:37:59:053 [30096] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190507 14:37:59:059 [30096] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190507 14:37:59:064 [30096] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190507 14:37:59:071 [30096] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190507 14:37:59:076 [30096] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190507 14:37:59:081 [30096] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190507 14:37:59:090 [30096] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190507 14:37:59:095 [30096] INFO  CmdExecutor - add command: CAMERA.shoot
+20190507 14:37:59:099 [30096] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190507 14:37:59:106 [30096] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190507 14:37:59:112 [30096] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190507 14:37:59:121 [30096] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190507 14:37:59:127 [30096] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190507 14:37:59:133 [30096] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190507 14:37:59:139 [30096] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190507 14:37:59:144 [30096] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190507 14:37:59:150 [30096] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190507 14:37:59:157 [30096] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190507 14:37:59:164 [30096] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190507 14:37:59:169 [30096] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190507 14:37:59:174 [30096] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190507 14:37:59:180 [30096] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190507 14:37:59:186 [30096] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190507 14:37:59:191 [30096] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190507 14:37:59:197 [30096] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190507 14:37:59:202 [30096] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190507 14:37:59:208 [30096] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190507 14:37:59:213 [30096] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190507 14:37:59:218 [30096] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190507 14:37:59:224 [30096] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190507 14:37:59:231 [30096] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190507 14:37:59:236 [30096] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190507 14:37:59:243 [30096] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190507 14:37:59:247 [30096] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190507 14:37:59:251 [30096] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190507 14:37:59:255 [30096] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190507 14:37:59:278 [30096] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190507 14:37:59:286 [30096] INFO  CommController - ======================================================
+20190507 14:37:59:293 [30096] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190507 14:38:10:238 [30096] TRACE MainExecutor - Exit
+20190507 14:38:10:244 [30096] TRACE PMS1_ME - Release all resources start
+20190507 14:38:11:538 [30096] TRACE meraPlugObserver - Destroyed
+20190507 14:38:12:143 [30096] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190507 14:38:12:154 [30096] INFO  moryShareCreator - no need deinit
+20190507 14:38:12:159 [30096] TRACE PMS1_ME - Release all resources done!
+20190507 14:38:12:162 [30096] INFO  moryShareCreator - no need deinit
+20190507 14:38:12:166 [30096] INFO  CommController - Destroyed
+20190507 14:38:12:169 [30096] TRACE MainExecutor - Release all resources start
+20190507 14:38:12:175 [30096] TRACE MainExecutor - Release all resources done!
+20190507 14:50:35:512 [10104] INFO  CommController - Constructor
+20190507 14:50:35:518 [10104] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190507 14:50:35:547 [10104] INFO  CommController - ================ Register Comm Cmd ===================
+20190507 14:50:35:558 [10104] INFO  CmdExecutor - add command: CAMERA.init
+20190507 14:50:35:563 [10104] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190507 14:50:35:568 [10104] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190507 14:50:35:576 [10104] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190507 14:50:35:582 [10104] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190507 14:50:35:588 [10104] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190507 14:50:35:595 [10104] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190507 14:50:35:601 [10104] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190507 14:50:35:608 [10104] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190507 14:50:35:613 [10104] INFO  CmdExecutor - add command: CAMERA.shoot
+20190507 14:50:35:618 [10104] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190507 14:50:35:625 [10104] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190507 14:50:35:632 [10104] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190507 14:50:35:639 [10104] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190507 14:50:35:645 [10104] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190507 14:50:35:651 [10104] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190507 14:50:35:659 [10104] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190507 14:50:35:666 [10104] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190507 14:50:35:671 [10104] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190507 14:50:35:678 [10104] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190507 14:50:35:684 [10104] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190507 14:50:35:689 [10104] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190507 14:50:35:696 [10104] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190507 14:50:35:702 [10104] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190507 14:50:35:710 [10104] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190507 14:50:35:715 [10104] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190507 14:50:35:723 [10104] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190507 14:50:35:730 [10104] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190507 14:50:35:735 [10104] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190507 14:50:35:746 [10104] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190507 14:50:35:753 [10104] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190507 14:50:35:759 [10104] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190507 14:50:35:766 [10104] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190507 14:50:35:770 [10104] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190507 14:50:35:777 [10104] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190507 14:50:35:782 [10104] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190507 14:50:35:789 [10104] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190507 14:50:35:795 [10104] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190507 14:50:35:801 [10104] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190507 14:50:35:807 [10104] INFO  CommController - ======================================================
+20190507 14:50:35:815 [10104] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190507 14:50:37:196 [10104] TRACE MainExecutor - Exit
+20190507 14:50:37:200 [10104] TRACE PMS1_ME - Release all resources start
+20190507 14:50:38:054 [10104] TRACE meraPlugObserver - Destroyed
+20190507 14:50:38:623 [10104] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190507 14:50:38:636 [10104] INFO  moryShareCreator - no need deinit
+20190507 14:50:38:640 [10104] TRACE PMS1_ME - Release all resources done!
+20190507 14:50:38:643 [10104] INFO  moryShareCreator - no need deinit
+20190507 14:50:38:647 [10104] INFO  CommController - Destroyed
+20190507 14:50:38:651 [10104] TRACE MainExecutor - Release all resources start
+20190507 14:50:38:655 [10104] TRACE MainExecutor - Release all resources done!
+20190507 14:50:43:164 [23612] INFO  CommController - Constructor
+20190507 14:50:43:171 [23612] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190507 14:50:43:196 [23612] INFO  CommController - ================ Register Comm Cmd ===================
+20190507 14:50:43:209 [23612] INFO  CmdExecutor - add command: CAMERA.init
+20190507 14:50:43:215 [23612] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190507 14:50:43:221 [23612] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190507 14:50:43:231 [23612] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190507 14:50:43:242 [23612] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190507 14:50:43:248 [23612] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190507 14:50:43:254 [23612] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190507 14:50:43:261 [23612] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190507 14:50:43:267 [23612] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190507 14:50:43:273 [23612] INFO  CmdExecutor - add command: CAMERA.shoot
+20190507 14:50:43:278 [23612] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190507 14:50:43:283 [23612] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190507 14:50:43:291 [23612] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190507 14:50:43:299 [23612] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190507 14:50:43:305 [23612] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190507 14:50:43:313 [23612] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190507 14:50:43:318 [23612] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190507 14:50:43:325 [23612] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190507 14:50:43:331 [23612] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190507 14:50:43:338 [23612] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190507 14:50:43:346 [23612] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190507 14:50:43:353 [23612] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190507 14:50:43:361 [23612] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190507 14:50:43:366 [23612] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190507 14:50:43:374 [23612] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190507 14:50:43:380 [23612] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190507 14:50:43:385 [23612] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190507 14:50:43:391 [23612] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190507 14:50:43:397 [23612] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190507 14:50:43:402 [23612] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190507 14:50:43:409 [23612] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190507 14:50:43:414 [23612] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190507 14:50:43:419 [23612] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190507 14:50:43:424 [23612] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190507 14:50:43:428 [23612] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190507 14:50:43:433 [23612] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190507 14:50:43:439 [23612] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190507 14:50:43:444 [23612] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190507 14:50:43:449 [23612] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190507 14:50:43:455 [23612] INFO  CommController - ======================================================
+20190507 14:50:43:462 [23612] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190507 14:50:50:624 [23612] TRACE PMS1_ME - Release all resources start
+20190716 09:27:26:657 [8284] INFO  CommController - Constructor
+20190716 09:27:26:675 [8284] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190716 09:27:26:720 [8284] INFO  CommController - ================ Register Comm Cmd ===================
+20190716 09:27:26:729 [8284] INFO  CmdExecutor - add command: CAMERA.init
+20190716 09:27:26:734 [8284] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190716 09:27:26:741 [8284] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190716 09:27:26:747 [8284] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190716 09:27:26:754 [8284] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190716 09:27:26:761 [8284] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190716 09:27:26:767 [8284] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190716 09:27:26:774 [8284] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190716 09:27:26:779 [8284] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190716 09:27:26:783 [8284] INFO  CmdExecutor - add command: CAMERA.shoot
+20190716 09:27:26:790 [8284] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190716 09:27:26:795 [8284] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190716 09:27:26:802 [8284] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190716 09:27:26:809 [8284] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190716 09:27:26:815 [8284] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190716 09:27:26:820 [8284] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190716 09:27:26:825 [8284] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190716 09:27:26:831 [8284] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190716 09:27:26:836 [8284] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190716 09:27:26:842 [8284] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190716 09:27:26:848 [8284] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190716 09:27:26:853 [8284] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190716 09:27:26:859 [8284] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190716 09:27:26:865 [8284] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190716 09:27:26:870 [8284] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190716 09:27:26:881 [8284] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190716 09:27:26:887 [8284] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190716 09:27:26:896 [8284] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190716 09:27:26:902 [8284] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190716 09:27:26:910 [8284] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190716 09:27:26:916 [8284] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190716 09:27:26:922 [8284] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190716 09:27:26:928 [8284] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190716 09:27:26:933 [8284] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190716 09:27:26:939 [8284] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190716 09:27:26:945 [8284] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190716 09:27:26:950 [8284] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190716 09:27:26:956 [8284] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190716 09:27:26:961 [8284] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190716 09:27:26:967 [8284] INFO  CommController - ======================================================
+20190716 09:27:26:976 [8284] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190716 09:27:39:339 [8284] TRACE MainExecutor - Exit
+20190716 09:27:39:343 [8284] TRACE PMS1_ME - Release all resources start
+20190716 09:27:41:728 [8284] TRACE meraPlugObserver - Destroyed
+20190716 09:27:42:283 [8284] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190716 09:27:42:293 [8284] INFO  moryShareCreator - no need deinit
+20190716 09:27:42:296 [8284] TRACE PMS1_ME - Release all resources done!
+20190716 09:27:42:300 [8284] INFO  moryShareCreator - no need deinit
+20190716 09:27:42:303 [8284] INFO  CommController - Destroyed
+20190716 09:27:42:306 [8284] TRACE MainExecutor - Release all resources start
+20190716 09:27:42:310 [8284] TRACE MainExecutor - Release all resources done!
+20190716 09:28:22:669 [13428] INFO  CommController - Constructor
+20190716 09:28:22:674 [13428] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190716 09:28:22:701 [13428] INFO  CommController - ================ Register Comm Cmd ===================
+20190716 09:28:22:711 [13428] INFO  CmdExecutor - add command: CAMERA.init
+20190716 09:28:22:717 [13428] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190716 09:28:22:722 [13428] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190716 09:28:22:727 [13428] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190716 09:28:22:733 [13428] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190716 09:28:22:740 [13428] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190716 09:28:22:745 [13428] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190716 09:28:22:752 [13428] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190716 09:28:22:759 [13428] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190716 09:28:22:764 [13428] INFO  CmdExecutor - add command: CAMERA.shoot
+20190716 09:28:22:769 [13428] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190716 09:28:22:775 [13428] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190716 09:28:22:781 [13428] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190716 09:28:22:789 [13428] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190716 09:28:22:795 [13428] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190716 09:28:22:802 [13428] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190716 09:28:22:807 [13428] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190716 09:28:22:813 [13428] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190716 09:28:22:820 [13428] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190716 09:28:22:825 [13428] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190716 09:28:22:830 [13428] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190716 09:28:22:836 [13428] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190716 09:28:22:841 [13428] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190716 09:28:22:847 [13428] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190716 09:28:22:853 [13428] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190716 09:28:22:858 [13428] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190716 09:28:22:865 [13428] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190716 09:28:22:871 [13428] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190716 09:28:22:877 [13428] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190716 09:28:22:883 [13428] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190716 09:28:22:889 [13428] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190716 09:28:22:894 [13428] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190716 09:28:22:900 [13428] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190716 09:28:22:905 [13428] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190716 09:28:22:911 [13428] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190716 09:28:22:916 [13428] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190716 09:28:22:922 [13428] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190716 09:28:22:928 [13428] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190716 09:28:22:935 [13428] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190716 09:28:22:941 [13428] INFO  CommController - ======================================================
+20190716 09:28:22:952 [13428] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190716 09:28:29:218 [13428] TRACE MainExecutor - Exit
+20190716 09:28:29:223 [13428] TRACE PMS1_ME - Release all resources start
+20190716 09:28:30:212 [13428] TRACE meraPlugObserver - Destroyed
+20190716 09:28:30:771 [13428] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190716 09:28:30:779 [13428] INFO  moryShareCreator - no need deinit
+20190716 09:28:30:783 [13428] TRACE PMS1_ME - Release all resources done!
+20190716 09:28:30:786 [13428] INFO  moryShareCreator - no need deinit
+20190716 09:28:30:789 [13428] INFO  CommController - Destroyed
+20190716 09:28:30:792 [13428] TRACE MainExecutor - Release all resources start
+20190716 09:28:30:795 [13428] TRACE MainExecutor - Release all resources done!
+20190716 09:29:22:159 [14184] INFO  CommController - Constructor
+20190716 09:29:22:164 [14184] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190716 09:29:22:191 [14184] INFO  CommController - ================ Register Comm Cmd ===================
+20190716 09:29:22:198 [14184] INFO  CmdExecutor - add command: CAMERA.init
+20190716 09:29:22:203 [14184] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190716 09:29:22:208 [14184] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190716 09:29:22:213 [14184] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190716 09:29:22:219 [14184] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190716 09:29:22:224 [14184] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190716 09:29:22:229 [14184] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190716 09:29:22:234 [14184] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190716 09:29:22:241 [14184] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190716 09:29:22:246 [14184] INFO  CmdExecutor - add command: CAMERA.shoot
+20190716 09:29:22:251 [14184] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190716 09:29:22:256 [14184] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190716 09:29:22:261 [14184] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190716 09:29:22:269 [14184] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190716 09:29:22:274 [14184] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190716 09:29:22:280 [14184] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190716 09:29:22:284 [14184] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190716 09:29:22:288 [14184] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190716 09:29:22:292 [14184] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190716 09:29:22:297 [14184] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190716 09:29:22:303 [14184] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190716 09:29:22:308 [14184] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190716 09:29:22:314 [14184] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190716 09:29:22:320 [14184] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190716 09:29:22:324 [14184] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190716 09:29:22:328 [14184] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190716 09:29:22:335 [14184] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190716 09:29:22:340 [14184] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190716 09:29:22:345 [14184] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190716 09:29:22:350 [14184] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190716 09:29:22:354 [14184] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190716 09:29:22:358 [14184] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190716 09:29:22:363 [14184] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190716 09:29:22:369 [14184] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190716 09:29:22:375 [14184] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190716 09:29:22:381 [14184] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190716 09:29:22:386 [14184] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190716 09:29:22:392 [14184] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190716 09:29:22:399 [14184] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190716 09:29:22:405 [14184] INFO  CommController - ======================================================
+20190716 09:29:22:414 [14184] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190716 09:29:25:549 [14184] TRACE MainExecutor - Exit
+20190716 09:29:25:557 [14184] TRACE PMS1_ME - Release all resources start
+20190716 09:29:27:196 [14184] TRACE meraPlugObserver - Destroyed
+20190716 09:29:27:831 [14184] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190716 09:29:27:839 [14184] INFO  moryShareCreator - no need deinit
+20190716 09:29:27:844 [14184] TRACE PMS1_ME - Release all resources done!
+20190716 09:29:27:848 [14184] INFO  moryShareCreator - no need deinit
+20190716 09:29:27:853 [14184] INFO  CommController - Destroyed
+20190716 09:29:27:859 [14184] TRACE MainExecutor - Release all resources start
+20190716 09:29:27:866 [14184] TRACE MainExecutor - Release all resources done!
+20190730 16:45:47:667 [11780] INFO  CommController - Constructor
+20190730 16:45:47:698 [11780] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190730 16:45:47:760 [11780] INFO  CommController - ================ Register Comm Cmd ===================
+20190730 16:45:47:769 [11780] INFO  CmdExecutor - add command: CAMERA.init
+20190730 16:45:47:774 [11780] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190730 16:45:47:779 [11780] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190730 16:45:47:785 [11780] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190730 16:45:47:791 [11780] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190730 16:45:47:797 [11780] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190730 16:45:47:803 [11780] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190730 16:45:47:810 [11780] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190730 16:45:47:816 [11780] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190730 16:45:47:822 [11780] INFO  CmdExecutor - add command: CAMERA.shoot
+20190730 16:45:47:826 [11780] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190730 16:45:47:832 [11780] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190730 16:45:47:839 [11780] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190730 16:45:47:846 [11780] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190730 16:45:47:851 [11780] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190730 16:45:47:857 [11780] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190730 16:45:47:862 [11780] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190730 16:45:47:870 [11780] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190730 16:45:47:874 [11780] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190730 16:45:47:878 [11780] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190730 16:45:47:882 [11780] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190730 16:45:47:887 [11780] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190730 16:45:47:892 [11780] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190730 16:45:47:898 [11780] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190730 16:45:47:902 [11780] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190730 16:45:47:907 [11780] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190730 16:45:47:913 [11780] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190730 16:45:47:918 [11780] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190730 16:45:47:924 [11780] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190730 16:45:47:929 [11780] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190730 16:45:47:934 [11780] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190730 16:45:47:938 [11780] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190730 16:45:47:944 [11780] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190730 16:45:47:951 [11780] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190730 16:45:47:957 [11780] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190730 16:45:47:962 [11780] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190730 16:45:47:966 [11780] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190730 16:45:47:972 [11780] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190730 16:45:47:977 [11780] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190730 16:45:47:983 [11780] INFO  CommController - ======================================================
+20190730 16:45:47:991 [11780] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190730 16:45:50:486 [11780] TRACE MainExecutor - Exit
+20190730 16:45:50:491 [11780] TRACE PMS1_ME - Release all resources start
+20190730 16:45:52:765 [11780] TRACE meraPlugObserver - Destroyed
+20190730 16:45:53:327 [11780] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190730 16:45:53:337 [11780] INFO  moryShareCreator - no need deinit
+20190730 16:45:53:340 [11780] TRACE PMS1_ME - Release all resources done!
+20190730 16:45:53:344 [11780] INFO  moryShareCreator - no need deinit
+20190730 16:45:53:347 [11780] INFO  CommController - Destroyed
+20190730 16:45:53:350 [11780] TRACE MainExecutor - Release all resources start
+20190730 16:45:53:354 [11780] TRACE MainExecutor - Release all resources done!
+20190730 16:47:48:886 [22872] INFO  CommController - Constructor
+20190730 16:47:48:893 [22872] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.5)
+20190730 16:47:48:917 [22872] INFO  CommController - ================ Register Comm Cmd ===================
+20190730 16:47:48:925 [22872] INFO  CmdExecutor - add command: CAMERA.init
+20190730 16:47:48:930 [22872] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190730 16:47:48:936 [22872] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190730 16:47:48:942 [22872] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190730 16:47:48:948 [22872] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190730 16:47:48:954 [22872] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190730 16:47:48:959 [22872] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190730 16:47:48:965 [22872] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190730 16:47:48:970 [22872] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190730 16:47:48:977 [22872] INFO  CmdExecutor - add command: CAMERA.shoot
+20190730 16:47:48:982 [22872] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190730 16:47:48:988 [22872] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190730 16:47:48:995 [22872] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190730 16:47:49:001 [22872] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190730 16:47:49:007 [22872] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190730 16:47:49:013 [22872] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190730 16:47:49:019 [22872] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190730 16:47:49:025 [22872] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190730 16:47:49:030 [22872] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190730 16:47:49:036 [22872] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190730 16:47:49:043 [22872] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190730 16:47:49:049 [22872] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190730 16:47:49:055 [22872] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190730 16:47:49:060 [22872] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190730 16:47:49:064 [22872] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190730 16:47:49:070 [22872] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190730 16:47:49:076 [22872] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190730 16:47:49:082 [22872] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190730 16:47:49:086 [22872] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190730 16:47:49:091 [22872] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190730 16:47:49:095 [22872] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190730 16:47:49:100 [22872] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190730 16:47:49:107 [22872] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190730 16:47:49:112 [22872] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190730 16:47:49:119 [22872] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190730 16:47:49:125 [22872] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190730 16:47:49:130 [22872] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190730 16:47:49:138 [22872] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190730 16:47:49:146 [22872] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190730 16:47:49:151 [22872] INFO  CommController - ======================================================
+20190730 16:47:49:157 [22872] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190730 16:47:58:186 [22872] TRACE MainExecutor - Exit
+20190730 16:47:58:190 [22872] TRACE PMS1_ME - Release all resources start
+20190730 16:47:58:924 [22872] TRACE meraPlugObserver - Destroyed
+20190730 16:47:59:590 [22872] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190730 16:47:59:601 [22872] INFO  moryShareCreator - no need deinit
+20190730 16:47:59:605 [22872] TRACE PMS1_ME - Release all resources done!
+20190730 16:47:59:609 [22872] INFO  moryShareCreator - no need deinit
+20190730 16:47:59:614 [22872] INFO  CommController - Destroyed
+20190730 16:47:59:617 [22872] TRACE MainExecutor - Release all resources start
+20190730 16:47:59:621 [22872] TRACE MainExecutor - Release all resources done!
+20190801 16:25:36:186 [24000] INFO  CommController - Constructor
+20190801 16:25:36:202 [24000] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.7)
+20190801 16:25:36:282 [24000] INFO  CommController - ================ Register Comm Cmd ===================
+20190801 16:25:36:291 [24000] INFO  CmdExecutor - add command: CAMERA.init
+20190801 16:25:36:296 [24000] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190801 16:25:36:301 [24000] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190801 16:25:36:307 [24000] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190801 16:25:36:313 [24000] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190801 16:25:36:319 [24000] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190801 16:25:36:325 [24000] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190801 16:25:36:330 [24000] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190801 16:25:36:334 [24000] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190801 16:25:36:340 [24000] INFO  CmdExecutor - add command: CAMERA.shoot
+20190801 16:25:36:345 [24000] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190801 16:25:36:350 [24000] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190801 16:25:36:358 [24000] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190801 16:25:36:364 [24000] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190801 16:25:36:369 [24000] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190801 16:25:36:378 [24000] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190801 16:25:36:383 [24000] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190801 16:25:36:388 [24000] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190801 16:25:36:395 [24000] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190801 16:25:36:399 [24000] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190801 16:25:36:405 [24000] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190801 16:25:36:411 [24000] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190801 16:25:36:416 [24000] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190801 16:25:36:421 [24000] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190801 16:25:36:427 [24000] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190801 16:25:36:432 [24000] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190801 16:25:36:439 [24000] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190801 16:25:36:444 [24000] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190801 16:25:36:450 [24000] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190801 16:25:36:456 [24000] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190801 16:25:36:461 [24000] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190801 16:25:36:467 [24000] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190801 16:25:36:472 [24000] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190801 16:25:36:476 [24000] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190801 16:25:36:482 [24000] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190801 16:25:36:488 [24000] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190801 16:25:36:497 [24000] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190801 16:25:36:502 [24000] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190801 16:25:36:507 [24000] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190801 16:25:36:513 [24000] INFO  CommController - ======================================================
+20190801 16:25:36:519 [24000] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190801 16:25:45:938 [24000] TRACE MainExecutor - Exit
+20190801 16:25:45:941 [24000] TRACE PMS1_ME - Release all resources start
+20190801 16:25:46:295 [24000] TRACE meraPlugObserver - Destroyed
+20190801 16:25:46:880 [24000] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190801 16:25:46:880 [24000] INFO  moryShareCreator - no need deinit
+20190801 16:25:46:895 [24000] TRACE PMS1_ME - Release all resources done!
+20190801 16:25:46:895 [24000] INFO  moryShareCreator - no need deinit
+20190801 16:25:46:895 [24000] INFO  CommController - Destroyed
+20190801 16:25:46:895 [24000] TRACE MainExecutor - Release all resources start
+20190801 16:25:46:910 [24000] TRACE MainExecutor - Release all resources done!
+20190823 13:12:29:321 [16488] ERROR Main - PMS1 Camera is already running!
+20190823 13:12:37:211 [22640] ERROR Main - PMS1 Camera is already running!
+20190823 13:13:12:777 [21316] INFO  CommController - Constructor
+20190823 13:13:12:793 [21316] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 13:13:12:873 [21316] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 13:13:12:880 [21316] INFO  CmdExecutor - add command: CAMERA.init
+20190823 13:13:12:885 [21316] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 13:13:12:890 [21316] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 13:13:12:895 [21316] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 13:13:12:901 [21316] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 13:13:12:906 [21316] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 13:13:12:912 [21316] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 13:13:12:917 [21316] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 13:13:12:923 [21316] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 13:13:12:928 [21316] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 13:13:12:933 [21316] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 13:13:12:939 [21316] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 13:13:12:945 [21316] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 13:13:12:952 [21316] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 13:13:12:957 [21316] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 13:13:12:962 [21316] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 13:13:12:968 [21316] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 13:13:12:973 [21316] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 13:13:12:978 [21316] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 13:13:12:983 [21316] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 13:13:12:988 [21316] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 13:13:12:993 [21316] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 13:13:12:998 [21316] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 13:13:13:003 [21316] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 13:13:13:009 [21316] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 13:13:13:013 [21316] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 13:13:13:019 [21316] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 13:13:13:024 [21316] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 13:13:13:030 [21316] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 13:13:13:035 [21316] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 13:13:13:040 [21316] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 13:13:13:046 [21316] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 13:13:13:051 [21316] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 13:13:13:056 [21316] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 13:13:13:061 [21316] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 13:13:13:067 [21316] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 13:13:13:073 [21316] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 13:13:13:078 [21316] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 13:13:13:084 [21316] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 13:13:13:089 [21316] INFO  CommController - ======================================================
+20190823 13:13:13:096 [21316] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 13:13:19:941 [21316] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 13:13:19:948 [21316] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 13:13:50:201 [11432] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 13:13:50:209 [11432] INFO  moryShareCreator - create mapping file done! buf_size: 720378
+20190823 13:13:50:215 [11432] INFO  ImageShareWriter - init share mem size 720378
+
+20190823 13:37:33:916 [21316] TRACE MainExecutor - Exit
+20190823 13:37:33:920 [21316] TRACE PMS1_ME - Release all resources start
+20190823 13:37:36:951 [21316] TRACE meraPlugObserver - Destroyed
+20190823 13:37:37:582 [21316] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190823 13:37:37:594 [21316] INFO  moryShareCreator - deinit
+20190823 13:37:37:598 [21316] TRACE PMS1_ME - Release all resources done!
+20190823 13:37:37:607 [21316] INFO  moryShareCreator - no need deinit
+20190823 13:37:37:617 [21316] INFO  CommController - Destroyed
+20190823 13:37:37:621 [21316] TRACE MainExecutor - Release all resources start
+20190823 13:37:37:628 [21316] TRACE MainExecutor - Release all resources done!
+20190823 13:44:12:180 [12840] INFO  CommController - Constructor
+20190823 13:44:12:185 [12840] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 13:44:12:210 [12840] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 13:44:12:217 [12840] INFO  CmdExecutor - add command: CAMERA.init
+20190823 13:44:12:223 [12840] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 13:44:12:227 [12840] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 13:44:12:233 [12840] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 13:44:12:239 [12840] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 13:44:12:244 [12840] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 13:44:12:249 [12840] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 13:44:12:254 [12840] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 13:44:12:259 [12840] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 13:44:12:264 [12840] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 13:44:12:269 [12840] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 13:44:12:274 [12840] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 13:44:12:280 [12840] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 13:44:12:285 [12840] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 13:44:12:290 [12840] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 13:44:12:296 [12840] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 13:44:12:301 [12840] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 13:44:12:306 [12840] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 13:44:12:311 [12840] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 13:44:12:316 [12840] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 13:44:12:322 [12840] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 13:44:12:327 [12840] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 13:44:12:332 [12840] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 13:44:12:337 [12840] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 13:44:12:342 [12840] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 13:44:12:347 [12840] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 13:44:12:353 [12840] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 13:44:12:358 [12840] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 13:44:12:363 [12840] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 13:44:12:368 [12840] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 13:44:12:373 [12840] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 13:44:12:378 [12840] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 13:44:12:383 [12840] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 13:44:12:389 [12840] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 13:44:12:395 [12840] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 13:44:12:401 [12840] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 13:44:12:406 [12840] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 13:44:12:411 [12840] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 13:44:12:416 [12840] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 13:44:12:422 [12840] INFO  CommController - ======================================================
+20190823 13:44:12:430 [12840] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 13:44:16:139 [23104] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 13:44:16:148 [23104] INFO  moryShareCreator - create mapping file done! buf_size: 720378
+20190823 13:44:16:154 [23104] INFO  ImageShareWriter - init share mem size 720378
+
+20190823 13:44:18:927 [12840] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 13:44:18:935 [12840] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 13:44:35:622 [17628] TRACE MainExecutor - Exit
+20190823 13:44:35:626 [17628] TRACE PMS1_ME - Release all resources start
+20190823 13:44:38:765 [17628] TRACE meraPlugObserver - Destroyed
+20190823 13:44:39:382 [17628] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190823 13:44:39:382 [17628] INFO  moryShareCreator - deinit
+20190823 13:44:39:396 [17628] TRACE PMS1_ME - Release all resources done!
+20190823 13:44:42:700 [18500] INFO  CommController - Constructor
+20190823 13:44:42:710 [18500] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 13:44:42:736 [18500] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 13:44:42:744 [18500] INFO  CmdExecutor - add command: CAMERA.init
+20190823 13:44:42:749 [18500] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 13:44:42:753 [18500] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 13:44:42:758 [18500] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 13:44:42:765 [18500] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 13:44:42:770 [18500] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 13:44:42:775 [18500] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 13:44:42:780 [18500] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 13:44:42:785 [18500] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 13:44:42:789 [18500] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 13:44:42:794 [18500] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 13:44:42:800 [18500] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 13:44:42:806 [18500] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 13:44:42:811 [18500] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 13:44:42:817 [18500] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 13:44:42:823 [18500] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 13:44:42:828 [18500] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 13:44:42:833 [18500] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 13:44:42:838 [18500] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 13:44:42:843 [18500] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 13:44:42:849 [18500] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 13:44:42:854 [18500] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 13:44:42:859 [18500] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 13:44:42:865 [18500] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 13:44:42:870 [18500] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 13:44:42:875 [18500] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 13:44:42:880 [18500] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 13:44:42:886 [18500] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 13:44:42:890 [18500] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 13:44:42:895 [18500] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 13:44:42:901 [18500] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 13:44:42:905 [18500] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 13:44:42:910 [18500] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 13:44:42:916 [18500] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 13:44:42:921 [18500] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 13:44:42:927 [18500] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 13:44:42:933 [18500] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 13:44:42:938 [18500] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 13:44:42:943 [18500] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 13:44:42:950 [18500] INFO  CommController - ======================================================
+20190823 13:44:42:958 [18500] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 13:45:02:764 [18500] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 13:45:02:772 [18500] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 13:45:04:944 [2656] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 13:45:04:950 [2656] INFO  moryShareCreator - create mapping file done! buf_size: 720378
+20190823 13:45:04:957 [2656] INFO  ImageShareWriter - init share mem size 720378
+
+20190823 13:46:04:975 [10284] TRACE MainExecutor - Exit
+20190823 13:46:04:984 [10284] TRACE PMS1_ME - Release all resources start
+20190823 13:46:08:219 [10284] TRACE meraPlugObserver - Destroyed
+20190823 13:46:08:852 [10284] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190823 13:46:08:852 [10284] INFO  moryShareCreator - deinit
+20190823 13:46:08:867 [10284] TRACE PMS1_ME - Release all resources done!
+20190823 13:59:46:059 [22140] INFO  CommController - Constructor
+20190823 13:59:46:075 [22140] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 13:59:46:099 [22140] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 13:59:46:109 [22140] INFO  CmdExecutor - add command: CAMERA.init
+20190823 13:59:46:114 [22140] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 13:59:46:120 [22140] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 13:59:46:126 [22140] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 13:59:46:131 [22140] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 13:59:46:136 [22140] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 13:59:46:141 [22140] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 13:59:46:146 [22140] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 13:59:46:152 [22140] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 13:59:46:156 [22140] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 13:59:46:161 [22140] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 13:59:46:166 [22140] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 13:59:46:173 [22140] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 13:59:46:180 [22140] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 13:59:46:185 [22140] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 13:59:46:190 [22140] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 13:59:46:195 [22140] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 13:59:46:202 [22140] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 13:59:46:206 [22140] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 13:59:46:211 [22140] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 13:59:46:216 [22140] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 13:59:46:221 [22140] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 13:59:46:226 [22140] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 13:59:46:230 [22140] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 13:59:46:235 [22140] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 13:59:46:242 [22140] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 13:59:46:248 [22140] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 13:59:46:252 [22140] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 13:59:46:258 [22140] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 13:59:46:264 [22140] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 13:59:46:269 [22140] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 13:59:46:273 [22140] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 13:59:46:279 [22140] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 13:59:46:284 [22140] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 13:59:46:291 [22140] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 13:59:46:296 [22140] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 13:59:46:302 [22140] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 13:59:46:307 [22140] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 13:59:46:312 [22140] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 13:59:46:320 [22140] INFO  CommController - ======================================================
+20190823 13:59:46:327 [22140] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 13:59:53:744 [22140] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 13:59:53:752 [22140] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 14:00:02:507 [1400] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 14:00:02:514 [1400] INFO  moryShareCreator - create mapping file done! buf_size: 720378
+20190823 14:00:02:530 [1400] INFO  ImageShareWriter - init share mem size 720378
+
+20190823 14:18:41:569 [22988] TRACE MainExecutor - Exit
+20190823 14:18:41:580 [22988] TRACE PMS1_ME - Release all resources start
+20190823 14:30:25:430 [22576] INFO  CommController - Constructor
+20190823 14:30:25:430 [22576] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 14:30:25:477 [22576] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 14:30:25:486 [22576] INFO  CmdExecutor - add command: CAMERA.init
+20190823 14:30:25:491 [22576] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 14:30:25:497 [22576] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 14:30:25:503 [22576] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 14:30:25:509 [22576] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 14:30:25:515 [22576] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 14:30:25:520 [22576] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 14:30:25:526 [22576] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 14:30:25:531 [22576] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 14:30:25:537 [22576] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 14:30:25:541 [22576] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 14:30:25:547 [22576] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 14:30:25:553 [22576] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 14:30:25:558 [22576] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 14:30:25:564 [22576] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 14:30:25:570 [22576] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 14:30:25:575 [22576] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 14:30:25:580 [22576] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 14:30:25:586 [22576] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 14:30:25:591 [22576] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 14:30:25:596 [22576] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 14:30:25:602 [22576] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 14:30:25:607 [22576] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 14:30:25:613 [22576] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 14:30:25:618 [22576] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 14:30:25:624 [22576] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 14:30:25:629 [22576] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 14:30:25:635 [22576] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 14:30:25:640 [22576] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 14:30:25:645 [22576] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 14:30:25:652 [22576] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 14:30:25:658 [22576] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 14:30:25:663 [22576] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 14:30:25:668 [22576] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 14:30:25:674 [22576] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 14:30:25:680 [22576] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 14:30:25:686 [22576] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 14:30:25:692 [22576] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 14:30:25:698 [22576] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 14:30:25:703 [22576] INFO  CommController - ======================================================
+20190823 14:30:25:711 [22576] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 14:30:33:017 [22576] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 14:30:33:024 [22576] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 14:30:50:626 [2036] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 14:30:50:635 [2036] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190823 14:30:50:642 [2036] INFO  ImageShareWriter - init share mem size 720379
+
+20190823 14:31:26:736 [17360] TRACE MainExecutor - Exit
+20190823 14:31:26:746 [17360] TRACE PMS1_ME - Release all resources start
+20190823 14:31:29:939 [15736] ERROR CapturerTimerX64 - Camera is not opened!
+20190823 14:31:52:414 [22576] TRACE MainExecutor - Exit
+20190823 14:31:52:414 [22576] TRACE PMS1_ME - Release all resources start
+20190823 14:33:36:772 [22488] INFO  CommController - Constructor
+20190823 14:33:36:772 [22488] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 14:33:36:809 [22488] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 14:33:36:816 [22488] INFO  CmdExecutor - add command: CAMERA.init
+20190823 14:33:36:821 [22488] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 14:33:36:826 [22488] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 14:33:36:831 [22488] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 14:33:36:837 [22488] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 14:33:36:843 [22488] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 14:33:36:848 [22488] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 14:33:36:854 [22488] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 14:33:36:859 [22488] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 14:33:36:864 [22488] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 14:33:36:868 [22488] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 14:33:36:874 [22488] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 14:33:36:879 [22488] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 14:33:36:885 [22488] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 14:33:36:891 [22488] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 14:33:36:896 [22488] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 14:33:36:901 [22488] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 14:33:36:907 [22488] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 14:33:36:912 [22488] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 14:33:36:917 [22488] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 14:33:36:924 [22488] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 14:33:36:929 [22488] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 14:33:36:934 [22488] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 14:33:36:940 [22488] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 14:33:36:945 [22488] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 14:33:36:950 [22488] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 14:33:36:956 [22488] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 14:33:36:961 [22488] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 14:33:36:966 [22488] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 14:33:36:971 [22488] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 14:33:36:976 [22488] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 14:33:36:982 [22488] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 14:33:36:987 [22488] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 14:33:36:993 [22488] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 14:33:36:999 [22488] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 14:33:37:005 [22488] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 14:33:37:011 [22488] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 14:33:37:016 [22488] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 14:33:37:022 [22488] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 14:33:37:028 [22488] INFO  CommController - ======================================================
+20190823 14:33:37:035 [22488] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 14:33:46:466 [22488] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 14:33:46:472 [22488] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 14:34:04:875 [3804] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 14:34:04:882 [3804] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190823 14:34:04:890 [3804] INFO  ImageShareWriter - init share mem size 720379
+
+20190823 14:35:45:626 [14748] INFO  CommController - Constructor
+20190823 14:35:45:626 [14748] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190823 14:35:45:664 [14748] INFO  CommController - ================ Register Comm Cmd ===================
+20190823 14:35:45:673 [14748] INFO  CmdExecutor - add command: CAMERA.init
+20190823 14:35:45:678 [14748] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190823 14:35:45:683 [14748] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190823 14:35:45:690 [14748] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190823 14:35:45:695 [14748] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190823 14:35:45:700 [14748] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190823 14:35:45:706 [14748] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190823 14:35:45:712 [14748] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190823 14:35:45:716 [14748] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190823 14:35:45:722 [14748] INFO  CmdExecutor - add command: CAMERA.shoot
+20190823 14:35:45:726 [14748] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190823 14:35:45:731 [14748] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190823 14:35:45:738 [14748] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190823 14:35:45:744 [14748] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190823 14:35:45:750 [14748] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190823 14:35:45:757 [14748] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190823 14:35:45:762 [14748] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190823 14:35:45:767 [14748] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190823 14:35:45:772 [14748] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190823 14:35:45:777 [14748] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190823 14:35:45:782 [14748] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190823 14:35:45:788 [14748] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190823 14:35:45:793 [14748] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190823 14:35:45:798 [14748] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190823 14:35:45:804 [14748] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190823 14:35:45:809 [14748] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190823 14:35:45:814 [14748] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190823 14:35:45:820 [14748] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190823 14:35:45:825 [14748] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190823 14:35:45:831 [14748] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190823 14:35:45:836 [14748] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190823 14:35:45:842 [14748] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190823 14:35:45:848 [14748] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190823 14:35:45:853 [14748] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190823 14:35:45:860 [14748] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190823 14:35:45:866 [14748] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190823 14:35:45:871 [14748] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190823 14:35:45:877 [14748] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190823 14:35:45:883 [14748] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190823 14:35:45:890 [14748] INFO  CommController - ======================================================
+20190823 14:35:45:898 [14748] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190823 14:35:52:269 [14748] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190823 14:35:52:276 [14748] WARN  MyController - ICapturer is not a Vimba Camera
+20190823 14:36:11:395 [14148] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190823 14:36:11:404 [14148] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190823 14:36:11:413 [14148] INFO  ImageShareWriter - init share mem size 720379
+
+20190823 17:22:27:047 [17704] TRACE MainExecutor - Exit
+20190823 17:22:27:064 [17704] TRACE PMS1_ME - Release all resources start
+20190823 17:22:30:245 [17704] TRACE meraPlugObserver - Destroyed
+20190823 17:22:30:877 [17704] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190823 17:22:30:892 [17704] INFO  moryShareCreator - deinit
+20190823 17:22:30:892 [17704] TRACE PMS1_ME - Release all resources done!
+20190826 08:39:08:498 [4944] INFO  CommController - Constructor
+20190826 08:39:08:567 [4944] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190826 08:39:08:597 [4944] INFO  CommController - ================ Register Comm Cmd ===================
+20190826 08:39:08:605 [4944] INFO  CmdExecutor - add command: CAMERA.init
+20190826 08:39:08:609 [4944] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190826 08:39:08:615 [4944] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190826 08:39:08:621 [4944] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190826 08:39:08:629 [4944] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190826 08:39:08:635 [4944] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190826 08:39:08:641 [4944] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190826 08:39:08:647 [4944] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190826 08:39:08:653 [4944] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190826 08:39:08:657 [4944] INFO  CmdExecutor - add command: CAMERA.shoot
+20190826 08:39:08:662 [4944] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190826 08:39:08:666 [4944] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190826 08:39:08:673 [4944] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190826 08:39:08:681 [4944] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190826 08:39:08:687 [4944] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190826 08:39:08:694 [4944] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190826 08:39:08:698 [4944] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190826 08:39:08:701 [4944] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190826 08:39:08:707 [4944] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190826 08:39:08:714 [4944] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190826 08:39:08:718 [4944] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190826 08:39:08:722 [4944] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190826 08:39:08:728 [4944] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190826 08:39:08:733 [4944] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190826 08:39:08:738 [4944] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190826 08:39:08:744 [4944] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190826 08:39:08:749 [4944] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190826 08:39:08:757 [4944] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190826 08:39:08:762 [4944] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190826 08:39:08:768 [4944] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190826 08:39:08:773 [4944] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190826 08:39:08:779 [4944] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190826 08:39:08:784 [4944] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190826 08:39:08:789 [4944] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190826 08:39:08:795 [4944] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190826 08:39:08:802 [4944] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190826 08:39:08:810 [4944] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190826 08:39:08:816 [4944] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190826 08:39:08:823 [4944] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190826 08:39:08:828 [4944] INFO  CommController - ======================================================
+20190826 08:39:08:836 [4944] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190826 08:39:25:477 [4944] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190826 08:39:25:483 [4944] WARN  MyController - ICapturer is not a Vimba Camera
+20190826 08:44:17:254 [340] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 08:44:17:263 [340] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190826 08:44:17:269 [340] INFO  ImageShareWriter - init share mem size 720379
+
+20190826 08:57:48:999 [1288] TRACE MainExecutor - Exit
+20190826 08:57:49:020 [1288] TRACE PMS1_ME - Release all resources start
+20190826 08:58:01:393 [11432] INFO  CommController - Constructor
+20190826 08:58:01:401 [11432] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190826 08:58:01:437 [11432] INFO  CommController - ================ Register Comm Cmd ===================
+20190826 08:58:01:444 [11432] INFO  CmdExecutor - add command: CAMERA.init
+20190826 08:58:01:448 [11432] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190826 08:58:01:454 [11432] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190826 08:58:01:459 [11432] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190826 08:58:01:464 [11432] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190826 08:58:01:470 [11432] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190826 08:58:01:475 [11432] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190826 08:58:01:479 [11432] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190826 08:58:01:485 [11432] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190826 08:58:01:490 [11432] INFO  CmdExecutor - add command: CAMERA.shoot
+20190826 08:58:01:495 [11432] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190826 08:58:01:501 [11432] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190826 08:58:01:508 [11432] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190826 08:58:01:513 [11432] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190826 08:58:01:519 [11432] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190826 08:58:01:525 [11432] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190826 08:58:01:530 [11432] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190826 08:58:01:535 [11432] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190826 08:58:01:540 [11432] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190826 08:58:01:545 [11432] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190826 08:58:01:550 [11432] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190826 08:58:01:556 [11432] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190826 08:58:01:560 [11432] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190826 08:58:01:565 [11432] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190826 08:58:01:570 [11432] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190826 08:58:01:575 [11432] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190826 08:58:01:580 [11432] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190826 08:58:01:586 [11432] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190826 08:58:01:591 [11432] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190826 08:58:01:596 [11432] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190826 08:58:01:602 [11432] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190826 08:58:01:607 [11432] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190826 08:58:01:612 [11432] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190826 08:58:01:619 [11432] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190826 08:58:01:625 [11432] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190826 08:58:01:630 [11432] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190826 08:58:01:636 [11432] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190826 08:58:01:641 [11432] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190826 08:58:01:646 [11432] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190826 08:58:01:653 [11432] INFO  CommController - ======================================================
+20190826 08:58:01:659 [11432] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190826 08:58:08:043 [11432] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190826 08:58:08:051 [11432] WARN  MyController - ICapturer is not a Vimba Camera
+20190826 08:58:23:522 [15776] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 08:58:23:530 [15776] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190826 08:58:23:536 [15776] INFO  ImageShareWriter - init share mem size 720379
+
+20190826 08:58:51:734 [15776] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 08:58:51:745 [15776] ERROR ImageShareWriter - already init before!
+20190826 09:01:15:269 [15776] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:01:15:278 [15776] ERROR ImageShareWriter - already init before!
+20190826 09:03:58:235 [11432] TRACE MainExecutor - Exit
+20190826 09:03:58:240 [11432] TRACE PMS1_ME - Release all resources start
+20190826 09:04:01:235 [11432] TRACE meraPlugObserver - Destroyed
+20190826 09:04:01:817 [11432] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190826 09:04:01:831 [11432] INFO  moryShareCreator - deinit
+20190826 09:04:01:839 [11432] TRACE PMS1_ME - Release all resources done!
+20190826 09:04:01:843 [11432] INFO  moryShareCreator - no need deinit
+20190826 09:04:01:848 [11432] INFO  CommController - Destroyed
+20190826 09:04:01:853 [11432] TRACE MainExecutor - Release all resources start
+20190826 09:04:01:860 [11432] TRACE MainExecutor - Release all resources done!
+20190826 09:06:02:402 [12320] INFO  CommController - Constructor
+20190826 09:06:02:402 [12320] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190826 09:06:02:441 [12320] INFO  CommController - ================ Register Comm Cmd ===================
+20190826 09:06:02:449 [12320] INFO  CmdExecutor - add command: CAMERA.init
+20190826 09:06:02:454 [12320] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190826 09:06:02:459 [12320] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190826 09:06:02:465 [12320] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190826 09:06:02:471 [12320] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190826 09:06:02:476 [12320] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190826 09:06:02:481 [12320] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190826 09:06:02:487 [12320] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190826 09:06:02:492 [12320] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190826 09:06:02:497 [12320] INFO  CmdExecutor - add command: CAMERA.shoot
+20190826 09:06:02:502 [12320] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190826 09:06:02:509 [12320] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190826 09:06:02:514 [12320] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190826 09:06:02:521 [12320] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190826 09:06:02:526 [12320] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190826 09:06:02:531 [12320] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190826 09:06:02:536 [12320] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190826 09:06:02:542 [12320] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190826 09:06:02:547 [12320] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190826 09:06:02:552 [12320] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190826 09:06:02:557 [12320] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190826 09:06:02:562 [12320] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190826 09:06:02:567 [12320] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190826 09:06:02:572 [12320] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190826 09:06:02:578 [12320] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190826 09:06:02:583 [12320] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190826 09:06:02:589 [12320] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190826 09:06:02:594 [12320] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190826 09:06:02:599 [12320] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190826 09:06:02:605 [12320] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190826 09:06:02:610 [12320] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190826 09:06:02:615 [12320] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190826 09:06:02:620 [12320] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190826 09:06:02:626 [12320] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190826 09:06:02:631 [12320] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190826 09:06:02:636 [12320] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190826 09:06:02:642 [12320] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190826 09:06:02:647 [12320] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190826 09:06:02:653 [12320] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190826 09:06:02:660 [12320] INFO  CommController - ======================================================
+20190826 09:06:02:666 [12320] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190826 09:06:11:372 [12320] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190826 09:06:11:380 [12320] WARN  MyController - ICapturer is not a Vimba Camera
+20190826 09:06:36:672 [22264] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:06:36:684 [22264] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190826 09:06:36:693 [22264] INFO  ImageShareWriter - init share mem size 720379
+
+20190826 09:06:59:005 [22264] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:06:59:014 [22264] ERROR ImageShareWriter - already init before!
+20190826 09:07:28:029 [22264] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:07:28:037 [22264] ERROR ImageShareWriter - already init before!
+20190826 09:07:47:829 [22264] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:07:47:842 [22264] ERROR ImageShareWriter - already init before!
+20190826 09:10:40:479 [12320] TRACE MainExecutor - Exit
+20190826 09:10:40:483 [12320] TRACE PMS1_ME - Release all resources start
+20190826 09:10:43:615 [12320] TRACE meraPlugObserver - Destroyed
+20190826 09:10:44:248 [12320] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190826 09:10:44:248 [12320] INFO  moryShareCreator - deinit
+20190826 09:10:44:263 [12320] TRACE PMS1_ME - Release all resources done!
+20190826 09:10:44:276 [12320] INFO  moryShareCreator - no need deinit
+20190826 09:10:44:276 [12320] INFO  CommController - Destroyed
+20190826 09:10:44:285 [12320] TRACE MainExecutor - Release all resources start
+20190826 09:10:44:285 [12320] TRACE MainExecutor - Release all resources done!
+20190826 09:11:15:842 [8092] INFO  CommController - Constructor
+20190826 09:11:15:842 [8092] INFO  PMS1_ME - PMS1_Camera application (version: 0.66.0.8)
+20190826 09:11:15:878 [8092] INFO  CommController - ================ Register Comm Cmd ===================
+20190826 09:11:15:886 [8092] INFO  CmdExecutor - add command: CAMERA.init
+20190826 09:11:15:890 [8092] INFO  CmdExecutor - add command: CAMERA.shutdown
+20190826 09:11:15:895 [8092] INFO  CmdExecutor - add command: CAMERA.enableShareMemory
+20190826 09:11:15:901 [8092] INFO  CmdExecutor - add command: CAMERA.disableShareMemory
+20190826 09:11:15:906 [8092] INFO  CmdExecutor - add command: CAMERA.setCameraShootFolder
+20190826 09:11:15:911 [8092] INFO  CmdExecutor - add command: CAMERA.captureTest
+20190826 09:11:15:917 [8092] INFO  CmdExecutor - add command: CAMERA.getEdgeValue
+20190826 09:11:15:922 [8092] INFO  CmdExecutor - add command: CAMERA.setFocusRegion
+20190826 09:11:15:927 [8092] INFO  CmdExecutor - add command: CAMERA.getImgMax
+20190826 09:11:15:932 [8092] INFO  CmdExecutor - add command: CAMERA.shoot
+20190826 09:11:15:937 [8092] INFO  CmdExecutor - add command: CAMERA.setAutoFocusMode
+20190826 09:11:15:942 [8092] INFO  CmdExecutor - add command: CAMERA.prepareToSetFeatureValue
+20190826 09:11:15:948 [8092] INFO  CmdExecutor - add command: CAMERA.afterSetFeatureValueDone
+20190826 09:11:15:954 [8092] INFO  CmdExecutor - add command: CAMERA.setFeatureValue
+20190826 09:11:15:959 [8092] INFO  CmdExecutor - add command: CAMERA.singleSetFeatureValue
+20190826 09:11:15:965 [8092] INFO  CmdExecutor - add command: CAMERA.abortShoot
+20190826 09:11:15:970 [8092] INFO  CmdExecutor - add command: CAMERA.resetCamera
+20190826 09:11:15:975 [8092] INFO  CmdExecutor - add command: CAMERA.startPreview
+20190826 09:11:15:981 [8092] INFO  CmdExecutor - add command: CAMERA.stopPreview
+20190826 09:11:15:986 [8092] INFO  CmdExecutor - add command: CAMERA.changeAlgo
+20190826 09:11:15:991 [8092] INFO  CmdExecutor - add command: CAMERA.startNonStop
+20190826 09:11:15:996 [8092] INFO  CmdExecutor - add command: CAMERA.stopNonStop
+20190826 09:11:16:001 [8092] INFO  CmdExecutor - add command: CAMERA.closeAlgoView
+20190826 09:11:16:007 [8092] INFO  CmdExecutor - add command: CAMERA.openAlgoView
+20190826 09:11:16:012 [8092] INFO  CmdExecutor - add command: CAMERA.initAutoFocus
+20190826 09:11:16:020 [8092] INFO  CmdExecutor - add command: CAMERA.exitAutoFocus
+20190826 09:11:16:025 [8092] INFO  CmdExecutor - add command: CAMERA.getNextMotorZPos
+20190826 09:11:16:030 [8092] INFO  CmdExecutor - add command: CAMERA.doAutoFocus
+20190826 09:11:16:036 [8092] INFO  CmdExecutor - add command: CAMERA.initBetterId
+20190826 09:11:16:041 [8092] INFO  CmdExecutor - add command: CAMERA.exitBetterId
+20190826 09:11:16:046 [8092] INFO  CmdExecutor - add command: CAMERA.setBetterIdMode
+20190826 09:11:16:052 [8092] INFO  CmdExecutor - add command: CAMERA.doWhiteRecog
+20190826 09:11:16:057 [8092] INFO  CmdExecutor - add command: CAMERA.doFluRecog
+20190826 09:11:16:061 [8092] INFO  CmdExecutor - add command: CAMERA.queryBetterIdResult
+20190826 09:11:16:068 [8092] INFO  CmdExecutor - add command: CAMERA.initWellCenterDet
+20190826 09:11:16:073 [8092] INFO  CmdExecutor - add command: CAMERA.exitWellCenterDet
+20190826 09:11:16:078 [8092] INFO  CmdExecutor - add command: CAMERA.setInitialCenterPos
+20190826 09:11:16:084 [8092] INFO  CmdExecutor - add command: CAMERA.setSequenceInput
+20190826 09:11:16:090 [8092] INFO  CmdExecutor - add command: CAMERA.outputWellCenterOffset
+20190826 09:11:16:095 [8092] INFO  CommController - ======================================================
+20190826 09:11:16:104 [8092] INFO  baCameraListener - VimbaCameraListener init (vimba startup)
+20190826 09:11:21:984 [8092] ERROR CapturerTimerX64 - MaxWidth: 1280, MaxHeight: 720
+20190826 09:11:21:990 [8092] WARN  MyController - ICapturer is not a Vimba Camera
+20190826 09:11:44:084 [16840] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:11:44:091 [16840] INFO  moryShareCreator - create mapping file done! buf_size: 720379
+20190826 09:11:44:097 [16840] INFO  ImageShareWriter - init share mem size 720379
+
+20190826 09:12:09:662 [16840] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 09:12:09:673 [16840] ERROR ImageShareWriter - already init before!
+20190826 13:10:39:344 [16840] INFO  CommController - doEnableShareMemory width: 694, height: 519, name: pms1_preview_mem
+20190826 13:10:39:355 [16840] ERROR ImageShareWriter - already init before!
+20190826 17:26:59:346 [8092] TRACE MainExecutor - Exit
+20190826 17:26:59:350 [8092] TRACE PMS1_ME - Release all resources start
+20190826 17:27:01:990 [8092] TRACE meraPlugObserver - Destroyed
+20190826 17:27:02:707 [8092] INFO  baCameraListener - VimbaCameraListener destroy (vimba shutdown)
+20190826 17:27:02:707 [8092] INFO  moryShareCreator - deinit
+20190826 17:27:02:722 [8092] TRACE PMS1_ME - Release all resources done!
+20190826 17:27:02:722 [8092] INFO  moryShareCreator - no need deinit
+20190826 17:27:02:738 [8092] INFO  CommController - Destroyed
+20190826 17:27:02:738 [8092] TRACE MainExecutor - Release all resources start
+20190826 17:27:02:738 [8092] TRACE MainExecutor - Release all resources done!

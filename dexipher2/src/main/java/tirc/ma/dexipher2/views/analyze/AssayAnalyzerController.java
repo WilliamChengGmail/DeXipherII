@@ -5,6 +5,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +26,7 @@ import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.rxjavafx.sources.Flag;
 import io.reactivex.schedulers.Schedulers;
+import io.reactivex.subjects.PublishSubject;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -31,6 +34,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
@@ -57,15 +61,19 @@ import tirc.ma.dexipher2.components.specimen.SampleMemoTableController;
 import tirc.ma.dexipher2.components.specimen.SampleMemoTableItem;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
+import tirc.ma.dexipher2.tools.DateUtil;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.views.StatusBarHelper;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.WellDetailController;
+import tirc.ma.dexipher2.views.assay.IAssayEditOper;
 import tirc.ma.dexipher2.views.StatusBarHelper.MessageLevel;
 import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
+import tirc.ma.dexipher2.views.analyze.AnalyzeViewData.EAnalyzeViewDataType;
 import tirc.ma.dexipher2.views.report.Assays_reportController;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
+import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_config.VersionInfo;
 import tirc.ma.dexipher_config.VersionInfo.Item;
@@ -75,6 +83,7 @@ import tirc.ma.dexipher_model.AssayWell;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.ClientInfo;
 import tirc.ma.dexipher_model.ClientInfo.RunningStatus;
+import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayStatus;
 import tirc.ma.dexipher_model.EAssayWellStatus;
@@ -110,7 +119,9 @@ import tirc.tool.rdbasst.ObjectConverter;
 public class AssayAnalyzerController  {
 	
 	private static final Logger logger = LoggerFactory.getLogger(AssayAnalyzerController.class);
-	    
+	
+	private static int BEAD_VALID_COUNT = 4;
+	
     @FXML
     private AnchorPane rootPane;
     
@@ -140,6 +151,10 @@ public class AssayAnalyzerController  {
         
     @FXML
     private Pane buttonPane;
+    
+    //#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+    @FXML
+    private Button editBtn;
             
     private AnalyzeWorkspaceController workspace;
     private PlateScanLayoutController plateLayoutController;    
@@ -184,6 +199,9 @@ public class AssayAnalyzerController  {
 		reader = UICoordinator.getInstance().getReaderManager();
 		server = UICoordinator.getInstance().getServerManager();
 		
+		//#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+		this.btnRawData.setVisible(false);
+		
 		init_plateLayoutController();
 		init_language();				
 		init_sampleMemoTable();
@@ -194,11 +212,16 @@ public class AssayAnalyzerController  {
 		registerAction_btnCtrl();
 		registerAction_btnRawData();
 		registerAction_sampleMemoTable();
-    	runButtonType.set(RunButtonType.INIT); //set default button type       	
-    			
-	}
+	
+		//#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+		registerAction_editBtn();
+		registerAction_runState();
 		
-
+		refreshButtonStatus(null);
+		//runButtonType.set(RunButtonType.INIT); //set default button type       	
+    		
+    	
+	}
 
 	private void init_plateLayoutController() {
 		this.plateLayoutController =  PlateScanLayoutController.create();
@@ -228,6 +251,8 @@ public class AssayAnalyzerController  {
 		assayNameLabel.textProperty().bind(I18N.createStringBinding("run.assay_name_label"));
 		assayTypeLabel.textProperty().bind(I18N.createStringBinding("run.assay_type_label"));
 		btnRawData.textProperty().bind(I18N.createStringBinding("run.raw_button"));
+		//#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+		editBtn.textProperty().bind(I18N.createStringBinding("run.edit_button"));
 	}
 	
 	private void init_sampleMemoTable() {
@@ -287,13 +312,15 @@ public class AssayAnalyzerController  {
 				sample.setSpecimenId(item.specimenProperty().get());
 				sample.setCancerType(item.cancertypeProperty().get());
 				sample.setPatientName(item.patientnameProperty().get());
-				if(item.dayofbirthProperty().get().length()!=0) {
-					String temp = item.dayofbirthProperty().get();
-					sample.setPatientDOB(temp);
-				}
-				else {
+				
+				//#551 - 所有時區統一美式顯示:”月/日/年,時間				
+				if (null!=item.dayofbirthProperty().get()) {
+					LocalDate date = item.dayofbirthProperty().get();
+					sample.setPatientDOB(ObjectConverter.convert(date, String.class));
+				} else {
 					sample.setPatientDOB(null);
 				}
+
 				sample.setDilution(item.dilutionProperty().get());	//#360 -  dilution for RUO/MD quantitative			
 				server.updateAssaySampleDesc(sample);
 				item.commit(); //確認變更
@@ -402,23 +429,15 @@ public class AssayAnalyzerController  {
 
 		wellDetailController.reset();
 
-		CalibrationParameter calibParam = new CalibrationParameter();
-		calibParam.setSlope(curAssay.getRawAssay().getCalibrationFactor());
-		calibParam.setIntercept(curAssay.getRawAssay().getCalibrationBlank());
-
-		// TODO
-		String patternName = DeXipherSettings.getInstance().getReader_frame_pattern();
-
-		String rawAssayId = curAssay.getRawAssayId();
 		int wellIdx = well.getWellIdx();
-		ERecognitionVersion version = well.getVersion();
-		String assayName = curAssay.getRawAssay().getAssayName();
-		
-		wellDetailController.setWellData(assayName, rawAssayId, wellIdx, patternName, calibParam, version, well.getBeads());
+
+		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
+		wellDetailController.setWellData(curAssay, well);
 
 		ChildWindow childWindow = new ChildWindow(this.workspace);
 		//#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
-		String desc = String.format("%s(%s)", Plate96Info.Index2Name(wellIdx), AssayConvUtil.getMicroDiscVersion(version));
+		//#413- [CR20190417-1.3.2] 移除 顯示Bead 資訊的Version 列欄位
+		String desc = String.format("%s", Plate96Info.Index2Name(wellIdx));
 		childWindow.getTitleLabel().setText(I18N.get("well_detail.title", desc));
 		
 		childWindow.setContent(wellDetailController);
@@ -430,20 +449,7 @@ public class AssayAnalyzerController  {
 	}
 	
 	
-	//====================================================
-	// Scan Plate
-	private void registerAction_btnRawData() {
-		JavaFxObservable.actionEventsOf(btnRawData)
-		.subscribe(ae->{
-			
-	    	Assays_reportController.showChildWindow(workspace, 
-	    			curAssay.getId(), 
-	    			curAssay.getRawAssay().getAssayName());
-              	    						
-		});
-	}
-	
-	private void registerAction_btnCtrl() {
+	private void registerAction_runState() {
 		//update button state		
 		JavaFxObservable.valuesOf(runButtonType)
 		.observeOn(JavaFxScheduler.platform())
@@ -453,7 +459,7 @@ public class AssayAnalyzerController  {
 				this.btnCtrl.textProperty().unbind();
 				this.btnCtrl.textProperty().bind(I18N.createStringBinding("run.run_button"));
 				this.btnCtrl.setDisable(true);	
-				this.btnRawData.setDisable(true);
+				this.btnRawData.setDisable(true);				
 				break;				
 			case RUN:
 				this.btnCtrl.textProperty().unbind();
@@ -468,6 +474,7 @@ public class AssayAnalyzerController  {
 				this.btnCtrl.setDisable(false);				
 				this.sampleMemoTableController.setEditable(true);
 				this.btnRawData.setDisable(true);
+				this.editBtn.setDisable(true);
 				break;
 			case SUBMIT:
 				this.btnCtrl.textProperty().unbind();
@@ -492,6 +499,49 @@ public class AssayAnalyzerController  {
 				break;
 			}
 		});
+	}
+	
+			
+	//#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+	private void registerAction_editBtn() {
+		JavaFxObservable.actionEventsOf(editBtn)
+		.doOnNext(ae->UICoordinator.getInstance().showWaitingMasker(null, -1))
+		.flatMap(ae->{		
+			WorkspaceID wsId = AssayConvUtil.getWorkspaceId(curAssay.getRawAssay().getCreateType());
+			WorkspaceController workspace = UICoordinator.getInstance().getWorkspaceController(wsId);
+			IAssayEditOper editor = (IAssayEditOper)workspace;
+			return editor.editRx(curAssay.getId(), curAssay.getAnalyzerID())
+					.observeOn(JavaFxScheduler.platform())
+					.doOnNext(e->this.clear())
+					.doOnNext(e->UICoordinator.getInstance().switchWorkspace(wsId, null));
+		})
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(e->UICoordinator.getInstance().hideWaitingMasker())
+		.doOnError(ex->{
+			UICoordinator.getInstance().hideWaitingMasker();
+			DeXipherUtil.logAndShowErrorDialog(logger, "failed to edit assay", ex);
+		})
+		.retry()
+		.subscribe();
+
+	}
+
+	
+	//====================================================
+	// Scan Plate
+	private void registerAction_btnRawData() {
+		JavaFxObservable.actionEventsOf(btnRawData)
+		.subscribe(ae->{
+			
+	    	Assays_reportController.showChildWindow(workspace, 
+	    			curAssay.getId(), 
+	    			curAssay.getRawAssay().getAssayName());
+              	    						
+		});
+	}
+	
+	private void registerAction_btnCtrl() {
+
 		
 				
 		JavaFxObservable.actionEventsOf(this.btnCtrl)
@@ -513,6 +563,7 @@ public class AssayAnalyzerController  {
 
 	//assay執行條件暫存值
 	private boolean assayParam_calibExpired = false;
+	private int assayParam_calibExpiredDays = 0;  //#475 - [CR20190417-2.7.8] 新增 Export Excel-各Tab畫面，若此筆Assay資訊使用超過校正日期時
 	
 	/**
 	 * 檢查目前的assay,狀態是否允許執行
@@ -536,6 +587,16 @@ public class AssayAnalyzerController  {
 			}
 		})
 		.filter(allowRun->allowRun);
+	}
+	
+	private Observable<?> showPlateReadyDialog() {
+		return Observable.just(1)		
+		.map(n->{
+			String title = I18N.get("dialog.title.confirm");
+			String content = I18N.get("dialog.content.prepare_processing"); 
+			return DialogUtil.showConfirmDialog(title, null, content);				
+		})
+		.filter(opt->(opt.isPresent() && ButtonType.CANCEL!=opt.get()));
 	}
 	
 	/**
@@ -705,7 +766,8 @@ public class AssayAnalyzerController  {
 		.doOnNext(n->logger.debug("checkCalibExpired"))								
 		.observeOn(Schedulers.io())
 		.map(n->{
-			assayParam_calibExpired = false;			
+			assayParam_calibExpired = false;	
+			assayParam_calibExpiredDays = 0; //#475 - [CR20190417-2.7.8] 新增 Export Excel-各Tab畫面，若此筆Assay資訊使用超過校正日期時
 			ServerSettings serverSetting = server.getServerSetting();
 			int reminderDays = serverSetting.getReminderStartDays();
 			int expiredDays = serverSetting.getCalibrationExpirationDays();
@@ -732,13 +794,31 @@ public class AssayAnalyzerController  {
 				logger.warn("calibration has been overdue for {} days",days);
 				String title   = I18N.get("dialog.title.confirm");
 				String content = I18N.get("dialog.content.calib_expired", days);
-				Optional<ButtonType> result = DialogUtil.showConfirmDialog(title, null, content);
-				if (!result.isPresent() || ButtonType.CANCEL==result.get()) {
+				
+				//#460 - [CR20190417-2.3.2] 新增 Processing Workspace執行Run功能按鍵時，若偵測儀器已超過預設之校正最大日期，跳出提示畫面時，新增Calibrate Now功能按鍵
+				ButtonType okButtonType = new ButtonType(I18N.get("common.ok"));
+				ButtonType calibButtonType = new ButtonType(I18N.get("common.calibrate_now"));
+				ButtonType cancelButtonType = new ButtonType(I18N.get("common.cancel"), ButtonData.CANCEL_CLOSE);				
+				ButtonType[] buttons = {okButtonType, calibButtonType, cancelButtonType };
+				
+				//#459 - [CR20190417-2.3.1] 修改 Processing Workspace執行Run功能按鍵時，若偵測儀器已超過預設之校正最大日期，跳出提示畫面之顯示字樣，增加一行警示標語-以紅色字體顯
+				Label label = new Label(I18N.get("run.assay.calib.warn"));
+				label.setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+				
+				Optional<ButtonType> result = DialogUtil.showCustomDialog(AlertType.CONFIRMATION, title, null, content, label ,buttons, okButtonType);
+				if (!result.isPresent() || cancelButtonType==result.get() || calibButtonType==result.get()) {
 					logger.warn("calibration is overdue, user abort to run the assay");
+					
+					//#460 - [CR20190417-2.3.2] 新增 Processing Workspace執行Run功能按鍵時，若偵測儀器已超過預設之校正最大日期，跳出提示畫面時，新增Calibrate Now功能按鍵
+					if (calibButtonType==result.get()) {
+				    	AnalyzeViewData analyzeData = new AnalyzeViewData(EAnalyzeViewDataType.PREPARE_CALIB);
+				    	UICoordinator.getInstance().switchWorkspace(WorkspaceID.RUN, analyzeData);
+					}
 					return false;
 				} 
 				//校正值逾期，但使用者仍想繼續執行
 				assayParam_calibExpired = true; //標註校正值為逾期
+				assayParam_calibExpiredDays = days; //#475 - [CR20190417-2.7.8] 新增 Export Excel-各Tab畫面，若此筆Assay資訊使用超過校正日期時
 				return true;
 			} else {
 				int days = expiredDays-elapsedDays;
@@ -759,6 +839,7 @@ public class AssayAnalyzerController  {
 	
 	private Observable<?> analyzeAssay() {		
 		return Observable.just(1)
+		.flatMap(n->showPlateReadyDialog())
 		.flatMap(n->checkReaderReady())
 		.flatMap(n->checkAssayRunStatus())
 		.flatMap(n->checkWritePermission())
@@ -779,9 +860,11 @@ public class AssayAnalyzerController  {
 	}
 	
 	private Observable<?> stopAnalyzing() {
-		reader.cancelPlateScanning();
-		btnCtrl.setDisable(true);		
 		
+		btnCtrl.setDisable(true);		
+
+		cancelMonitor.cancel();
+				
 		// Log
 		logger.info("user press the stop button");
 		UICoordinator.getInstance().getLogSummary().runPauseLog(curAssay);
@@ -884,11 +967,11 @@ public class AssayAnalyzerController  {
 				AssayWell well = wells.get(wi);
 				EAssayWellStatus status = well.getStatus(); 
 				logger.info("well:{}, status:{}, version:{}", well.getWellIdx(), status, well.getVersion());
-				
-				//將掃描過的well加入歷史結果中
-				wellScanResultHistory.put(well.getWellIdx(), well);
-				
-				if (EAssayWellStatus.PREPARE!=status) {				
+								
+				if (EAssayWellStatus.PREPARE!=status) {
+					//將掃描過的well加入歷史結果中
+					wellScanResultHistory.put(well.getWellIdx(), well);
+
 					if (status.getHasPic()) {
 						historicalWells.add(well.getWellIdx());
 						plateUI.setSuperFront(well.getWellIdx(), WellTypeDesc.SCANNED_WELL.image());										
@@ -900,6 +983,22 @@ public class AssayAnalyzerController  {
 			}
 		}
 		return historicalWells;
+	}
+	
+	/**
+	 * 清除資料並重設畫面初始狀態
+	 */
+	private void clear() {
+		unscannedWellList.clear();
+		curAssay = null;
+		resetBackgroundIcon();
+		sampleMemoTableController.clear();
+		assayName.setText("");
+		assayType.setText("");
+		progressController.clearAllText();
+		progressController.setProgress(0, false);
+		plateLayoutController.setPlateGuide(true);
+		refreshButtonStatus(null);
 	}
 	
 	private void load(Assay assay, List<SelectedItem> items) {
@@ -990,7 +1089,6 @@ public class AssayAnalyzerController  {
 					Pos.CENTER);
 		}
 		
-		this.previewController.clear();
 	}
 
 	/**
@@ -1087,9 +1185,9 @@ public class AssayAnalyzerController  {
  		String patternName = settings.getReader_frame_pattern();
 		FramePattern pattern = reader.getFramePatternFactory().get(patternName);
 		String imgFolderPath = curAssay.getRawAssayId(); //#391: 不合法的檔案字元，導致client端圖片路經錯誤
-
+		
 		//複製使用中的pattern，稍後計算圓心距離使用
-		this.patternClone = cloneFramePattern(pattern);
+		this.patternClone = cloneFramePattern(pattern);				
 
 		// for UI progress
  		framePatternSize = pattern.size();
@@ -1170,7 +1268,7 @@ public class AssayAnalyzerController  {
 			File assayNameFile = new File(assayFolder, DeXipherUtil.normalizeFilename(assayName)+".txt");
 			assayNameFile.createNewFile();
 			
-			String timestamp = DeXipherUtil.Date2String("yyyyMMddHHmmss", System.currentTimeMillis());
+			String timestamp = DateUtil.Date2String("yyyyMMddHHmmss", System.currentTimeMillis());
 			String routeFileName = String.format("route_%s.png", timestamp);
 			File routeFile = new File(assayFolder, routeFileName);
 			String routeTitle = String.format("scanning route - %s, %s", assayName, timestamp);
@@ -1204,8 +1302,11 @@ public class AssayAnalyzerController  {
 			//工作2 - 檢查掃描狀態 
 			Observable<Boolean> obCheckTask = checkRunningStatus();
 			
+			//工作3 - 檢查使用者取消操作
+			Observable<?> obCancelMonitorTask = cancelMonitor.startRx();
+			
 			//平行執行上述工作
-			return Observable.merge(obScanTask, obCheckTask)
+			return Observable.merge(obScanTask, obCheckTask, obCancelMonitorTask)
 					.filter(item->item instanceof PlateScanProgress)
 					.cast(PlateScanProgress.class);
 			
@@ -1216,6 +1317,8 @@ public class AssayAnalyzerController  {
 			UICoordinator.getInstance().readerOccupiedProperty().set(true);
 			//標註掃盤工作執行中
 			UICoordinator.getInstance().scanningProperty().set(true);			
+			
+			this.previewController.start();
 			
 			runButtonType.set(RunButtonType.STOP);			
 		})
@@ -1239,7 +1342,7 @@ public class AssayAnalyzerController  {
 			progressController.setRemainingTimeText("00:00:00");
 			
 			// disable preview button
-			this.previewBtn.setDisable(true);			
+			//this.previewBtn.setDisable(true);			
 			// Log
 			UICoordinator.getInstance().getLogSummary().runCompleteLog(curAssay);			
 		})
@@ -1251,6 +1354,8 @@ public class AssayAnalyzerController  {
 			//移除掃盤工作標註
 			UICoordinator.getInstance().scanningProperty().set(false);			
 
+			this.previewController.stop();
+			
 			plateUI.stopAnimation();
 			progressController.stopTimer();
 			
@@ -1258,7 +1363,34 @@ public class AssayAnalyzerController  {
 			
 			//取得最新的assay status, 並更新ui相關元件
 			refreshAssayStatus().subscribe();
+			
+			//#481 - [CR20190417-2.10.3]新增 上傳後刪除 Image File
+			deleteTempAssayImages();
 		});		
+	}
+
+	
+	//#481 - [CR20190417-2.10.3]新增 上傳後刪除 Image File
+	private void deleteTempAssayImages() {
+		
+		DeXipherSettings settings = DeXipherSettings.getInstance();
+		
+		if (!settings.getDexipher_delete_image_after_uploading()) {
+			return;
+		}
+		
+		Observable.just(1) 
+		.observeOn(Schedulers.io())		
+		.subscribe(s->{
+			try {
+			//#391: 不合法的檔案字元，導致client端圖片路經錯誤
+			String imgFolderPath = curAssay.getRawAssayId(); 
+			File imgFolder = new File(settings.getReader_image_location(), imgFolderPath);
+			FileUtils.deleteDirectory(imgFolder);
+			} catch (Exception ex) {
+				logger.error("failed to delete assay images",ex);
+			}
+		});				
 	}
 	
 	private Assay refreshAndFindAssay() {
@@ -1276,9 +1408,25 @@ public class AssayAnalyzerController  {
 		.doOnError(ex->logger.error("failed to refresh assay status", ex));		
 	}
 
+	/**
+	 * 根據assay狀態，更新畫面上按鈕狀態
+	 * @param assay
+	 */
 	private void refreshButtonStatus(Assay assay) {
+		
+		//#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+		editBtn.setDisable(true);
+		
+		if (null==assay) {
+			runButtonType.set(RunButtonType.INIT);
+			return;
+		}
+		
 		switch(assay.getStatus()) {
 		case EDIT_COMPLETED:
+			editBtn.setDisable(false); //#457 - [CR20190417-2.2.1] 新增 Processing Workspace中Edit/Back 按鍵
+			runButtonType.set(RunButtonType.RUN);			
+			break;
 		case SUSPEND:
 			runButtonType.set(RunButtonType.RUN);
 			break;
@@ -1316,6 +1464,7 @@ public class AssayAnalyzerController  {
 	 * 
 	 */
 	private void updateAssayExtraData() {
+		DeXipherSettings settings = DeXipherSettings.getInstance();
 		
 		EAssayStatus status = curAssay.getStatus();
 		RawAssay rawAssay = curAssay.getRawAssay();
@@ -1331,7 +1480,7 @@ public class AssayAnalyzerController  {
 			CalibrationParameter calibParam = reader.calibrationProeprty().get();
 			double curCalibFactor = calibParam.getSlope();
 			int curCalibBlank = (int)calibParam.getIntercept();
-			LocalDateTime curCalibTS = DeXipherUtil.long2LocalDateTime(calibParam.getTimestamp());
+			LocalDateTime curCalibTS = DateUtil.long2LocalDateTime(calibParam.getTimestamp());
 			
 			logger.debug("current instrument info - sn:{}, calib_factor:{}, calib_blank:{}, calib_ts:{}",
 					curInstrumentSn,
@@ -1350,17 +1499,22 @@ public class AssayAnalyzerController  {
 			rawAssay.setInstrumentModel(model.getDesc());
 			
 			rawAssay.setSoftwareVersion(ver.getItem(Item.VERSION));
-			//rawAssay.setImageLibVersion("1.3"); //TODO			
+			rawAssay.setImageLibVersion(ReaderManager.PICODE_RECOG_LIB_VER);
+			
+			String patternName = settings.getReader_frame_pattern();
+			rawAssay.setFramePattern(patternName);
 			
 			//校正已經過期，但使用者仍要執行
 			if (this.assayParam_calibExpired) {
 				rawAssay.setExpiredFlag(EExpiredFlag.EXPIRED);
+				rawAssay.setExpiredDay(assayParam_calibExpiredDays); //#475 - [CR20190417-2.7.8] 新增 Export Excel-各Tab畫面，若此筆Assay資訊使用超過校正日期時
 			}
 			server.updateRawAssay(rawAssay);
 		} else {
 			//校正已經過期，但使用者仍要執行
 			if (this.assayParam_calibExpired) {
 				rawAssay.setExpiredFlag(EExpiredFlag.EXPIRED);
+				rawAssay.setExpiredDay(assayParam_calibExpiredDays); //#475 - [CR20190417-2.7.8] 新增 Export Excel-各Tab畫面，若此筆Assay資訊使用超過校正日期時
 				server.updateRawAssay(rawAssay);
 			}			
 		}
@@ -1371,6 +1525,7 @@ public class AssayAnalyzerController  {
 		return Observable.fromCallable(()-> {
 			InputStream is = new FileInputStream(path);	
 			server.uploadFrameImage(rawAssayId, wellIdx, frameIdx, type, is);
+			is.close(); // bug fix - stream should be closed.
 			return true;
 		});
 	}
@@ -1409,7 +1564,7 @@ public class AssayAnalyzerController  {
 						String rawAssayId = curAssay.getRawAssayId();
 						return uploadFrameImages(rawAssayId, frameResult)
 								.subscribeOn(Schedulers.io());
-					},5);  //limit upload thread to 5 //TODO: need to check .... 
+					},3);  //limit upload thread to 3
 			}
 		}		
 		return Observable.just(true);
@@ -1460,10 +1615,10 @@ public class AssayAnalyzerController  {
 						buildBeadMap(beadMap, bead);
 					}
 				}
-				
+
 				logger.info("well info - well:{}, bead count:{}, bead version:{}", wellIdx, beadList.size(), wellResult.getBeadVersion());
 				
-				if (beadList.size()>DeXipherSettings.BEAD_VALID_COUNT) { //過濾一些誤判情境
+				if (beadList.size() > BEAD_VALID_COUNT) { //過濾一些誤判情境
 					logger.debug("begin to upload frame images");
 					uploadWellImages(progress).blockingLast();			
 					logger.debug("finish to upload frame images");
@@ -1492,7 +1647,8 @@ public class AssayAnalyzerController  {
 					assayWell.setVersion(recogVersion);
 					assayWell.setBeads(beadMap);
 					
-					server.updateWellBeads(curAssay.getRawAssayId(), wellIdx, wellStatus, beadList, recogVersion);
+					//#394 - update well beads with retry
+					updateWellBeadsAndRetry(curAssay.getRawAssayId(), wellIdx, wellStatus, beadList, recogVersion);
 				} else {
 					// no bead found
 					ERecognitionVersion recogVersion = ERecognitionVersion.NONE;
@@ -1501,7 +1657,8 @@ public class AssayAnalyzerController  {
 					assayWell.setStatus(wellStatus);
 					assayWell.setVersion(recogVersion);				
 					
-					server.updateWellBeads(curAssay.getRawAssayId(), wellIdx, wellStatus, beadList, recogVersion);
+					//#394 - update well beads with retry
+					updateWellBeadsAndRetry(curAssay.getRawAssayId(), wellIdx, wellStatus, beadList, recogVersion);
 				}
 			} else { 
 				ERecognitionVersion recogVersion = ERecognitionVersion.NONE;
@@ -1510,7 +1667,8 @@ public class AssayAnalyzerController  {
 				assayWell.setStatus(wellStatus);
 				assayWell.setVersion(recogVersion);				
 				
-				server.updateWellBeads(curAssay.getRawAssayId(), wellIdx, wellStatus, beadList, recogVersion);
+				//#394 - update well beads with retry
+				updateWellBeadsAndRetry(curAssay.getRawAssayId(), wellIdx, wellStatus, beadList, recogVersion);
 			}
 			
 			// update well result history and remove it form unscanned list
@@ -1521,6 +1679,26 @@ public class AssayAnalyzerController  {
 		} 
 	}
 	
+	//#394 - update well beads with retry
+	private void updateWellBeadsAndRetry(String rawAssayId, int wellIdx, EAssayWellStatus status, List<Bead> beads, ERecognitionVersion version) {
+		final int retryCount = 3;		
+		for (int i=0; i<retryCount; i++) {
+			try {
+				server.updateWellBeads(rawAssayId, wellIdx, status, beads, version);
+				return;
+			} catch (DexipherModelException ex) {				
+				if (DexipherModelException.Reason.DATABASE_ERROR==ex.getReason() && (i+1)<retryCount ) {
+					logger.warn("failed to update well beads({}), retry({})", ex.getMessage(), i);
+				} else {
+					throw ex;
+				}
+			} catch (Exception ex) {				
+				 	throw ex;
+			}
+		}		
+	}
+		
+
 	private int frameProgress = 0;
 	private int framePatternSize = 0;
 	private void updateResult2UI(PlateScanProgress progress) {
@@ -1543,6 +1721,7 @@ public class AssayAnalyzerController  {
 			updateFrameProgress(progress.getWellIdx());
 			
 			// enable preview button if disabled 
+			/*
 			if (this.previewBtn.isDisabled()) {
 				this.previewController.addImage(frameResult.getStdImgPath());
 				this.previewBtn.setDisable(false);
@@ -1555,6 +1734,7 @@ public class AssayAnalyzerController  {
 					this.previewController.addImage(path);
 				}
 			}
+			*/
 						
 			break;
 
@@ -1585,6 +1765,9 @@ public class AssayAnalyzerController  {
 				this.btnCtrl.setDisable(true);
 				String title   = I18N.get("dialog.title.info");
 				String content = I18N.get("dialog.content.scan_complete");
+								
+				cancelMonitor.stop();
+				
 				DialogUtil.showGenericDialog(AlertType.INFORMATION, title, null, content, false);
 			}
 			
@@ -1676,16 +1859,16 @@ public class AssayAnalyzerController  {
 		
     }
     
-    public boolean showScanningWarning() {
-   		// check if the run page is executing another mission 				
-		if (UICoordinator.getInstance().scanningProperty().get()) {
-			String title = I18N.get("dialog.title.warn");
-			String content = I18N.get("dialog.content.assay_running");
-			DialogUtil.showGenericDialog(AlertType.WARNING, title, null, content);
-			return true;
-		}
-		return false;
-    }
+//    public boolean showScanningWarning() {
+//   		// check if the run page is executing another mission 				
+//		if (UICoordinator.getInstance().scanningProperty().get()) {
+//			String title = I18N.get("dialog.title.warn");
+//			String content = I18N.get("dialog.content.assay_running");
+//			DialogUtil.showGenericDialog(AlertType.WARNING, title, null, content);
+//			return true;
+//		}
+//		return false;
+//    }
  	
     /**
      * 更新目前掃描進度至Server端
@@ -1790,5 +1973,59 @@ public class AssayAnalyzerController  {
 		this.workspace = workspace;
 	}
 
+
+
+	public void onSelected() {
+		//#481 - [CR20190417-2.10.4]  新增 Activate Portal Service欄位
+		DeXipherSettings setting = DeXipherSettings.getInstance();
+		if (setting.getDexipher_show_all_sample_columns()) {
+			sampleMemoTableController.setCompactMode(false);
+			
+			//#360 -  dilution for RUO/MD quantitative
+			if (null!=curAssay) {
+				ECreateType createType = curAssay.getRawAssay().getCreateType();
+				
+				if (ECreateType.MD_QUANTITATIVE==createType||ECreateType.RUO_QUANTITATIVE==createType) {
+					this.sampleMemoTableController.setDilutionColumnVisible(true);
+				} else {
+					this.sampleMemoTableController.setDilutionColumnVisible(false);			
+				}
+			}
+
+		} else {
+			sampleMemoTableController.setCompactMode(true);
+		}
+		
+	}
+
+	
+	private CancelMonitor cancelMonitor = new CancelMonitor(); 
+
+	/**
+	 * Cancel Monitor
+	 * monitor user cancel operation, generating a cancel exception to stop ongoing process. 
+	 */
+    class CancelMonitor{
+    	private PublishSubject<Boolean> cancelSubject = PublishSubject.create(); 
+    	
+    	public CancelMonitor() {}
+    	
+        public  Observable<?> startRx() {        	
+        	return cancelSubject
+        	.doOnNext(b->{		
+        		throw new DeXipherException(Reason.USER_CANCEL);
+        	})
+        	.takeUntil(b->(b==false));	
+        }
+        
+        public void stop() {
+        	cancelSubject.onNext(false);
+        }
+        
+        public void cancel() {
+        	cancelSubject.onNext(true);
+        }
+        
+    }
     
 }

@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.transaction.annotation.Transactional;
 
 import tirc.authority.Session;
 import tirc.ma.dexipher_model.AccountModel;
@@ -38,6 +39,7 @@ public class Case1Creator  {
 	@Autowired private TestDataCreator rawAssayB ;
 	@Autowired private TestDataCreator rawAssayC ;
 	@Autowired private TestDataCreator rawAssayD ;
+	@Autowired private TestDataCreator rawAssayE ;
 	@Autowired private TestDataCreator panelA ;
 	@Autowired private TestDataCreator panelB ;
 	@Autowired private TestDataCreator protocolA ;
@@ -47,7 +49,7 @@ public class Case1Creator  {
 	@Autowired private UserB userB ;
 	@Autowired private ManagerA managerA ;
 	@Autowired private ManagerB managerB ;
-	@Autowired private KitEncA kitEncA ;
+	@Autowired private KitEncA kitEnc ;
 	@Autowired private JdbcTemplate jdbcTemplate ;
 	@Autowired private PiMaskImport piMaskImport ;
 	@Autowired private PiMaskModel piMaskModel ;
@@ -92,7 +94,7 @@ public class Case1Creator  {
 		
 		session = accountModel.createSession( "au1", "au1",  ELicense.RUO, null ) ;
 		piMaskImport.create(session,"PICodeDB_20160201.csv");
-		kitEncA.create(session, "kitEncA1" );
+		kitEnc.create(session, "" );
 		panelA.create(session, "panelA1" );
 		panelA.create(session, "panelA2" );
 		panelA.create(session, "panelA3" );
@@ -113,10 +115,11 @@ public class Case1Creator  {
 		rawAssayA.create(session, "assay_A3" );
 		rawAssayB.create(session, "assay_B3" );
 		rawAssayC.create(session, "assay_C1" );
+		rawAssayE.create(session, "assay_E1" );
 		
-		//***********************
-		//**create V7 test case**
-		
+		createDataForV7("assay_D1");
+	}
+	public void createDataForV7(String rawAssayId) {	
 		//create PiMask
 		PiMask piMask = new PiMask();
 		piMask.setId("YQ_10");
@@ -153,8 +156,8 @@ public class Case1Creator  {
 		kitEnc.setVersion(ERecognitionVersion.V7);
 		kitEncModel.create(session, kitEnc);
 		
-		//create assay for v7 
-		rawAssayD.create(session, "assay_D1");
+		//create assay
+		rawAssayD.create(session, rawAssayId);
 	}
 //	@Test
 	public void TC002() throws Exception {

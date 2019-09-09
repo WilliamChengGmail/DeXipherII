@@ -5,6 +5,74 @@ DEXIPHER2-CLIENT
 HISTORY
 
 -----------------------------------------------------
+Release v1.7.10.15
+-----------------------------------------------------
+DATE: 2019-09-09
+CHANGES:
+* #396~#409 [CR20190417-1.1] 修改 IntelliPlex Assay Kit Workspace和New Assay Workspace 畫面
+* #410~#411 [CR20190417-1.2] 修改 Analyze Workspace 畫面
+* #412~#414 [CR20190417-1.3] 修改 Well Display畫面
+* #415 [CR20190417-1.4] 修改 Processing Workspace-Data畫面
+* #416 [CR20190417-1.5] 修改 Processing Workspace-Assay完成畫面
+* #417~#419 [CR20190417-1.6] 修改 Processing Workspace-Assay完成後kit comfirmation prompt 畫面 
+* #420~#425 [CR20190417-1.7] 修改 History Workspace畫面
+* #426~#430 [CR20190417-1.8] 修改 Protocols Workspace畫面
+* #431~#434 [CR20190417-1.9] 修改 Protocols Workspace - Quantitative Assay Prompt-Protocol Info畫面
+* #435~#438 [CR20190417-1.10] 修改 Protocols Workspace - Quantitative Assay Prompt- Standard畫面
+* #439~#445 [CR20190417-1.11] 修改 Processing Workspace-Permission Prompt畫面
+* #446~#447 [CR20190417-1.12] 修改 Processing Workspace-Export Prompt畫面
+* #448~#452 [CR20190417-1.13] 修改 Calibration Workspace畫面
+* #453~#455 [CR20190417-1.14] 修改 Information Workspace畫面
+* #456 [CR20190417-2.1] New Assay Workspace 功能新增Add Protocol按鍵
+* #457~#458 [CR20190417-2.2] 新增Processing Workspace -Edit/Back 按鍵功能
+* #459~#460 [CR20190417-2.3] 新增Processing Workspace -過期校正功能
+* #461~#467 [CR20190417-2.4] 修改 Processing Workspace-Calibration 功能
+* #468 [CR20190417-2.5] 修改History Workspace- Assay Table 顯示
+* #469~#470 [CR20190417-2.6] 新增 Processing Workspace-Assay完成後kit confirmation prompt- import enc功能
+* #471~#475 [CR20190417-2.7] 新增 Formula功能
+* #476~#477 [CR20190417-2.8] 修改 IntelliPlex Assay Kit -Well Information Table 功能
+* #478 [CR20190417-2.9] 修改 辨識Kit Enc 邏輯判斷功能
+* #479~#508 [CR20190417-2.10]  修改 Setting Workspace畫面與功能
+* #509~#511 [CR20190417-3.1] 新增QR Code Reader可新增Kit Enc File
+* #512~#513 [CR20190417-3.2] 新增 Export Calibration Export畫面與功能
+* #516 [CR20190417-3.3] 新增 螢光偵測畫面 與功能
+* #517~#519 [CR20190417-4.1] 修改 Replicate功能-1
+* #520~#523 [CR20190417-4.2] 修改 Replicate功能-2
+* #526 - 圓心校正後暫時寫入不正確的a1home，導致螢光拍攝位不正確，亮度不足
+* #527 - cal enc上傳支援zip格式
+* #528 - Go to Calibrate頁面左邊資訊欄，"Kit Name"項目去掉，"Lot ID"項目改為"SN","CAL-00172”, 顯示"00172"
+* #529 - Calib excel report 中 Calibration Kit-Lot Number”顯示” CAL-00172”，改為”SN” 顯示” 00172”)
+* #530 - scan progress bar - "Time Left" 和 "Time Elapsed"位置需對調，以和上方bar圖一致
+* #532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
+* #533 - “(U) Sample”改為”Sample (U)”，其他縮圖亦相同，”()”移到最後，前方需有空格
+* #534 - IntelliPlex /New Assay - 表格內容目前為靠左，改為置中
+* #535 - 目前specimen ID顯示為”specim…”，預設改為展開
+* #536 - MD版本，目前預設登入畫面為Quick Read，改為Quick Read移到最後，預設登入畫面為IntelliPlex Qualitative
+* #537 - [IntelliPlex/New Assay] 目前”Abort”功能薄弱，和”Reset”差不多，希望從原畫面中去除(原本有”Abort”和”Create”，改成只有”Create”)，改成當使用者用”Edit/Back”功能返回時，畫面時才出現(此時有”Abort”跟”Update”)。若使用者尚未執行”Run”，則”Abort”呈可點擊的亮色，可將History中該未讀盤的Assay刪除；反之若已讀盤則呈無法點擊之淡色。
+* #538 - [History] "Kit MeteData"的檔案類型隱藏
+* #539 - [History] Type下拉選單中的”Raw Data(V5/V8)”選項隱藏或移除
+* #540 - [History] Type下拉選單功能無法正確呈現(除了Raw Data之外都無法找到Data)
+* #541 - [History] 搜尋功能 "(Begin Date窗格) To (End Date窗格)" 改成 "Date: (From窗格) (To窗格)"
+* #542 - [History] 搜尋功能 ”(Key word窗格)” 改成 ”(ID search窗格)”
+* #543 - [History] 目前所有Data資料夾預設為打開，各版本皆改成預設為收合
+* #544 - [History] Assay狀態為”Edit_Complete”時，”Data”改為不可點擊(目前為點進去頁面空白)
+* #545 - 點擊”Data”，出現的Assay訊息視窗中，表格中Portal功能相關的欄位，應與System中Portal選項開啟與否同步顯現或隱藏
+* #546 - [WellViewer] 點擊well，出現資訊視窗，標頭” Thumbnails”拿掉
+* #547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗
+* #548 - 增加欄位”πCode Analyte”顯示”Blank, Analyte…”，並增加欄位”πCode Description”，拿掉欄位”Scan type”(V8)，Portal功能相關的欄位，與system中Portal選項開啟與否同步顯現或隱藏
+* #549 - Best (Recommended) -> Best Fit, 5PL -> 5PL_1, 5PL v2 -> 5PL_2
+* #550 - [Protocol] Configuration頁面中，表格欄位”Permission”隱藏(目前會顯示”RWRW- -“)
+* #551 - 所有時區統顯示格式
+* #552 - 捷徑的文字改成DeXipher，X必須大寫
+* #553 - System中方向選項"Dirction"更正為"Direction"
+* #554 - System中Role Manager表單中”Same As”選項拿掉
+* #555 - 測試不同螢幕解析度時，New Assay分頁的不同Assay畫面，各區域比例分布不一致
+* #556 - 10次校正的raw value的cv值，較一代高一些(1%)
+* #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1)
+
+
+
+-----------------------------------------------------
 Release v1.7.10.14
 -----------------------------------------------------
 DATE: 2019-01-21

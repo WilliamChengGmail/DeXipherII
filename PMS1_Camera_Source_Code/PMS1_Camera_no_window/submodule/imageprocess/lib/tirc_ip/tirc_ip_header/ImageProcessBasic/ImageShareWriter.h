@@ -24,6 +24,7 @@ private:
 	int m_width = 0;
 	int m_height = 0;
 	char double_buffer_done_idx = 0;
+	char next_write_buffer_idx = 1;
 	int m_image_bytes = 0;
 	double m_downsize_ratio = 0;
 	int b_init = false;

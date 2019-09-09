@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.jfoenix.controls.JFXButton?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.TextField?>
@@ -12,79 +14,143 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane fx:id="ahpane_root" prefHeight="500.0" prefWidth="640.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.setting.SettingUserManagerEditController">
+
+<AnchorPane xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.setting.SettingUserManagerEditController">
    <children>
-      <GridPane fx:id="gd_root" hgap="10.0" layoutX="68.0" layoutY="49.0" maxHeight="400.0" prefHeight="334.0" prefWidth="520.0" vgap="5.0" AnchorPane.bottomAnchor="126.0" AnchorPane.leftAnchor="60.0" AnchorPane.rightAnchor="60.0" AnchorPane.topAnchor="40.0">
-        <columnConstraints>
-          <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" percentWidth="35.0" prefWidth="100.0" />
-          <ColumnConstraints fillWidth="false" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-        </columnConstraints>
-        <rowConstraints>
-          <RowConstraints percentHeight="11.0" prefHeight="10.0" valignment="CENTER" vgrow="SOMETIMES" />
-          <RowConstraints minHeight="10.0" percentHeight="11.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" percentHeight="11.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" percentHeight="11.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" percentHeight="11.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" percentHeight="11.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" percentHeight="11.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" percentHeight="22.0" vgrow="SOMETIMES" />
-          <RowConstraints minHeight="10.0" percentHeight="12.0" vgrow="SOMETIMES" />
-        </rowConstraints>
+      <VBox fx:id="groupSelectorPane" layoutX="10.0" layoutY="20.0" prefHeight="300.0" prefWidth="400.0" spacing="10.0" visible="false">
          <children>
-            <Label fx:id="lb_account" text="Account : " />
-            <Label fx:id="lb_name" text="Name : " GridPane.rowIndex="1" />
-            <Label fx:id="lb_role" text="Role : " GridPane.rowIndex="3" />
-            <Label fx:id="lb_datagroup" text="Default Data Group : " GridPane.rowIndex="4" />
-            <Label fx:id="lb_language" text="Default Language : " GridPane.rowIndex="5" />
-            <Label fx:id="lb_permission" text="Data Permission : " GridPane.rowIndex="6" />
-            <Label fx:id="lb_status" text="Status : " GridPane.rowIndex="8" />
-            <TextField fx:id="tf_account" GridPane.columnIndex="1" />
-            <TextField fx:id="tf_name" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-            <PasswordField fx:id="tf_pw" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-            <ComboBox fx:id="cb_role" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-            <TextField fx:id="tf_group" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-            <ComboBox fx:id="cb_lang" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
-            <RadioButton fx:id="rb_accessalldata" mnemonicParsing="false" text="Access all Data" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-            <GridPane prefHeight="66.0" prefWidth="340.0" GridPane.columnIndex="1" GridPane.rowIndex="7">
-              <columnConstraints>
-                <ColumnConstraints fillWidth="false" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
-              <rowConstraints>
-                <RowConstraints maxHeight="31.0" minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints maxHeight="40.0" minHeight="10.0" prefHeight="36.0" vgrow="SOMETIMES" />
-              </rowConstraints>
+            <HBox prefHeight="100.0" prefWidth="200.0" spacing="5.0" VBox.vgrow="SOMETIMES">
                <children>
-                  <GridPane GridPane.rowIndex="1">
-                    <columnConstraints>
-                      <ColumnConstraints hgrow="SOMETIMES" maxWidth="148.0" minWidth="10.0" percentWidth="10.0" prefWidth="61.0" />
-                      <ColumnConstraints fillWidth="false" hgrow="SOMETIMES" maxWidth="245.0" minWidth="10.0" percentWidth="90.0" prefWidth="245.0" />
-                    </columnConstraints>
-                    <rowConstraints>
-                      <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                    </rowConstraints>
+                  <VBox prefHeight="200.0" spacing="5.0" HBox.hgrow="SOMETIMES">
                      <children>
-                        <TextField fx:id="tf_datapermission" GridPane.columnIndex="1" />
+                        <Label fx:id="groupSelector_allGroupLabel" text="All Group(s)" />
+                        <ListView fx:id="groupSelector_allListView" prefWidth="200.0" />
                      </children>
-                  </GridPane>
-                  <RadioButton fx:id="rb_grant" mnemonicParsing="false" text="Grant the specified data group" />
-               </children>
-            </GridPane>
-            <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="8">
-               <children>
-                  <RadioButton fx:id="rb_enable" mnemonicParsing="false" text="Enabled" />
-                  <RadioButton fx:id="rb_disable" mnemonicParsing="false" text="Disabled" />
+                  </VBox>
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="10.0">
+                     <children>
+                        <Button fx:id="groupSelector_addBtn" mnemonicParsing="false" text="&gt;" />
+                        <Button fx:id="groupSelector_removeBtn" mnemonicParsing="false" text="&lt;" />
+                     </children>
+                  </VBox>
+                  <VBox prefHeight="200.0" HBox.hgrow="SOMETIMES">
+                     <children>
+                        <Label fx:id="groupSelector_selectedGroupLabel" text="Selected Group(s)" />
+                        <ListView fx:id="groupSelector_selectedListView" prefWidth="200.0" />
+                     </children>
+                  </VBox>
                </children>
             </HBox>
-            <Label fx:id="lb_password" text="Password : " GridPane.rowIndex="2" />
+            <HBox alignment="CENTER_RIGHT" spacing="10.0">
+               <children>
+                  <JFXButton styleClass="basic-button" fx:id="groupSelector_cancelBtn" mnemonicParsing="false" text="Cancel" />
+                  <JFXButton styleClass="basic-button" fx:id="groupSelector_confirmBtn" mnemonicParsing="false" text="Confirm" />
+               </children>
+            </HBox>
+         </children>
+         <padding>
+            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+         </padding>
+      </VBox>
+      <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints maxHeight="50.0" minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+            <RowConstraints minHeight="10.0" />
+            <RowConstraints minHeight="10.0" prefHeight="30.0" />
+            <RowConstraints minHeight="10.0" prefHeight="30.0" />
+            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+         </rowConstraints>
+         <children>
+            <GridPane fx:id="gd_root" alignment="CENTER" hgap="10.0" maxHeight="400.0" prefHeight="334.0" prefWidth="520.0" vgap="10.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+              <columnConstraints>
+                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="10.0" percentWidth="35.0" prefWidth="100.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints valignment="CENTER" vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+                  <RowConstraints vgrow="SOMETIMES" />
+                  <RowConstraints vgrow="SOMETIMES" />
+                  <RowConstraints vgrow="SOMETIMES" />
+                  <RowConstraints vgrow="SOMETIMES" />
+                  <RowConstraints vgrow="SOMETIMES" />
+                <RowConstraints vgrow="SOMETIMES" />
+              </rowConstraints>
+               <children>
+                  <Label fx:id="lb_account" text="Account : " />
+                  <Label fx:id="lb_name" text="Name : " GridPane.rowIndex="1" />
+                  <Label fx:id="lb_role" text="Role : " GridPane.rowIndex="3" />
+                  <Label fx:id="lb_datagroup" text="Default Data Group : " GridPane.rowIndex="4" />
+                  <Label fx:id="lb_language" text="Default Language : " GridPane.rowIndex="5" />
+                  <VBox alignment="TOP_RIGHT" GridPane.rowIndex="6" GridPane.rowSpan="2" GridPane.valignment="CENTER">
+                     <GridPane.margin>
+                        <Insets top="5.0" />
+                     </GridPane.margin>
+                     <children>
+                        <Label fx:id="lb_permission" text="Data Permission : " />
+                     </children>
+                  </VBox>
+                  <Label fx:id="lb_status" text="Status : " GridPane.rowIndex="7" />
+                  <HBox alignment="CENTER_LEFT" GridPane.columnIndex="1">
+                     <children>
+                        <TextField fx:id="tf_account" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                     <children>
+                        <TextField fx:id="tf_name" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                     <children>
+                        <PasswordField fx:id="tf_pw" />
+                     </children>
+                  </HBox>
+                  <ComboBox fx:id="cb_role" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <ComboBox fx:id="groupComBox" editable="true" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <ComboBox fx:id="cb_lang" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                  <VBox fx:id="grantedGroupPane" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="6">
+                     <children>
+                        <RadioButton fx:id="rb_accessalldata" mnemonicParsing="false" text="Access all Data" />
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <children>
+                              <RadioButton fx:id="rb_grant" mnemonicParsing="false" text="Grant the specified data group" />
+                              <JFXButton fx:id="selectGroupBtn" styleClass="basic-button" text="Select" />
+                           </children>
+                        </HBox>
+                        <Label fx:id="grantedGroupsLabel">
+                           <padding>
+                              <Insets left="20.0" />
+                           </padding>
+                        </Label>
+                     </children>
+                     <GridPane.margin>
+                        <Insets top="5.0" />
+                     </GridPane.margin>
+                  </VBox>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="7">
+                     <children>
+                        <RadioButton fx:id="rb_enable" mnemonicParsing="false" text="Enabled" />
+                        <RadioButton fx:id="rb_disable" mnemonicParsing="false" text="Disabled" />
+                     </children>
+                  </HBox>
+                  <Label fx:id="lb_password" text="Password : " GridPane.rowIndex="2" />
+               </children>
+            </GridPane>
+            <HBox alignment="CENTER" spacing="20.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+               <children>
+                  <JFXButton fx:id="btn_cancel" minHeight="30.0" minWidth="80.0" styleClass="basic-button" text="Canel" />
+                  <JFXButton fx:id="btn_save" minHeight="30.0" minWidth="80.0" styleClass="basic-button" text="Save" />
+               </children>
+            </HBox>
          </children>
       </GridPane>
-      <HBox layoutX="426.0" layoutY="386.0" spacing="10.0" AnchorPane.bottomAnchor="40.0" AnchorPane.rightAnchor="40.0">
-         <children>
-            <JFXButton fx:id="btn_cancel" styleClass="basic-button" text="Canel" />
-            <JFXButton fx:id="btn_save" styleClass="basic-button" text="Save" />
-         </children>
-      </HBox>
-      <Button fx:id="btn_exit" layoutX="580.0" layoutY="3.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="20.0" prefWidth="20.0" AnchorPane.rightAnchor="3.0" AnchorPane.topAnchor="3.0" />
    </children>
 </AnchorPane>

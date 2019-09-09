@@ -6,22 +6,25 @@ public class ReportDataField extends ValueObject {
 	private Boolean wellType = true ;
 	private Boolean piCodeNo = true ;
 	private Boolean well = true ;
-	private Boolean sampleDesc = true ;
+	private Boolean sampleDesc = true ;  //patient id
 	private Boolean microDiscCount = true ;
 	private Boolean mfi = true ;
-	private Boolean microDiscType = false ; //#382: [CR20190104-7#4]UserTab中raw data field enable中MicroDisc Type參數，預設值設為不顯示
-	private Boolean microDiscDesc = true ;
-	private Boolean mfi_sd = true ;
-	private Boolean mfi_cv = true ;
-	private Boolean frameID = true ;
-	private Boolean frameSeq = true ;
-	private Boolean specimenID = true ;
-	private Boolean cancerType = true ;
-	private Boolean patientName = true ;
-	private Boolean patientDOB = true ;
-	private Boolean dilution = true;
-	private Boolean scanType = false; //#382: [CR20190104-7#4]UserTab中raw data field enable中Scan Type參數，預設值設為不顯示
 	
+	//#492 - [CR20190417-2.10.15]	修改 Raw Data Field Enable 預設值 皆為False
+	private Boolean microDiscType = false ; //#382: [CR20190104-7#4]UserTab中raw data field enable中MicroDisc Type參數，預設值設為不顯示
+	private Boolean microDiscDesc = false ;
+	private Boolean mfi_sd = false ;
+	private Boolean mfi_cv = false ;
+	private Boolean frameID = false;
+	private Boolean frameSeq = false ;
+	private Boolean specimenID = false ;
+	private Boolean cancerType = false ;
+	private Boolean patientName = false ;
+	private Boolean patientDOB = false ;
+	private Boolean dilution = false;
+	private Boolean scanType = false; //#382: [CR20190104-7#4]UserTab中raw data field enable中Scan Type參數，預設值設為不顯示
+	//#492 - [CR20190417-2.10.15]	修改 Raw Data Field Enable 預設值 皆為False
+
 	public Boolean getWellType() {
 		return wellType;
 	}

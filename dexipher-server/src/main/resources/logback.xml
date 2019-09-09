@@ -45,7 +45,7 @@
 	</appender>
 	 -->
 	 
-	<logger name='tirc.ma.dexipher_server' level='TRACE' additivity='false'>
+	<logger name='tirc.ma.dexipher_server' level='DEBUG' additivity='false'>
 	    <appender-ref ref='CONSOLE'/>
 		<appender-ref ref='FILE'/>
 	</logger>

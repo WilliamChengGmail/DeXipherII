@@ -20,6 +20,12 @@ public class ObjectConverter {
 	private static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern( DATE );
 	private static DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern( TIME );
 
+	private static final String DATE_TIME_MS_1 = "yyyy-MM-dd HH:mm:ss.S";
+	private static final String DATE_TIME_MS_2 = "yyyy-MM-dd HH:mm:ss.SS";
+	private static DateTimeFormatter dateTimeMSFormatter_1 = DateTimeFormatter.ofPattern( DATE_TIME_MS_1 );
+	private static DateTimeFormatter dateTimeMSFormatter_2 = DateTimeFormatter.ofPattern( DATE_TIME_MS_2 );
+
+	
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public static <T> T convert( Object obj, java.lang.Class<T> requiredType ) {
 		if ( obj == null )
@@ -135,6 +141,10 @@ public class ObjectConverter {
 					return (T) LocalDateTime.parse(((String)obj), dateTimeFormatter);
 				} else if( s.length() == DATE.length() ) {
 					return (T) LocalDateTime.parse(((String)obj), dateFormatter);
+				} else if ( s.length() == DATE_TIME_MS_1.length() ) {
+					return (T) LocalDateTime.parse(((String)obj), dateTimeMSFormatter_1);					
+				} else if ( s.length() == DATE_TIME_MS_2.length() ) {
+					return (T) LocalDateTime.parse(((String)obj), dateTimeMSFormatter_2);
 				}
 			}
 		} else if ( requiredType == java.time.LocalDate.class ) {
@@ -147,7 +157,7 @@ public class ObjectConverter {
 			} else if ( obj instanceof java.sql.Timestamp ) {
 				return (T) ((java.sql.Timestamp) obj).toLocalDateTime().toLocalDate();
 			} else if ( obj instanceof String ) {
-				return (T) LocalDateTime.parse(((String)obj), dateFormatter);
+				return (T) LocalDate.parse(((String)obj), dateFormatter);
 			}
 		} else if ( requiredType == java.time.LocalTime.class ) {
 			if ( obj instanceof java.util.Calendar ) {

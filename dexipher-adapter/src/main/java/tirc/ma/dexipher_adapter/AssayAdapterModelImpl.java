@@ -618,4 +618,24 @@ public class AssayAdapterModelImpl implements AssayModel{
 		
 		return set;
 	}
+
+	@Override
+	public void deleteTempAssay(Session session, String rawAssayId) {
+		//OBJECT RETURNED
+		
+		try {
+			//SEND POST REQUEST AND GET RESPONSE
+			Map<String,String> params = new HashMap<String,String>(); 
+			params.put("rawAssayId", rawAssayId.trim());
+			params.put("temp", null);
+			String response = Util.sendRequest(session,"DELETE","api/assay",params,null);
+		} 
+		catch(RuntimeException e) {
+			throw e;
+		} 
+		catch (Exception e1) {
+			e1.printStackTrace();
+			logger.error(e1.getMessage(),e1);
+		}
+	}
 }

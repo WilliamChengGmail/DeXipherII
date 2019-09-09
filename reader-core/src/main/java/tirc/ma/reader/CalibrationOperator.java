@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+
 import org.opencv.core.Mat;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.slf4j.Logger;
@@ -58,7 +60,7 @@ public class CalibrationOperator {
         {89, 77, 65, 53, 41, 29, 17, 5 }
     };
     //螢光值倍率
-    private final double factorMFI = 4;
+    public static final double factorMFI = 4;
     //校正斜率與截距之限制
     private int slopeLimit = 3;
 
@@ -91,6 +93,8 @@ public class CalibrationOperator {
 	private Plate96Info plateInfo;
 
 	private boolean reqCancel;
+	
+	private boolean resultValid = false;
     
     public CalibrationOperator() {    	
     	for (int i=0; i<lotWellsDef.length; i++) {
@@ -262,11 +266,12 @@ public class CalibrationOperator {
 		    upperBounds = null;
 			
 		    this.reqCancel = false;
+		    this.resultValid = false;
 		    
     		List<Observable<?>> obList = new ArrayList<>();
     		obList.add(motorHoming());
     		obList.add(setCameraPixelFormat(PixelFormat.Mono12));
-    		obList.add(setCondition(1,0,expTime));
+    		obList.add(setCondition(0,0,expTime));   //sync D1 behavior
     		obList.add(scanWells(lotWells));
     		obList.add(scanLotWellDone());
     		obList.add(scanWells(controlWells));
@@ -327,7 +332,7 @@ public class CalibrationOperator {
 			// turn on BrightLED
 			observables.add(mm.execute(new RBSetBrightLedReq(brLed)));
 			// set camera exposure
-			observables.add(mm.execute(new RCCameraSetExposureReq(expTime)));
+			observables.add(mm.execute(new RCCameraSetExposureReq(expTime)));			
 			
 			return Observable.concat(observables);
 		});
@@ -415,16 +420,18 @@ public class CalibrationOperator {
 		return mfi;
 	}
 	
-	private int fixResult(int mfi) {
-		mfi = (int) (mfi * this.factorMFI); //simulate exposure time (200000us) 
+	private static int fixResult(int mfi) {
+		mfi = (int) (mfi * factorMFI); //simulate exposure time (200000us) 
 		return (int)(mfi*16); //12bit->16bit
 	}
-	
+
 	private Observable<CalibrationProgress> takeWellImageAndPreprocess(int wellId) {
 		return Observable.defer(()->{
 			List<Observable<?>> obTakeWellImage = new ArrayList<>();
 			obTakeWellImage.add(gotoWell(wellId));
+			obTakeWellImage.add(setCondition(1,0,expTime)); //sync D1 behavior
 			obTakeWellImage.add(takeImage());
+			obTakeWellImage.add(setCondition(0,0,expTime)); //sync D1 behavior
 			
 			return Observable.concat(obTakeWellImage)
 			.filter(item->item instanceof String)
@@ -472,7 +479,10 @@ public class CalibrationOperator {
 			
             if (!CV_Check(this.results, this.standards, coef.getSlope(), coef.getIntercept())) {
             	//throw new RuntimeException("CV of all targets should be  <= 5%.");
-            	throw new ReaderException(ReasonType.CALIB_CV_INCORRECT);
+            	//throw new ReaderException(ReasonType.CALIB_CV_INCORRECT);
+            	this.resultValid = false;
+            } else {
+            	this.resultValid = true;
             }
 			
 			// intercept value fix, Tom said the intercept will multiply by 2. reason? 
@@ -529,7 +539,7 @@ public class CalibrationOperator {
 		return null;
 	}	
 */	
-    private int RB_GetPixelFLResults(short[] buffer) {
+    private static int RB_GetPixelFLResults(short[] buffer) {
 
     	//sort
 		Arrays.sort(buffer);
@@ -651,4 +661,27 @@ public class CalibrationOperator {
         return result;
     }
     
+	public boolean isResultValid() {
+		return resultValid;
+	}
+
+    
+	public static int getImageMfi(String path) {
+		Mat mat = Imgcodecs.imread(path, Imgcodecs.CV_LOAD_IMAGE_UNCHANGED);  //12bit 	
+		short[] buffer= new short[mat.rows()*mat.cols()*mat.channels()];  //channels should be 1 
+	    mat.get(0,0,buffer); //using short type has no overflow problem to take 12bit data.  
+	    int mfi = RB_GetPixelFLResults(buffer); //12bit
+	    return mfi;
+	}
+	
+	public static int getImageNormalizeMfi(String path, double factor) {
+		int mfi = getImageMfi(path);
+		return fixResult(mfi, factor);		
+	}
+		
+	public static int fixResult(int mfi, double factor) {
+		mfi = (int) (mfi * factor); //simulate exposure time (200000us) 
+		return (int)(mfi*16); //12bit->16bit
+	}
+	
 }

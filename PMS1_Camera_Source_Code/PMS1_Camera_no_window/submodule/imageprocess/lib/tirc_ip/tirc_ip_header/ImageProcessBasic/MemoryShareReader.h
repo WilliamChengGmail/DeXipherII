@@ -30,7 +30,13 @@ public:
 
 	int createFileMapping(int buf_size, string name);
 
+	int writeData(int dest_start, const char* data, int length);
+
 	int readData(char* data, int start, int len);
+
+	int readByte(char* data, int idx);
+
+	int writeByte(char data, int idx);
 
 	int deinit();
 private:

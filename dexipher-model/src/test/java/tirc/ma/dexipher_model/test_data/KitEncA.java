@@ -34,24 +34,9 @@ import tirc.tool.rdbasst.ObjectConverter;
 public class KitEncA implements TestDataCreator {
 	@Resource private KitEncModel kitEncModel ;
 
-	public void create( Session session, String id ) {
-		KitEnc kitEnc = new KitEnc() ;
-		kitEnc.setId( id );
-		kitEnc.setKitId( "kitEnc" );
-		kitEnc.setLotNumber( "102475" );
-		kitEnc.setKitName( "KitEnc" );
-		kitEnc.setAppName( "App A" );
-		kitEnc.setAppMajor1( 1 );
-		kitEnc.setAppMinor1( 2 );
-		kitEnc.setAppMinor2( 2 );
-		kitEnc.setAppBranch( 567 );
-		kitEnc.setLotId1( 18 );
-		kitEnc.setLotId2( 23 );
-		kitEnc.setExpirationDate( "2017-12-22" );
-		kitEnc.setVersion(ERecognitionVersion.V6);
-		kitEncModel.create(session, kitEnc);
-		
+	public void create( Session session, String id) {
 		//Kit A
+		KitEnc kitEnc = new KitEnc() ;
 		kitEnc.setId(UUID.randomUUID().toString());
 		kitEnc.setKitId("114");
 		kitEnc.setLotNumber("11320");
@@ -63,7 +48,6 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setAppBranch(1);
 		kitEnc.setLotId1(1009);
 		kitEnc.setLotId2(1001);
-		kitEnc.setLotIdV2("1");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
 		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);
@@ -72,7 +56,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setId(UUID.randomUUID().toString());
 		kitEnc.setKitId("906");
 		kitEnc.setLotNumber("11321");
-		kitEnc.setKitName("Kit A");
+		kitEnc.setKitName("Kit A-1");
 		kitEnc.setAppName("App A");
 		kitEnc.setAppMajor1(1);
 		kitEnc.setAppMinor1(2);
@@ -80,7 +64,6 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setAppBranch(1);
 		kitEnc.setLotId1(1009);
 		kitEnc.setLotId2(1001);
-		kitEnc.setLotIdV2("1");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
 		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);
@@ -97,7 +80,7 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setAppBranch(1);
 		kitEnc.setLotId1(118);
 		kitEnc.setLotId2(209);
-		kitEnc.setLotIdV2("1");
+		kitEnc.setLotIdV2("[[\"281\",\"450\",\"518\",\"77\",\"11\",\"22\"]]");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
 		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);		
@@ -114,9 +97,26 @@ public class KitEncA implements TestDataCreator {
 		kitEnc.setAppBranch(1);
 		kitEnc.setLotId1(272);
 		kitEnc.setLotId2(367);
-		kitEnc.setLotIdV2("1");
+		kitEnc.setLotIdV2("[[\"272\",\"367\",\"161\",\"48\",\"268\",\"151\",\"844\"],[\"272\",\"367\",\"161\",\"48\",\"151\",\"844\"]]");
 		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
 		kitEnc.setVersion(ERecognitionVersion.V6);
 		kitEncModel.create(session, kitEnc);			
+		
+		//Kit C-2
+		kitEnc.setId(UUID.randomUUID().toString());
+		kitEnc.setKitId("48");
+		kitEnc.setLotNumber("11475");
+		kitEnc.setKitName("Kit C-1");
+		kitEnc.setAppName("App C");
+		kitEnc.setAppMajor1(1);
+		kitEnc.setAppMinor1(2);
+		kitEnc.setAppMinor2(3);
+		kitEnc.setAppBranch(1);
+		kitEnc.setLotId1(272);
+		kitEnc.setLotId2(367);
+		kitEnc.setLotIdV2("[[\"272\",\"367\",\"161\",\"268\",\"151\",\"844\"]]"); //少48
+		kitEnc.setExpirationDate(ObjectConverter.convert(LocalDate.now(), String.class));
+		kitEnc.setVersion(ERecognitionVersion.V6);
+		kitEncModel.create(session, kitEnc);	
 	}
 }

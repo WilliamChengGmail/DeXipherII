@@ -158,13 +158,13 @@
     <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\console\UnitTestExecutor.h">
       <Filter>console</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareCreator.h">
-      <Filter>ImageProcessBasic</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\ImageShareWriter.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
     <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareReader.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\lib\tirc_ip\tirc_ip_header\ImageProcessBasic\MemoryShareCreator.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
   </ItemGroup>

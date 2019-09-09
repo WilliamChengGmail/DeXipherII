@@ -95,13 +95,48 @@ BOOL MemoryShareCreator::createFileMapping(int buf_size, string name)
 	return TRUE;
 }
 
-void MemoryShareCreator::writeData(int src_start, const char* data, int length)
+int MemoryShareCreator::writeData(int dest_start, const char* data, int length)
 {
 	if (pBuf != NULL)
-		CopyMemory((PVOID)(pBuf + src_start), data, length);
-	else
+		CopyMemory((PVOID)(pBuf + dest_start), data, length);
+	else {
 		LOG_ERROR(tag, "pBuf is NULL!");
+		return 10004;
+	}
+	return 0;
 }
+
+int MemoryShareCreator::readData(char* data, int start, int len)
+{
+	if (pBuf != NULL)
+		CopyMemory(data, pBuf + start, len);
+	else {
+		LOG_ERROR(tag, "pBuf is NULL!");
+		return 10003;
+	}
+	return 0;
+}
+
+int MemoryShareCreator::readByte(char* data, int idx){
+	if (pBuf != NULL)
+		*data = *(pBuf + idx);
+	else {
+		LOG_ERROR(tag, "pBuf is NULL!");
+		return 10005;
+	}
+	return 0;
+}
+
+int MemoryShareCreator::writeByte(char data, int idx){
+	if (pBuf != NULL)
+		*(char*)(pBuf + idx)= data; // 如果是使用unicode的話，要轉成w_char*
+	else {
+		LOG_ERROR(tag, "pBuf is NULL!");
+		return 10006;
+	}
+	return 0;
+}
+
 
 BOOL MemoryShareCreator::deinit()
 {

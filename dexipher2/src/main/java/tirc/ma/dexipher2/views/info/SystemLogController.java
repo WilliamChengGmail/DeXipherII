@@ -1,6 +1,8 @@
 package tirc.ma.dexipher2.views.info;
 
 import tirc.ma.dexipher2.DeXipherUtil;
+import tirc.ma.dexipher2.ErrorDef;
+import tirc.ma.dexipher2.ErrorDefTable;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.table.TableUtils;
@@ -11,6 +13,7 @@ import tirc.ma.dexipher2.tools.LocalLicense;
 import tirc.ma.dexipher2.tools.LocalLicenseCheck;
 import tirc.ma.dexipher2.tools.LogSummary;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.panel.PanelRecord;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_config.VersionInfo;
@@ -26,6 +29,7 @@ import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.RBInfoGetType;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.ReaderModel;
 import tirc.ma.reader.ReaderManager;
 import tirc.ma.service.model.PreLicense;
+import tirc.tool.rdbasst.ObjectConverter;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -35,6 +39,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.KeyStoreSpi;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -71,6 +76,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollBar;
 import javafx.scene.control.Tab;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -286,7 +292,7 @@ public class SystemLogController extends WorkspaceController {
     private TableColumn<LogInfo, String> tc_action;
     
     @FXML
-    private TableColumn<LogInfo, String> tc_time;
+    private TableColumn<LogInfo, LocalDateTime> tc_time;
     
     @FXML
     private TableColumn<LogInfo, String> tc_readsn;
@@ -594,7 +600,8 @@ public class SystemLogController extends WorkspaceController {
     	for (int i=0; i<this.LogInfoRecord.size(); i++) {
     		LogInfo log = LogInfoRecord.get(i);
     		csvPrinter.printRecord(
-    				log.getTime(),
+    				//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    				log.timeProperty().get().format(DeXipherSettings.getInstance().getDateTimeFormatter()),
     				log.getID(),
 		    		log.getSoftwareSN(),
 		    		log.getReaderSN(),
@@ -638,17 +645,18 @@ public class SystemLogController extends WorkspaceController {
     	
     	
     	cb_username.setItems(UserName_list);
-    	initUserList();
+    	//initUserList();
     	
     	cb_dexiphersn.setItems(DexipherSN_list);
-    	initDexipherSNList();
+    	//initDexipherSNList();
     	
     	cb_instrumentsn.setItems(InstrumentSN_list);
-    	initInstrumentSNList();
+    	//initInstrumentSNList();
     	
     	//
     	dp_datefrom.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -670,7 +678,8 @@ public class SystemLogController extends WorkspaceController {
     	});
     	
     	dp_dateto.setConverter(new StringConverter<LocalDate>() {
-    		DateTimeFormatter formatter = UICoordinator.getInstance().getGeneralDateTimeFormat();
+        	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+        	DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
     		
     		@Override 
     	     public String toString(LocalDate date) {
@@ -707,7 +716,22 @@ public class SystemLogController extends WorkspaceController {
     	tb_table.setItems(LogInfoRecord);
 
     	//
-    	tc_time.setCellValueFactory(cellData -> cellData.getValue().TimeProperty());
+    	tc_time.setCellValueFactory(cellData -> cellData.getValue().timeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	tc_time.setCellFactory(tc-> new TableCell<LogInfo, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
     	tc_id.setCellValueFactory(cellData -> cellData.getValue().IDProperty());
     	tc_readsn.setCellValueFactory(cellData -> cellData.getValue().ReaderSNProperty());
     	tc_swsn.setCellValueFactory(cellData -> cellData.getValue().SoftwareSNProperty());
@@ -743,7 +767,21 @@ public class SystemLogController extends WorkspaceController {
     	tc_licenseversion.setCellValueFactory(new PropertyValueFactory("swVersion"));
     	tc_licensetype.setCellValueFactory(new PropertyValueFactory("type"));
     	tc_licensedate.setCellValueFactory(new PropertyValueFactory("date"));
-    	
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	tc_licensedate.setCellFactory(tc-> new TableCell<PreLicense, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});    	
     	
     	//
     	registLoadBtn();
@@ -834,7 +872,8 @@ public class SystemLogController extends WorkspaceController {
     	data.setSoftwareSN(log.getDexipherSn());
     	data.setSource(log.getSourceType());
     	data.setSourceID(log.getSourceId());
-    	data.setTime(log.getCreatedTs());
+    	//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	data.timeProperty().set(ObjectConverter.convert(log.getCreatedTs(),LocalDateTime.class));
     	data.setType(transfromELogType(log.getLogType()));
     	data.setUserName(log.getAccount());
     	LogInfoRecord.add(data);
@@ -911,8 +950,10 @@ public class SystemLogController extends WorkspaceController {
     }
     
     private void initUserList() {
-    	Observable.fromIterable(server.findAllUsers())
-		.subscribeOn(Schedulers.io())
+    	UserName_list.clear();
+    	Observable.just(1)
+    	.observeOn(Schedulers.io())
+    	.flatMap(e->Observable.fromIterable(server.findAllUsers()))
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(user->{
 			UserName_list.add(user.getAccount());
@@ -920,8 +961,10 @@ public class SystemLogController extends WorkspaceController {
     }
     
     private void initInstrumentSNList() {
-    	Observable.fromIterable(server.getInstrumentSNList())
-		.subscribeOn(Schedulers.io())
+    	InstrumentSN_list.clear();
+    	Observable.just(1)
+    	.observeOn(Schedulers.io())
+    	.flatMap(e->Observable.fromIterable(server.getInstrumentSNList()))
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(sn->{
 			InstrumentSN_list.add(sn);
@@ -929,8 +972,10 @@ public class SystemLogController extends WorkspaceController {
     }
     
     private void initDexipherSNList() {
-    	Observable.fromIterable(server.getDexipherSNList())
-		.subscribeOn(Schedulers.io())
+    	DexipherSN_list.clear();
+    	Observable.just(1)
+    	.observeOn(Schedulers.io())
+    	.flatMap(e->Observable.fromIterable(server.getDexipherSNList()))
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(sn->{
 			DexipherSN_list.add(sn);
@@ -1116,6 +1161,50 @@ public class SystemLogController extends WorkspaceController {
     	return result;
     }
 
+    private void prepareErrorTable() {
+    	ErrorInfo errInfo = null;
+    	// data error
+    	errInfo = new ErrorInfo();    	
+		errInfo.setErrorCode("70000 - 70999");
+		errInfo.ErrorNameProperty().bind(I18N.createStringBinding("errortable.data_error"));		
+		errInfo.ResolutionProperty().bind(I18N.createStringBinding("errortable.data_error_desc"));				
+		ErrorInfoRecord.add(errInfo);
+
+    	// application error
+    	errInfo = new ErrorInfo();    	
+		errInfo.setErrorCode("50000 - 50999");
+		errInfo.ErrorNameProperty().bind(I18N.createStringBinding("errortable.app_error"));			
+		errInfo.ResolutionProperty().bind(I18N.createStringBinding("errortable.app_error_desc"));				
+		ErrorInfoRecord.add(errInfo);
+
+    	// reader error
+    	errInfo = new ErrorInfo();    	
+		errInfo.setErrorCode("30000 - 30999");
+		errInfo.ErrorNameProperty().bind(I18N.createStringBinding("errortable.reader_error"));			
+		errInfo.ResolutionProperty().bind(I18N.createStringBinding("errortable.reader_error_desc"));				
+		ErrorInfoRecord.add(errInfo);
+		
+    	// system error
+    	errInfo = new ErrorInfo();    	
+		errInfo.setErrorCode("11000 - 11999");
+		errInfo.ErrorNameProperty().bind(I18N.createStringBinding("errortable.system_error"));			
+		errInfo.ResolutionProperty().bind(I18N.createStringBinding("errortable.system_error_desc"));				
+		ErrorInfoRecord.add(errInfo);
+
+    	// camera error
+    	errInfo = new ErrorInfo();    	
+		errInfo.setErrorCode("12000 - 12999");
+		errInfo.ErrorNameProperty().bind(I18N.createStringBinding("errortable.camera_error"));			
+		errInfo.ResolutionProperty().bind(I18N.createStringBinding("errortable.camera_error_desc"));				
+		ErrorInfoRecord.add(errInfo);
+    }
+    
+	@Override
+	public void onFirstSelected() {
+		super.onFirstSelected();
+		prepareErrorTable();		
+	}
+
 	@Override
 	public void onSelected() {
 		super.onSelected();
@@ -1124,6 +1213,12 @@ public class SystemLogController extends WorkspaceController {
 		}
 		
 		updateSystemInfo();
+		
+    	initUserList();
+    	
+    	initDexipherSNList();
+    	
+    	initInstrumentSNList();
 		
 	}
 

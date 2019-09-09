@@ -24,7 +24,10 @@ public class SVGIcons {
 		Preview ("icomoon.svg.camera"),
 		Image   ("icomoon.svg.image"),
 		AssayCompleted ("icomoon.svg.circle-o"),
-		AssayFinished ("icomoon.svg.check-circle-o");
+		AssayFinished ("icomoon.svg.check-circle-o"),
+		Calculator("icomoon.svg.calculator"),
+		Info("icomoon.svg.info-circle"),
+		Question("icomoon.svg.question-circle");
 		
 		String value;
 		

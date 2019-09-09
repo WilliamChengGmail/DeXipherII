@@ -755,7 +755,7 @@ public class P1000BmbModuleEntry extends ReaderBMBModule {
 
 		Observable<ModuleResponse> obExecutionCondCheck = MotorModule.checkExecutionCondition(); 
 		
-		return Observable.concat(obExecutionCondCheck, obExecuteCmd);
+		return Observable.concat(obExecutionCondCheck, obExecuteCmd).delay(60, TimeUnit.MILLISECONDS);  //waiting hardware operation
 		
 	}
 	

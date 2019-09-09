@@ -1,15 +1,23 @@
 package tirc.ma.dexipher2.tools;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+
+import io.reactivex.Observable;
+
 import java.util.Optional;
+import java.util.Set;
 
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
+import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 import tirc.ma.dexipher2.views.panel.PanelInfo;
 import tirc.ma.dexipher2.views.panel.PanelRecord;
 import tirc.ma.dexipher_model.AssaySample;
@@ -18,13 +26,21 @@ import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.EBeadType;
+import tirc.ma.dexipher_model.ECreateType;
 import tirc.ma.dexipher_model.EPanelStatus;
 import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.Panel;
 import tirc.ma.dexipher_model.PanelBead;
+import tirc.ma.reader.FramePattern;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class AssayConvUtil {
+	
+	//#416: CR2-7 新增 Formula功能
+	public static String FORMULA_RESULT_POS = "Positive";
+	public static String FORMULA_RESULT_NEG = "Negative";
+	public static String FORMULA_RESULT_DELIMITER = ":";
 	
 	private static Map<EAnalyzerType, String> assayTypeMapping = new LinkedHashMap<>();
 	static {
@@ -35,6 +51,8 @@ public class AssayConvUtil {
 		assayTypeMapping.put(EAnalyzerType.QUANTITATIVE_KIT , "Quantitative Kit");
 		assayTypeMapping.put(EAnalyzerType.QUALITATIVE_PROTOCOL , "Qualitative Protocol");
 		assayTypeMapping.put(EAnalyzerType.QUANTITATIVE_PROTOCOL , "Quantitative Protocol");
+		//#520 - [CR20190417-4.2.1] Apply Protocol時，Layout可重新分配, 各assay的assay samples資料獨立			
+		assayTypeMapping.put(EAnalyzerType.LAYOUT_KIT , "Kit Metadata");
 	}
 
 	private static Map<EBeadType, String> panelBeadTypeMapping = new LinkedHashMap<>();
@@ -48,6 +66,65 @@ public class AssayConvUtil {
 	static {
 		protocolTypeMapping.put(EProtocolType.QUALITATIVE, "Qualitative");
 		protocolTypeMapping.put(EProtocolType.QUANTITATIVE, "Quantitative");
+	}
+	
+	//#520 - [CR20190417-4.2.1] Apply Protocol時，Layout可重新分配, 各assay的assay samples資料獨立
+	/**
+	 * 根據sample的well組成，從sampleIndexedMap中，合併各well的sample資料後，塞回sample中
+	 * @param sample
+	 * @param sampleIndexedMap key為well的index，value為sample資料
+	 */
+	public static void fillContent(AssaySample sample, HashMap<Integer, AssaySample> sampleIndexedMap) {
+		List<AssaySample> choosedSamples = new ArrayList<>();
+		List<AssayWell> wells = sample.getAssayWells();
+		for (int i=0; i<wells.size(); i++) {
+			int idx = wells.get(i).getWellIdx();
+			AssaySample s = sampleIndexedMap.get(idx);
+			choosedSamples.add(s);
+		}
+		
+		String[] specimenIdValues = new String[choosedSamples.size()];
+		String[] sampleDescValues = new String[choosedSamples.size()];
+		String[] patientNameValues = new String[choosedSamples.size()];
+		String[] patientDOBValues = new String[choosedSamples.size()];
+		String[] cancerTypeValues = new String[choosedSamples.size()];
+		
+		for (int i=0; i<choosedSamples.size(); i++) {
+			AssaySample s = choosedSamples.get(i);
+			specimenIdValues[i] = s.getSpecimenId();
+			sampleDescValues[i] = s.getSampleDesc();
+			patientNameValues[i] = s.getPatientName();
+			patientDOBValues[i] = s.getPatientDOB();
+			cancerTypeValues[i] = s.getCancerType();			
+		}
+		
+		sample.setSpecimenId(mergeText(specimenIdValues));
+		sample.setSampleDesc(mergeText(sampleDescValues));
+		sample.setPatientName(mergeText(patientNameValues));
+		try {
+			String szDate = mergeText(patientDOBValues);
+			LocalDate.parse(szDate);
+			sample.setPatientDOB(mergeText(szDate));
+		} catch (Exception ex) {
+			
+		}
+		sample.setCancerType(mergeText(cancerTypeValues));
+		
+	}
+	
+	public static String mergeText(String ...str) {
+		List<String> list = new ArrayList<>();
+		
+		for (int i=0; i<str.length; i++) {
+			String tmp = str[i];
+			if (null==tmp) continue;
+			tmp = tmp.trim();
+			if (tmp.isEmpty()) continue;			
+			if (list.contains(tmp)) continue;
+			list.add(tmp);
+		}
+		
+		return String.join(",", list);		
 	}
 	
 	// Assay Transfer
@@ -157,6 +234,20 @@ public class AssayConvUtil {
 		return return_type;
 	}
 	
+	public static WorkspaceID getWorkspaceId(ECreateType createType) {
+		switch (createType) {
+		case MD_QUALITATIVE:
+			return WorkspaceID.MD_QUALITATIVE;
+		case MD_QUANTITATIVE:
+			return WorkspaceID.MD_QUANTITATIVE;
+		case RUO_QUALITATIVE:
+			return WorkspaceID.RUO_QUALITATIVE;
+		case RUO_QUANTITATIVE:
+			return WorkspaceID.RUO_QUANTITATIVE;
+		default:
+			return WorkspaceID.QUICK_READ;
+		}
+	}
 	
 	public static EAnalyzerType getAnalyzerType(String type) {	
 		if (null==type) return null;
@@ -180,7 +271,8 @@ public class AssayConvUtil {
 	public static void PanelTransferRecord(Panel Info, PanelRecord record) {
 		record.setName(Info.getPanelName());
 		record.setID(Info.getId());
-		record.setCreateTime(Info.getCreatedTS());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		record.createdTimeProperty().set(ObjectConverter.convert(Info.getCreatedTS(), LocalDateTime.class));
 		record.setDescription(Info.getPanelDesc());
 		record.setStatus(Info.getStatus());
 		record.setStatusInfo((Info.getStatus()==EPanelStatus.READ_ONLY)?new String("Used"):new String(""));
@@ -214,7 +306,7 @@ public class AssayConvUtil {
 	
 	//#364 - v6/v7 coexistence
 	//根據bead版本分類
-	public static Map<ERecognitionVersion, List<Bead>> categorizeBeadByVersion(List<Bead> result, ERecognitionVersion wellVersion) {
+	public static Map<ERecognitionVersion, List<Bead>> groupBeadByVersion(List<Bead> result, ERecognitionVersion wellVersion) {
 		Map<ERecognitionVersion, List<Bead>> retMap = new HashMap<>();
 		List<Bead> list = null;
 		for (Bead bead: result) {
@@ -265,4 +357,110 @@ public class AssayConvUtil {
 		}
 		return ret;
 	}
+	
+    /**
+     * 根據指定條件，過濾beads （不考慮bead code)
+     * <br>
+     * 過濾順序:
+     * 1. 超過指定距離的bead，視為無效
+     * 2. 過濾距離後，個數必需大於有效數目
+     * 
+     * @param beads 需檢查的bead  
+     * @param distance 有效距離
+     * @param validCount 有效數目
+     * @param wellVersion well標註的辨識版本
+     * @return
+     */
+    public static Map<ERecognitionVersion, List<Bead>> filterBeads(FramePattern framePattern, List<Bead> beads, int distance,  int validCount, ERecognitionVersion wellVersion) { 
+    	
+		List<Bead> result = new ArrayList<>();
+		
+		beads.stream()
+		//check distance
+		.filter(bead->{ 
+			if (distance<0) return true;  //ignore distance condition
+			int beadDistance = BeadConvUtil.getDistance(framePattern, bead);
+			if (beadDistance<=distance) return true; 
+			return false;
+		})
+		.forEach(result::add);
+    	
+		//#364 - v6/v7 coexistence
+		//V6,V7 混合時，同一個beadcode可能對應到不同版本的bead，應分別處理
+		Map<ERecognitionVersion, List<Bead>> versionMap = groupBeadByVersion(result, wellVersion);
+		
+		//移除個數不足的bead
+		versionMap.entrySet().removeIf(entry->{
+			List<Bead> list = entry.getValue();
+			if (list.size() < validCount) return true;
+			else return false;
+		});
+
+		return versionMap;
+    }
+    /**
+     * well中的每一組相同編號的beads，根據過濾條件，排除不合條件的bead，若版本不同，根據版本分組
+     * @param framePattern
+     * @param well
+     * @param distance
+     * @param validCount
+     * @return 
+     */
+    public static List<BeadFilterResult> filterWellBeads(AssayWell well, FramePattern framePattern, int distance, int validCount) {
+    	 List<BeadFilterResult> result = new ArrayList<>();
+    	
+    	if (null==well.getBeads()) return result;
+    	
+    	well.getBeads().forEach((code, beads)->{
+    		if (null==well.getBeads()) return;    		
+    		Map<ERecognitionVersion, List<Bead>> map = filterBeads(framePattern, beads, distance, validCount, well.getVersion());
+    		
+    		for (ERecognitionVersion key: map.keySet()) {
+    			BeadFilterResult item = new BeadFilterResult(well, code, key, map.get(key));
+    			result.add(item);
+    		}    		
+    	});    	
+    	return result;   
+    }
+    
+    public static class BeadFilterResult {
+    	private AssayWell well;
+    	private String code;
+    	private ERecognitionVersion version;
+    	private List<Bead> data;
+    	    	
+		public BeadFilterResult(AssayWell well, String code, ERecognitionVersion version, List<Bead> data) {
+			super();
+			this.well = well;
+			this.code = code;
+			this.version = version;
+			this.data = data;
+		}
+		public String getCode() {
+			return code;
+		}
+		public void setCode(String code) {
+			this.code = code;
+		}
+		public ERecognitionVersion getVersion() {
+			return version;
+		}
+		public void setVersion(ERecognitionVersion version) {
+			this.version = version;
+		}
+		public List<Bead> getData() {
+			return data;
+		}
+		public void setData(List<Bead> data) {
+			this.data = data;
+		}
+		public AssayWell getWell() {
+			return well;
+		}
+		public void setWell(AssayWell well) {
+			this.well = well;
+		} 
+    	
+    }
+    
 }

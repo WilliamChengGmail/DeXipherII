@@ -9,42 +9,50 @@ import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.jfoenix.controls.JFXPopup;
+import com.jfoenix.controls.JFXPopup.PopupHPosition;
+import com.jfoenix.controls.JFXPopup.PopupVPosition;
+
+import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import io.reactivex.schedulers.Schedulers;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
+import javafx.scene.layout.VBox;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
-import tirc.ma.dexipher2.components.UIModule;
 import tirc.ma.dexipher2.views.UICoordinator;
+import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
+import tirc.ma.dexipher2.views.wm.IEventListener;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.Role;
 import tirc.ma.dexipher_model.User;
+import tirc.ui.controls.InputHelper;
 
 public class SettingUserManagerEditController implements IChildWindowContent {
 	
 	private static final Logger logger = LoggerFactory.getLogger(SettingUserManagerEditController.class);
 	
 	public static String FXML_PATH = "fxml/setting/SettingUserManagerEdit.fxml";
+	
+	public enum UserEditEvent {
+		USER_CREATED,
+		USER_UPDATED
+	}
 	
 	public enum WorkMode {
 		Create,
@@ -56,22 +64,16 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 	private ServerManager server = UICoordinator.getInstance().getServerManager();
 	
 	private Workspace workspace;
-
-	private SettingUserManagerController ParentController;
-	private UserRecord ModifyRecord = null;
-	private WorkMode editWorkMode = WorkMode.Create;
-
-	private ObservableList<String> Role_list = FXCollections.observableArrayList();
-    private ObservableList<String> Lang_list = FXCollections.observableArrayList();
+	private ChildWindow owner;
+	
+	private UserRecord origRecord = null;
+	private WorkMode workMode = WorkMode.Create;
 
     private ToggleGroup tg_permission;
     private ToggleGroup tg_status;
     
     private String fakePW = new String("********");
-    private String dataPermissionKeyWord = new String("ALLDATA");
 
-    @FXML
-    private AnchorPane ahpane_root;
 
     @FXML
     private GridPane gd_root;
@@ -81,9 +83,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 
     @FXML
     private Button btn_cancel;
-
-    @FXML
-    private Button btn_exit;
 
     @FXML
     private RadioButton rb_grant;
@@ -101,16 +100,10 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     private TextField tf_account;
 
     @FXML
-    private TextField tf_group;
-
-    @FXML
     private TextField tf_name;
     
     @FXML
     private PasswordField tf_pw;
-
-    @FXML
-    private TextField tf_datapermission;
 
     @FXML
     private ComboBox<String> cb_lang;
@@ -141,43 +134,163 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     
     @FXML
     private Label lb_password;
-
+    
+    //#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
+    @FXML
+    private ComboBox<String> groupComBox;
+    
+    //#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗    
+    @FXML
+    private Pane grantedGroupPane;
+    @FXML
+    private Button selectGroupBtn;    
+    @FXML
+    private Label grantedGroupsLabel;
+    @FXML 
+    private VBox groupSelectorPane;
+    @FXML 
+    private Label groupSelector_allGroupLabel;
+    @FXML
+    private Label groupSelector_selectedGroupLabel;
+    @FXML
+    private ListView<String>  groupSelector_allListView;
+    @FXML
+    private ListView<String>  groupSelector_selectedListView;
+    @FXML
+    private Button groupSelector_addBtn;
+    @FXML
+    private Button groupSelector_removeBtn;
+    @FXML
+    private Button groupSelector_cancelBtn;
+    @FXML
+    private Button groupSelector_confirmBtn;
+    
     private List<Locale> locales;
     private List<String> languages;
     private int langIdx = -1;
 
+    //#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
+    //#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗    
+    private Collection<String> allGroups;
+    private List<String> selectedGroups = new ArrayList<>();
+    private JFXPopup groupPopup = new JFXPopup();
+    
 
     @FXML
    	private void initialize() {
 
-    	//UI_Background_init();
-    	UI_TextField_init();
+    	InputHelper.addInputCheckStyle(tf_account);
+    	InputHelper.addInputCheckStyle(tf_name);
+    	InputHelper.addInputCheckStyle(tf_pw);
+    	InputHelper.addInputCheckStyle(groupComBox.getEditor());
+
     	UI_ComboBox_init();
     	UI_RBGroup_init();
-    	UI_Button_init();
     	UI_TextLanguage_init();
-
+    	
     	//
     	registSaveBtn();
     	registCancelBtn();
-    	//registExitBtn();
     	registPermissionGroupEvent();
 
     	registComboBoxRole();
     	registAccountTF();
     	registNameTF();
+    	registerAction_passwordText();
 
-    	//
-    	//DemoDataShow();
+    	//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
+    	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
+    	init_groupSelector();
+    	allGroups = server.findUsedDataGroups();
+    	allGroups.remove(ServerManager.CONST_ALL_DATA_GROUP);
+    	groupComBox.getItems().addAll(allGroups);
+    	selectGroupBtn.setDisable(true);
+    	registerAction_groupComBox();
+    	registerAction_selectGroupBtn();
+    	registerAction_groupSelector();
+    	tg_permission.selectToggle(rb_grant);
+    	
     	
     	// limit length for text field
     	UICoordinator.getInstance().registTextFeildWordLimit(tf_name, UICoordinator.getInstance().normalTextFeildWordLimitSize);
-    	UICoordinator.getInstance().registTextFeildWordLimit(tf_group, UICoordinator.getInstance().normalTextFeildWordLimitSize);
     	UICoordinator.getInstance().registTextFeildWordLimit(tf_account, UICoordinator.getInstance().normalTextFeildWordLimitSize);
-    	UICoordinator.getInstance().registTextFeildWordLimit(tf_datapermission, UICoordinator.getInstance().normalTextFeildWordLimitSize);
+    }
+    
+	private void registerAction_passwordText() {
+    	JavaFxObservable.valuesOf(tf_pw.textProperty())
+    	.doOnNext(s -> InputHelper.showInputCheckErrorStyle(tf_pw,s.isEmpty()))
+		.subscribe();
+		
+	}
+
+	private void registerAction_groupComBox() {
+    	UICoordinator.getInstance().registTextFeildWordLimit(groupComBox.getEditor(), UICoordinator.getInstance().normalTextFeildWordLimitSize);
+    	JavaFxObservable.valuesOf(groupComBox.getEditor().textProperty())    	
+    	.map(s->s.toUpperCase().replaceAll("[^a-zA-Z0-9_]", ""))
+    	.subscribe(s->{
+    		groupComBox.getEditor().setText(s);
+    		InputHelper.showInputCheckErrorStyle(groupComBox.getEditor(), s.isEmpty());
+    	});
+	}
+
+	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
+    private void registerAction_selectGroupBtn() {
+    	JavaFxObservable.actionEventsOf(selectGroupBtn)
+    	.subscribe(ae->{
+    		groupSelector_allListView.getItems().clear();
+    		groupSelector_selectedListView.getItems().clear();
+    		    		
+    		List<String> unselectedGroups = new ArrayList<>();
+    		unselectedGroups.addAll(allGroups);
+    		    
+    		unselectedGroups.removeAll(selectedGroups);
+    		groupSelector_allListView.getItems().addAll(unselectedGroups);    		
+			groupSelector_selectedListView.getItems().addAll(selectedGroups);
+    		groupPopup.show(selectGroupBtn,PopupVPosition.BOTTOM, PopupHPosition.RIGHT, -30, -15);
+    	});
+	}
+	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
+	private void init_groupSelector() {
+		((Pane)groupSelectorPane.getParent()).getChildren().remove(groupSelectorPane);
+    	groupSelectorPane.setVisible(true);
+    	groupPopup.setPopupContent(groupSelectorPane);
+	}
+	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
+    private void registerAction_groupSelector() {
+    	JavaFxObservable.actionEventsOf(groupSelector_addBtn)
+    	.subscribe(ae->{
+    		String item = groupSelector_allListView.getSelectionModel().getSelectedItem();
+    		if (null != item) {
+    			groupSelector_allListView.getItems().remove(item);
+    			groupSelector_selectedListView.getItems().add(item);
+    		}
+    	});
+    	
+    	JavaFxObservable.actionEventsOf(groupSelector_removeBtn)
+    	.subscribe(ae->{
+    		String item = groupSelector_selectedListView.getSelectionModel().getSelectedItem();
+    		if (null != item) {
+    			groupSelector_allListView.getItems().add(item);
+    			groupSelector_selectedListView.getItems().remove(item);
+    		}
+    	});
+    	
+    	JavaFxObservable.actionEventsOf(groupSelector_cancelBtn)
+    	.subscribe(ae->{
+    		groupPopup.hide();
+    	});
+
+    	JavaFxObservable.actionEventsOf(groupSelector_confirmBtn)
+    	.subscribe(ae->{
+    		selectedGroups.clear();
+    		selectedGroups.addAll(groupSelector_selectedListView.getItems());
+    		grantedGroupsLabel.setText(String.join(", ", selectedGroups));
+    		groupPopup.hide();
+    	});
+
     }
 
-    //
+	//
     private void UI_TextLanguage_init() {
 
     	// I18N Setting
@@ -198,82 +311,21 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 
     	btn_save.textProperty().bind(I18N.createStringBinding("setting.usermanager.edit.save_btn"));
     	btn_cancel.textProperty().bind(I18N.createStringBinding("setting.usermanager.edit.cancel_btn"));
-    }
-
-    //
-    /*
-    private void UI_Background_init() {
-
-    	AnchorPane.setRightAnchor(ahpane_root, 150.0);
-		AnchorPane.setLeftAnchor(ahpane_root, 150.0);
-		AnchorPane.setTopAnchor(ahpane_root, 10.0);
-		AnchorPane.setBottomAnchor(ahpane_root, 30.0);
-
-    	ahpane_root.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
-    	ahpane_root.setStyle(UIModule.SubPageBackground_StyleSetting());
-		ahpane_root.setEffect(UIModule.SubPageBackground_ShadowEffectSetting());
-    }
-    */
-
-    private void UI_TextField_init() {
-
-    	double width_ratio = 0.4;
-    	double height_ratio = 0.07;
-    	double maxHeight = 30;
     	
-    	AnchorPane.setRightAnchor(gd_root, 60.0);
-		AnchorPane.setLeftAnchor(gd_root, 60.0);
-		AnchorPane.setTopAnchor(gd_root, 40.0);
-
-		JavaFxObservable.valuesOf(ahpane_root.heightProperty())
-		.subscribe(v->{
-			
-			double ratio = 0.25;
-			double gridHeight = ahpane_root.getHeight()*(1-ratio);
-			double gridBottomGap = ahpane_root.getHeight()*ratio;
-			
-			if(gridHeight>450) {
-				gridBottomGap = ahpane_root.getHeight() - 450;
-			}
-
-			AnchorPane.setBottomAnchor(gd_root, gridBottomGap);
-		});
-
-    	tf_account.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	tf_account.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	tf_pw.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	tf_pw.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	tf_group.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	tf_group.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	tf_name.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	tf_name.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	tf_datapermission.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	tf_datapermission.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
+    	groupSelector_allGroupLabel.textProperty().bind(I18N.createStringBinding("setting.usereditor.all_group_label"));
+    	groupSelector_selectedGroupLabel.textProperty().bind(I18N.createStringBinding("setting.usereditor.selected_group_label"));
+    	groupSelector_confirmBtn.textProperty().bind(I18N.createStringBinding("common.confirm"));
+    	groupSelector_cancelBtn.textProperty().bind(I18N.createStringBinding("common.cancel"));
     	
-    	tf_account.setMaxHeight(maxHeight);
-    	tf_pw.setMaxHeight(maxHeight);
-    	tf_group.setMaxHeight(maxHeight);
-    	tf_name.setMaxHeight(maxHeight);
-    	tf_datapermission.setMaxHeight(maxHeight);
+    	
     }
-
+    
     private void UI_ComboBox_init() {
-
-    	double width_ratio = 0.3;
-    	double height_ratio = 0.07;
-    	double maxHeight = 30;
-
-    	cb_role.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	cb_role.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	cb_lang.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	cb_lang.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	
-    	cb_role.setMaxHeight(maxHeight);
-    	cb_lang.setMaxHeight(maxHeight);
-
+    	    	
     	// initial the Role Box
-    	setRoleBox(server.getAllRoleCollection());    	
+    	setRoleBox(server.getAllRoleCollection());      	
     	setLangBox();
+    	
     }
 
     private void UI_RBGroup_init() {
@@ -283,7 +335,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	rb_accessalldata.setToggleGroup(tg_permission);
     	rb_grant.setToggleGroup(tg_permission);
     	tg_permission.selectToggle(rb_accessalldata);
-    	tf_datapermission.setDisable(true);
 
     	//
     	tg_status = new ToggleGroup();
@@ -292,127 +343,113 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	tg_status.selectToggle(rb_enable);
     }
 
-    private void UI_Button_init() {
-
-    	double width_ratio = 0.15;
-    	double height_ratio = 0.08;
-    	double maxHeight = 40;
-    	double maxWidth = 125;
-
-    	btn_save.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	btn_save.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	btn_cancel.prefWidthProperty().bind(ahpane_root.widthProperty().multiply(width_ratio));
-    	btn_cancel.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-    	
-    	btn_save.setMaxHeight(maxHeight);
-    	btn_cancel.setMaxHeight(maxHeight);
-    	btn_save.setMaxWidth(maxWidth);
-    	btn_cancel.setMaxWidth(maxWidth);
-
-    	// Cancel Button Setting
-    	//btn_exit.setStyle(UIModule.SubPageExitButton_StyleSetting());
-    	ahpane_root.getChildren().remove(btn_exit);
-    }
-
     //
     private void registSaveBtn() {
+    	Observable.merge(
+    		JavaFxObservable.valuesOf(tf_account.textProperty()),
+    		JavaFxObservable.valuesOf(tf_name.textProperty()),
+    		JavaFxObservable.valuesOf(tf_pw.textProperty()),
+    		JavaFxObservable.valuesOf(groupComBox.getEditor().textProperty()))
+    	.subscribe(i->{
+    		if (tf_account.getText().isEmpty() ||
+    			tf_name.getText().isEmpty() ||
+    			tf_pw.getText().isEmpty() ||
+    			groupComBox.getEditor().getText().isEmpty()) 
+    		{
+    			btn_save.setDisable(true);
+    		} else {
+    			btn_save.setDisable(false);
+    		}    				
+    	});
+    	
     	JavaFxObservable.actionEventsOf(btn_save)
+    	.doOnNext(e->UICoordinator.getInstance().showWaitingMasker(null, -1))
+    	.observeOn(Schedulers.io())
+    	.map(e->checkExistedUser(tf_account.getText()))    	
     	.observeOn(JavaFxScheduler.platform())
+    	.filter(bUserExisted->{
+    		boolean verified = TFieldEmptyCheck(bUserExisted);
+    		if (!verified) UICoordinator.getInstance().hideWaitingMasker();
+    		return verified;
+    	})
+    	.observeOn(Schedulers.io())
+    	.doOnNext(i->updateUserData2Server())
+    	.observeOn(JavaFxScheduler.platform())
+    	.doOnNext(i->{
+    		UserEditEvent evt = (WorkMode.Modify==workMode)?UserEditEvent.USER_UPDATED:UserEditEvent.USER_CREATED;
+    		owner.sendEvent(evt, tf_account.getText());    		
+    	    workspace.removeChildWindow(this);
+    	    UICoordinator.getInstance().hideWaitingMasker();
+    	})
+    	.doOnError(ex->{
+    	    UICoordinator.getInstance().hideWaitingMasker();
+    		DeXipherUtil.logAndShowErrorDialog(logger, "failed to create/update user", ex);    		
+    	})
+    	.retry()
+    	/*
     	.doOnNext((ae)->{
-    		if((editWorkMode==WorkMode.Create) || (editWorkMode==WorkMode.Clone)) {
-    			String account_name = ServerCreateUser();
-    			if(account_name!=null) {
-    				ParentController.UpdateInfoList(account_name);
-    	    		//ParentController.clearChildrenNode(ahpane_root);
-    	    		workspace.removeChildWindow(this);
-    			}
-    		}
-    		else if(editWorkMode==WorkMode.Modify) {
-    			String account_name = ServerModifyUser();
-    			if(account_name!=null) {
-    				ParentController.ModifySelectedInfo(account_name);
-    	    		//ParentController.clearChildrenNode(ahpane_root);
-    	    		workspace.removeChildWindow(this);
-    			}
+    		try {
+	    		updateUserData2Server();
+	    		if (null!=listener) {
+	    			UserEditEvent evt = (WorkMode.Modify==workMode)?UserEditEvent.USER_UPDATED:UserEditEvent.USER_CREATED;
+	    			listener.onNotify(evt, tf_account.getText());
+	    		}
+	    	    workspace.removeChildWindow(this);
+    		} catch (Exception ex) {
+    			DeXipherUtil.logAndShowErrorDialog(logger, "failed to create/update user", ex);
     		}
 		})
+		*/
 		.subscribe();
     }
 
     private void registCancelBtn() {
+
     	JavaFxObservable.actionEventsOf(btn_cancel)
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
-
-    		//
-    		//ParentController.clearChildrenNode(ahpane_root);
     		workspace.removeChildWindow(this);
 		})
 		.subscribe();
     }
-    /*
-    private void registExitBtn() {
-    	JavaFxObservable.actionEventsOf(btn_exit)
-    	.observeOn(JavaFxScheduler.platform())
-    	.doOnNext((ae)->{
 
-    		//
-    		//ParentController.clearChildrenNode(ahpane_root);
-    		workspace.removeChildWindow(this);
-		})
-		.subscribe();
-    }
-    */
 
     private void registPermissionGroupEvent() {
     	JavaFxObservable.changesOf(tg_permission.selectedToggleProperty())
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
     		if(tg_permission.getSelectedToggle()==rb_grant) {
-    			System.out.println("rb_grant trigger on");
-    			tf_datapermission.setDisable(false);
+    			selectGroupBtn.setDisable(false);
+    			grantedGroupsLabel.setDisable(false);
     		}
     		else {
-    			System.out.println("rb_grant trigger off");
-    			tf_datapermission.setDisable(true);
-    			tf_datapermission.clear();
+    			selectGroupBtn.setDisable(true);
+    			grantedGroupsLabel.setDisable(true);
     		}
 		})
 		.subscribe();
     }
 
     private void registAccountTF() {
-    	JavaFxObservable.changesOf(tf_account.textProperty())
-    	.observeOn(JavaFxScheduler.platform())
-    	.doOnNext(resp -> {
-    		if(tf_account.getText().isEmpty()) {
-    			tf_account.setStyle("-fx-control-inner-background: lightcoral;");
-    		}
-    		else {
-    			tf_account.setStyle("-fx-control-inner-background: white;");
-    		}
+    	JavaFxObservable.valuesOf(tf_account.textProperty())
+    	.map(s->s.replaceAll(" ", ""))
+    	.doOnNext(s -> {
+    		tf_account.setText(s);
+    		InputHelper.showInputCheckErrorStyle(tf_account,s.isEmpty());
     	})
 		.subscribe();
     }
 
     private void registNameTF() {
-    	JavaFxObservable.changesOf(tf_name.textProperty())
-    	.observeOn(JavaFxScheduler.platform())
-    	.doOnNext(resp -> {
-    		if(tf_name.getText().isEmpty()) {
-    			tf_name.setStyle("-fx-control-inner-background: lightcoral;");
-    		}
-    		else {
-    			tf_name.setStyle("-fx-control-inner-background: white;");
-    		}
-    	})
+    	JavaFxObservable.valuesOf(tf_name.textProperty())
+    	.doOnNext(s -> InputHelper.showInputCheckErrorStyle(tf_name,s.isEmpty()))
 		.subscribe();
     }
 
     private void registComboBoxRole() {
     	
     	// initial
-    	if(cb_role.getValue().toLowerCase().equals("admin")) {
+    	if(cb_role.getValue().toLowerCase().equals(ServerManager.CONST_ADMIN_ROLE_NAME)) {
 			
 			// select
 			tg_permission.selectToggle(rb_accessalldata);
@@ -420,7 +457,8 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 			// disable
 			rb_accessalldata.setDisable(true);
 	    	rb_grant.setDisable(true);
-	    	tf_datapermission.setDisable(true);
+	    	selectGroupBtn.setDisable(true);
+	    	grantedGroupsLabel.setDisable(true);
 		}
 		else {
 			// disable
@@ -432,7 +470,7 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	JavaFxObservable.changesOf(cb_role.valueProperty())
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext(ae->{
-    		if(cb_role.getValue().toLowerCase().equals("admin")) {
+    		if(cb_role.getValue().toLowerCase().equals(ServerManager.CONST_ADMIN_ROLE_NAME)) {
     			
     			// select
     			tg_permission.selectToggle(rb_accessalldata);
@@ -440,7 +478,9 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     			// disable
     			rb_accessalldata.setDisable(true);
     	    	rb_grant.setDisable(true);
-    	    	tf_datapermission.setDisable(true);
+    	    	selectGroupBtn.setDisable(true);
+    	    	grantedGroupsLabel.setDisable(true);
+
     		}
     		else {
     			// disable
@@ -452,12 +492,11 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     }
     
     //
-    private void setRoleBox(Collection<Role> tmp_list) {
-    	for(Role item : tmp_list)
-    		Role_list.add(item.getName());
-
-    	cb_role.setItems(Role_list);
-    	cb_role.setValue(Role_list.get(0));
+    private void setRoleBox(Collection<Role> roles) {
+    	for(Role r : roles) {
+    		cb_role.getItems().add(r.getName());    		
+    	}
+    	cb_role.setValue(ServerManager.CONST_USER_ROLE_NAME);
     }
     
     private void setLangBox() {
@@ -507,66 +546,57 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	return -1;
     }
     
-    private Boolean TFieldEmptyCheck() {
-    	Boolean flag = true;
+    private boolean checkExistedUser(String account) {
+    	
+		if(WorkMode.Modify==workMode) return false; // ignore
+		
+		User user = server.findUserbyAccount(account);
+		return (null != user);		
+		
+    }
+    
+    private boolean TFieldEmptyCheck(boolean bUserExisted) {
+    	boolean flag = true;
 
     	if(tf_account.getText().isEmpty()) {
-    		tf_account.setStyle("-fx-control-inner-background: lightcoral;");
+    		InputHelper.showInputCheckErrorStyle(tf_account, true);
     		flag &= false;
     	}
     	else {
-    		if(editWorkMode!=WorkMode.Modify) {
-	    		if(server.findUserbyAccount(tf_account.getText())==null) {
-	    			tf_account.setStyle("-fx-control-inner-background: white;");
-	        		flag &= true;
-	    		}
-	    		else {
-	    			tf_account.setStyle("-fx-control-inner-background: lightcoral;");
-	        		flag &= false;
-	    		}
-    		}
-    		else {
-    			tf_account.setStyle("-fx-control-inner-background: white;");
-        		flag &= true;
+    		if (bUserExisted) {
+    			InputHelper.showInputCheckErrorStyle(tf_account, true);
+        		flag &= false;
+    		} else {
+    			InputHelper.showInputCheckErrorStyle(tf_account, false);
+        		flag &= true;    			
     		}
     	}
 
     	if(tf_name.getText().isEmpty()) {
-    		tf_name.setStyle("-fx-control-inner-background: lightcoral;");
+    		InputHelper.showInputCheckErrorStyle(tf_name, true);
     		flag &= false;
-    	}
-    	else {
-    		tf_name.setStyle("-fx-control-inner-background: white;");
+    	} else {
+    		InputHelper.showInputCheckErrorStyle(tf_name, false);
     		flag &= true;
     	}
-
-    	if(tf_group.getText().isEmpty()) {
-    		tf_group.setStyle("-fx-control-inner-background: lightcoral;");
+    	
+    	//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
+    	if(groupComBox.getEditor().getText().isEmpty()) {
+    		InputHelper.showInputCheckErrorStyle(groupComBox.getEditor(), true);
     		flag &= false;
     	}
     	else {
-    		tf_group.setStyle("-fx-control-inner-background: white;");
+    		InputHelper.showInputCheckErrorStyle(groupComBox.getEditor(), false);
     		flag &= true;
     	}
     	
     	if(tf_pw.getText().isEmpty()) {
-    		tf_pw.setStyle("-fx-control-inner-background: lightcoral;");
+    		InputHelper.showInputCheckErrorStyle(tf_pw, true);
     		flag &= false;
     	}
     	else {
-    		tf_pw.setStyle("-fx-control-inner-background: white;");
+    		InputHelper.showInputCheckErrorStyle(tf_pw, false);
     		flag &= true;
-    	}
-    	
-    	if(tg_permission.getSelectedToggle()==rb_grant) {
-    		if(tf_datapermission.getText().isEmpty()) {
-    			tf_datapermission.setStyle("-fx-control-inner-background: lightcoral;");
-        		flag &= false;
-    		}
-    		else {
-    			tf_datapermission.setStyle("-fx-control-inner-background: white;");
-        		flag &= true;
-    		}
     	}
 
     	return flag;
@@ -579,10 +609,10 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     		String DefaultGroup,
     		String Language,
     		String DataPermission,
-    		String Status)
+    		boolean enabled)
     {
 
-    	if(editWorkMode==WorkMode.Clone)
+    	if(workMode==WorkMode.Clone)
     		tf_account.setText(Account + "_clone");
     	else
     		tf_account.setText(Account);
@@ -590,197 +620,198 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	tf_name.setText(Name);
     	cb_role.setValue(Role);
     	setCbLangValue(Language);
-    	//cb_lang.setValue(Language);
-    	tf_group.setText(DefaultGroup);
     	
-    	if(editWorkMode!=WorkMode.Clone) {
+    	//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
+    	groupComBox.getSelectionModel().select(DefaultGroup);
+    	
+    	if(workMode!=WorkMode.Clone) {
     		tf_pw.setText(fakePW);
     	}
 
-    	if(DataPermission.contains(dataPermissionKeyWord))
+    	if(DataPermission.contains(ServerManager.CONST_ALL_DATA_GROUP))
     		tg_permission.selectToggle(rb_accessalldata);
     	else {
     		tg_permission.selectToggle(rb_grant);
-    		tf_datapermission.setDisable(false);
-    		tf_datapermission.setText(DataPermission);
+    		
+    		if (null!=origRecord) {
+    			String[] ss = DataPermission.split(",");
+    			for (int i=0;i<ss.length; i++) {
+    				selectedGroups.add(ss[i].trim());
+    			}
+    			selectedGroups.remove(ServerManager.CONST_ALL_DATA_GROUP);
+        		//selectedGroups.remove(DefaultGroup);
+    		}
+    		grantedGroupsLabel.setText(String.join(", ", selectedGroups));
     	}
-
-    	if(Status.equals("True"))
+    	
+    	//#488 - [CR20190417-2.10.11] 修改 Status 欄位字樣 Enabled置換為Active , Disabled置換為Inactive
+    	if (enabled)
     		tg_status.selectToggle(rb_enable);
     	else
     		tg_status.selectToggle(rb_disable);
     }
 
-    private String ServerCreateUser() {
-    	User item = new User();
-
-    	if(TFieldEmptyCheck()) {
-
+    private void updateUserData2Server() {
+    	    	
+    	//if(TFieldEmptyCheck()) {
+    		
+        	User item = new User();
+        	if (WorkMode.Modify==workMode) {
+        		item = server.getUserbyAccount(origRecord.getAccount());
+        	}
+        	
     		item.setAccount(tf_account.getText());
     		item.setUserName(tf_name.getText());
-    		item.setDefaultDataRole(tf_group.getText());
-    		item.setLanguage(getCbLangValue().toString()); //cb_lang.getValue());
-    		item.setPassword(tf_pw.getText());
-
-    		if(tg_permission.getSelectedToggle()==rb_accessalldata) {
-    			item.getGrantedDataRoles().add("ALLDATA");
-    		} else {
-    			String[] ss = tf_datapermission.getText().replaceAll(" ", "").split(",");
-    			for( String s : ss )
-    				item.getGrantedDataRoles().add(s);
-    		}
-
-    		if(tg_status.getSelectedToggle()==rb_enable)
-    			item.setEnabled(true);
-    		else
-    			item.setEnabled(false);
-
-    		if(server.createUser(item)) {
-    			server.setGrantRoleUser(item, cb_role.getValue());
-    			tf_account.setStyle("-fx-control-inner-background: white;");
-    			tf_name.setStyle("-fx-control-inner-background: white;");
-    			return tf_account.getText();
-    		}
-    		else {
-    			System.out.println("User Create Failed");
-    			tf_account.setStyle("-fx-control-inner-background: lightcoral;");
-    			tf_name.setStyle("-fx-control-inner-background: lightcoral;");
-    			return null;
-    		}
-    	}
-    	else
-    		return null;
-    }
-
-    private String ServerModifyUser() {
-    	User item = server.getUserbyAccount(ModifyRecord.getAccount());
-
-    	if(TFieldEmptyCheck()) {
-
-    		item.setID(ModifyRecord.getID());
-    		item.setAccount(tf_account.getText());
-    		item.setUserName(tf_name.getText());
-    		item.setDefaultDataRole(tf_group.getText());
-    		item.setLanguage(getCbLangValue().toString());//cb_lang.getValue());
-    		if(!tf_pw.getText().equals(fakePW))
+    		//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單
+    		item.setDefaultDataRole(groupComBox.getValue());    		
+    		item.setLanguage(getCbLangValue().toString());
+    		if(!tf_pw.getText().equals(fakePW)) {
     			item.setPassword(tf_pw.getText());
+    		}
     		
     		if(tg_permission.getSelectedToggle()==rb_accessalldata) {
-    			item.getGrantedDataRoles().add("ALLDATA");
+    			item.getGrantedDataRoles().add(ServerManager.CONST_ALL_DATA_GROUP);
     		} else {
-    			String[] ss = tf_datapermission.getText().replaceAll(" ", "").split(",");
+    			//#485 - [CR20190417-2.10.8] 修改 Default Data Group 欄位行為為可編輯之下拉式選單
     			item.getGrantedDataRoles().clear();
-    			for( String s : ss )
-    				item.getGrantedDataRoles().add(s);
+    			item.getGrantedDataRoles().addAll(selectedGroups);
     		}
 
-    		if(tg_status.getSelectedToggle()==rb_enable)
+    		if(tg_status.getSelectedToggle()==rb_enable) {
     			item.setEnabled(true);
-    		else
+    		} else {
     			item.setEnabled(false);
-
-    		if(server.updateUser(item)) {
-    			if(!ModifyRecord.getRole().isEmpty())
-    				server.revokeRoleforUser(ModifyRecord.getID(), ModifyRecord.getRole());
-    			server.setGrantRoleUser(item, cb_role.getValue());
-    			return tf_account.getText();
     		}
-    		else {
-    			System.out.println("User Create Failed");
-    			return null;
-    		}
-    	}
-    	else
-    		return null;
+    		
+    		if (WorkMode.Modify==workMode) {
+    			//try {
+    				server.updateUser(item);
+        			if(!origRecord.getRole().isEmpty()) {
+        				server.revokeRoleforUser(origRecord.getID(), origRecord.getRole());
+        			}
+        			server.setGrantRoleUser(item, cb_role.getValue());
+        			
+        			//return true;
+        		//} catch (Exception ex) {
+        		//	logger.error("failed to update User({})", item.getAccount(), ex);
+        		//	return false;
+        		//}
+    		}else {
+    			//try {
+    				server.createUser(item);
+        			server.setGrantRoleUser(item, cb_role.getValue());
+        			//return true;
+        		//} catch (Exception ex) {
+        		//	logger.error("failed to create User({})", item.getAccount(),ex);
+        			//tf_account.setStyle("-fx-control-inner-background: lightcoral;");
+        			//tf_name.setStyle("-fx-control-inner-background: lightcoral;");
+        		//	return false;
+        		//}
+    		}    		
+    	//} 
+    	/*else {
+    		return false;
+    	} 
+    	*/   	
     }
-
-    //
-    public void setParentController(SettingUserManagerController parentCtrl) {
-    	ParentController = parentCtrl;
-    }
-
-    public void setPageMode(WorkMode edit) {
-    	editWorkMode = edit;
-    }
-
-    public void setModifyRecord(UserRecord modify_record) {
-    	ModifyRecord = modify_record;
+    
+    private void setModifyRecord(UserRecord modify_record) {
+    	origRecord = modify_record;
     	
+    	//#482 - [CR20190417-2.10.5] User Manager Tab中置換 Enabled 欄位字樣置換為Status，其中欄位參數由True/False 改為Active/Inactive
     	setDataViewShow(
-    			ModifyRecord.getAccount(),
-    			ModifyRecord.getUserName(),
-    			ModifyRecord.getRole(),
-    			ModifyRecord.getDefaultGroup(),
-    			ModifyRecord.getLanguage(),
-    			ModifyRecord.getDataPermission(),
-    			ModifyRecord.getStatus());
+    			origRecord.getAccount(),
+    			origRecord.getUserName(),
+    			origRecord.getRole(),
+    			origRecord.getDefaultGroup(),
+    			origRecord.getLanguage(),
+    			origRecord.getDataPermission(),
+    			origRecord.isEnabled());
     }
 
-    public void setInfoView(UserRecord modify_record) {
-    	ModifyRecord = modify_record;
+    private void setInfoView(UserRecord modify_record) {
+    	origRecord = modify_record;
+    	
+    	//#482 - [CR20190417-2.10.5] User Manager Tab中置換 Enabled 欄位字樣置換為Status，其中欄位參數由True/False 改為Active/Inactive
     	setDataViewShow(
-    			ModifyRecord.getAccount(),
-    			ModifyRecord.getUserName(),
-    			ModifyRecord.getRole(),
-    			ModifyRecord.getDefaultGroup(),
-    			ModifyRecord.getLanguage(),
-    			ModifyRecord.getDataPermission(),
-    			ModifyRecord.getStatus());
+    			origRecord.getAccount(),
+    			origRecord.getUserName(),
+    			origRecord.getRole(),
+    			origRecord.getDefaultGroup(),
+    			origRecord.getLanguage(),
+    			origRecord.getDataPermission(),
+    			origRecord.isEnabled());
 
     	// Disable Button
     	btn_save.setDisable(true);
     	btn_cancel.setDisable(true);
 
-    	//
     	tf_account.setEditable(false);
     	tf_name.setEditable(false);
     	tf_pw.setEditable(false);
     	cb_role.setDisable(true);
-    	tf_group.setEditable(false);
+    	
+    	//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
+    	groupComBox.setEditable(false);
+    	groupComBox.getSelectionModel().select(origRecord.getDefaultGroup());
+    	groupComBox.setDisable(true);
+    	
     	cb_lang.setDisable(true);
-    	rb_accessalldata.setDisable(true);
-    	rb_grant.setDisable(true);
-    	tf_datapermission.setEditable(false);
+    	
+    	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
+    	grantedGroupPane.setDisable(true);
+    	
     	rb_enable.setDisable(true);
     	rb_disable.setDisable(true);
-
     }
-
-    //
-    /*
-    private void DemoDataShow() {
-    	String[] langlist = new String[]{"ENG", "CHT", "JPN"};
-
-    	setLangBox(langlist);
-    }
-    */
-
+    
+    
+	public void setUserRecord(UserRecord data, WorkMode mode) {
+		workMode = mode;
+		
+		switch (mode) {
+		case Create:
+			TFieldEmptyCheck(false);
+			break;
+		case Clone:
+		case Modify:
+			setModifyRecord(data);
+			break;
+		case View:
+			setInfoView(data);
+			break;
+		default:
+			break;
+		
+		}
+	}
     //====================================================
   	//
   	// implement IChildWindowContent interface
   	//
-  	//====================================================	
-	@Override
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
+  	//====================================================    
+//	@Override
+//	public void setWorkspace(Workspace workspace) {
+//		this.workspace = workspace;
+//	}
 
 	@Override
 	public Node getContentNode() {
-		return ahpane_root;
+		return rootPane;
 	}
 
 	@Override
-	public void onWindowAdded() {
-		// TODO Auto-generated method stub
-		
+	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
+		this.workspace = workspace;
+		this.owner = owner;
 	}
 
 	@Override
 	public int onWindowRemoved() {
-		// TODO Auto-generated method stub
 		return 0;
 	}
+	
+	private Pane rootPane;
 	
 	public static SettingUserManagerEditController create() {
     	FXMLLoader loader = UICoordinator.getInstance().createFXMLoader(FXML_PATH);    	
@@ -788,6 +819,7 @@ public class SettingUserManagerEditController implements IChildWindowContent {
         	try {
         		Pane pane = (Pane)loader.load();
         		SettingUserManagerEditController controller = loader.<SettingUserManagerEditController>getController();
+        		controller.rootPane = pane;
         		return controller;    			
        		} catch (IOException e) {
        			logger.error(e.getMessage(), e);
@@ -796,4 +828,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
         return null;
 		
 	}
+
+
 }

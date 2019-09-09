@@ -127,4 +127,18 @@ public class BeadConvUtil {
 		return d;		
 	}
 	
+	public static List<Bead> getBeadsWithinRange(List<Bead> beads, FramePattern framePattern, int distance) {
+		List<Bead> result = new ArrayList<>();		
+		//check distance
+		beads.stream()
+		.filter(bead->{ 
+			if (distance<0) return true;  //ignore distance condition
+			int beadDistance = BeadConvUtil.getDistance(framePattern, bead);
+			if (beadDistance<=distance) return true; 
+			return false;
+		})
+		.forEach(result::add);
+		return result;
+	}
+	
 }

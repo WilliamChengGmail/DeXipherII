@@ -1,6 +1,8 @@
 package tirc.ma.dexipher_model;
 
-import org.apache.tomcat.jdbc.pool.DataSource;
+import javax.sql.DataSource;
+
+//import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +11,7 @@ import org.springframework.context.annotation.Primary;
 
 import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.WinReg;
+import com.zaxxer.hikari.HikariConfig;
 
 import tirc.ma.dexipher_config.ServerSettings;
 /*
@@ -25,8 +28,17 @@ public class DataSourceBean {
 
 	private static final Logger logger = LoggerFactory.getLogger(DataSourceBean.class);
 
+	private boolean hikariDataSourceUsed = true;
 	
-    @Bean(destroyMethod = "close")
+	public boolean isHikariDataSourceUsed() {
+		return hikariDataSourceUsed;
+	}
+
+	public void setHikariDataSourceUsed(boolean hikariDataSourceUsed) {
+		this.hikariDataSourceUsed = hikariDataSourceUsed;
+	}
+	
+	@Bean(destroyMethod = "close")
     @Primary
     public DataSource dataSource() {  
     	    	
@@ -47,7 +59,7 @@ public class DataSourceBean {
     	} else {
     		db_url = String.format(ServerSettings.DB_CONN_URL_STR, db_url);
     	}
-    	logger.debug("db url:{}", db_url);
+    	logger.info("db url:{}", db_url);
     	
     	String db_username = ServerSettings.getInstance().getDb_username();
     	if (null==db_username || db_username.isEmpty()) {
@@ -59,6 +71,35 @@ public class DataSourceBean {
     		db_password = ServerSettings.DEFAULT_DB_PASSWORD;
     	}
     	
+    	DataSource dataSource;
+    	if (hikariDataSourceUsed) {
+    		dataSource = createHikariDataSource(db_url, db_username, db_password);
+    	} else {
+    		dataSource = createTomcatDataSource(db_url, db_username, db_password);
+    	}
+    	logger.info("DataSouce ClassName: {}", dataSource.getClass().getName());
+
+    	return dataSource;       
+
+    }
+	
+    //#394 - using hikari datasource, hikari has the better performance than tomcat. 
+    private DataSource createHikariDataSource(String db_url, String db_username, String db_password) {
+        HikariConfig config = new com.zaxxer.hikari.HikariConfig();        
+        config.setConnectionTestQuery("SELECT 1");
+        config.setMinimumIdle(1);
+        config.setMaximumPoolSize(5);
+        config.setPoolName("hikariPool");
+        config.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");        
+        config.setJdbcUrl(db_url);
+        config.setUsername(db_username);
+        config.setPassword(db_password);
+        
+        DataSource dataSource = new com.zaxxer.hikari.HikariDataSource(config);
+        return dataSource;    	
+    }
+    
+    private DataSource createTomcatDataSource(String db_url, String db_username, String db_password) {
     	PoolProperties p = new PoolProperties();
         p.setValidationQuery("SELECT 1");
         p.setValidationQueryTimeout(1000);
@@ -69,14 +110,12 @@ public class DataSourceBean {
         p.setUrl(db_url);
         p.setUsername(db_username);
         p.setPassword(db_password);
-    	DataSource dataSource = new DataSource();
-    	dataSource.setPoolProperties(p);
-//        dataSource.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");       
-//        dataSource.setUrl(db_url);
-//        dataSource.setUsername(db_username);
-//        dataSource.setPassword(db_password);
-
-        return dataSource;
-
+        
+        org.apache.tomcat.jdbc.pool.DataSource dataSource = new org.apache.tomcat.jdbc.pool.DataSource();
+    	dataSource.setPoolProperties(p);    	
+    	return dataSource;
     }
+
+
+    
 }

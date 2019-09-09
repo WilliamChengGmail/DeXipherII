@@ -102,6 +102,38 @@ int MemoryShareReader::readData(char* data, int start, int len)
 	return 0;
 }
 
+
+int MemoryShareReader::writeData(int dest_start, const char* data, int length)
+{
+	if (pBuf != NULL)
+		CopyMemory((PVOID)(pBuf + dest_start), data, length);
+	else {
+		cout << "pBuf is NULL!" << endl;
+		return 10004;
+	}
+	return 0;
+}
+
+int MemoryShareReader::readByte(char* data, int idx){
+	if (pBuf != NULL)
+		*data = *(pBuf + idx);
+	else {
+		cout << "pBuf is NULL!" << endl;
+		return 10005;
+	}
+	return 0;
+}
+
+int MemoryShareReader::writeByte(char data, int idx){
+	if (pBuf != NULL)
+		*(char*)(pBuf + idx) = data; // 如果是使用unicode的話，要轉成w_char*
+	else {
+		cout << "pBuf is NULL!" << endl;
+		return 10006;
+	}
+	return 0;
+}
+
 int MemoryShareReader::deinit()
 {
 	if (pBuf != NULL){

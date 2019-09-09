@@ -78,7 +78,7 @@ public class SettingUserController extends WorkspaceController {
     	FIELD_PATINET_DOB("run.sample_table_col_dob"),
     	FIELD_CANCER_TYPE("run.sample_table_cancer_type"),
     	FIELD_SPECIMEN_ID("run.sample_table_specimen_id"),
-    	FIELD_DESC("run.sample_table_col_desc"),
+    	//FIELD_DESC("run.sample_table_col_desc"), //#491 - [CR20190417-2.10.14]	移除  Raw Data Field Enable  中Description欄位設定(改名為Patient ID欄位，此欄位將永久顯示)
     	FIELD_DILUTION("run.sample_table_col_dilution");	 //#360 -  dilution for RUO/MD quantitative
     	
     	private String desc;
@@ -94,7 +94,7 @@ public class SettingUserController extends WorkspaceController {
 	
     private ObservableList<DataFieldInfo> dataFields = FXCollections.observableArrayList();
 
-    private ToggleGroup viewGroup;
+    //private ToggleGroup viewGroup;
 	
 	@FXML
     private AnchorPane ahpane_root;
@@ -108,9 +108,6 @@ public class SettingUserController extends WorkspaceController {
     @FXML
     private TitledPane datafieldPane;
     
-    @FXML
-    private TitledPane viewPane;
-	
 	@FXML
     private GridPane gd_root;
 
@@ -139,9 +136,6 @@ public class SettingUserController extends WorkspaceController {
     private PasswordField tf_newpw2;
     
     @FXML
-    private TextField tf_radius;
-
-    @FXML
     private ComboBox<String> cb_lang;
     
     @FXML
@@ -155,15 +149,6 @@ public class SettingUserController extends WorkspaceController {
 
     @FXML
     private Label lb_language;
-
-    @FXML
-    private Label lb_view;
-
-    @FXML
-    private RadioButton rb_frames;
-
-    @FXML
-    private RadioButton rb_radius;
 
     @FXML
     private TableView<DataFieldInfo> tb_datafield;
@@ -187,7 +172,6 @@ public class SettingUserController extends WorkspaceController {
     	UI_TextField_init();
     	UI_ComboBox_init();
     	UI_Table_init();
-    	UI_View_init();
     	UI_TextLanguage_init();
     	UI_Function_init();
     	
@@ -195,13 +179,9 @@ public class SettingUserController extends WorkspaceController {
     	registChangeBtn();
     	registApplyBtn();
     	registCancelBtn();
-    	registerAction_viewGroup();
-    	registerAction_tfradius();
     	registerAction_cbLang();
     	registerAction_datafieldTable();
     	
-    	//
-    	//loadSystemSettings(); //由上層呼叫
     }
     
     private void UI_TextLanguage_init() {
@@ -219,12 +199,8 @@ public class SettingUserController extends WorkspaceController {
     	passwordPane.textProperty().bind(I18N.createStringBinding("setting.user.change_password_border")); //#393: 多國語言修正
     	usersettingPane.textProperty().bind(I18N.createStringBinding("setting.user.user_setting_border")); //#393: 多國語言修正
     	datafieldPane.textProperty().bind(I18N.createStringBinding("setting.user.data_field_border"));   //#393: 多國語言修正
-    	viewPane.textProperty().bind(I18N.createStringBinding("setting.user.view_border")); //#393: 多國語言修正
     	tc_field.textProperty().bind(I18N.createStringBinding("common.field")); //#393: 多國語言修正
     	
-    	lb_view.textProperty().bind(I18N.createStringBinding("setting.system.radius_pixels_label")); //#393: 多國語言修正
-    	rb_frames.textProperty().bind(I18N.createStringBinding("common.all_frame")); //#393: 多國語言修正
-    	rb_radius.textProperty().bind(I18N.createStringBinding("common.radius")); //#393: 多國語言修正
     }
 
     private void UI_Background_init() {
@@ -234,7 +210,6 @@ public class SettingUserController extends WorkspaceController {
 		AnchorPane.setTopAnchor(ahpane_root, 0.0);
 		AnchorPane.setBottomAnchor(ahpane_root, 0.0);
     	
-    	//ahpane_root.setStyle("-fx-border-color: lightgrey; -fx-border-width:0 1 1 1;");
     }
     
     private void UI_Function_init() {
@@ -259,7 +234,6 @@ public class SettingUserController extends WorkspaceController {
     	tf_oldpw.getStyleClass().add("input-check");
     	tf_newpw1.getStyleClass().add("input-check");
     	tf_newpw2.getStyleClass().add("input-check");
-    	tf_radius.getStyleClass().add("input-check");
     }
     
     private void UI_ComboBox_init() {
@@ -283,32 +257,14 @@ public class SettingUserController extends WorkspaceController {
     	tc_select.setCellFactory(CheckBoxTableCell.forTableColumn(tc_select));
     	
     	//
-    	//for(int idx=0;idx<fieldDefs.length;idx++)
     	for (DataFieldEnum field: DataFieldEnum.values()) {
     		addDataFieldItem(false, field);
     	}
     }
-    
-    private void UI_View_init() {
-    	
-    	//
-    	viewGroup = new ToggleGroup();
-    	rb_frames.setToggleGroup(viewGroup);
-    	rb_radius.setToggleGroup(viewGroup);
-    }
+
     
     public void loadSystemSettings() {
-    	User user = server.getLoginUser();
-        
-    	// view initial
-    	EViewType type = user.getViewType();
-    	if (type==EViewType.RADIUS) {
-    		viewGroup.selectToggle(rb_radius);
-    	} else { 
-    		viewGroup.selectToggle(rb_frames);
-    	}
-		tf_radius.setText(String.valueOf(user.getRadius()));
-		
+
     	// set language
     	setupLanguages();
     	
@@ -361,15 +317,6 @@ public class SettingUserController extends WorkspaceController {
 	    		changeLanguage(locale);
     		}
     		
-    		// set Radius
-    		if(viewGroup.getSelectedToggle()==rb_frames) {
-    			user.setViewType(EViewType.TWENTY_ONE_FRAME);
-    		}
-    		else {
-    			user.setViewType(EViewType.RADIUS);
-    			user.setRadius(Integer.valueOf(tf_radius.getText()));
-    		}
-    		
     		// set Data Field Table
     		ReportDataField reportField;
     		if(user.getReportDataField()==null) reportField = new ReportDataField();
@@ -383,9 +330,11 @@ public class SettingUserController extends WorkspaceController {
 				case FIELD_CANCER_TYPE:
 					reportField.setCancerType(item.getSelected());
 					break;
+				/* #491 - [CR20190417-2.10.14]	移除  Raw Data Field Enable  中Description欄位設定(改名為Patient ID欄位，此欄位將永久顯示)
 				case FIELD_DESC:
 					reportField.setSampleDesc(item.getSelected());
 					break;
+				*/
 				case FIELD_DILUTION: //#360 -  dilution for RUO/MD quantitative
 					reportField.setDilution(item.getSelected());
 					break;
@@ -444,16 +393,6 @@ public class SettingUserController extends WorkspaceController {
 	    		cb_lang.getSelectionModel().select(idx);
     		}
     		
-    		// radius setting
-    		User loginUser = server.getLoginUser();
-        	if (loginUser.getViewType()==EViewType.RADIUS)	viewGroup.selectToggle(rb_radius);
-        	else viewGroup.selectToggle(rb_frames);  
-        		  		
-        	int radius = loginUser.getRadius();
-        	tf_radius.setText(String.valueOf(radius));
-        	
-        	validateNumberInput(tf_radius);
-        	
         	// data field setting
         	loadReportDataFieldStatus();
         	
@@ -467,23 +406,7 @@ public class SettingUserController extends WorkspaceController {
     		dataChanged(true);	
     	});
 	}
-    
-    private void registerAction_tfradius() {
-    	JavaFxObservable.changesOf(tf_radius.textProperty())
-    	.subscribe(change->{
-			dataChanged(true);
-		});
-    }
-    
-    private void registerAction_viewGroup() {
-    	JavaFxObservable.valuesOf(viewGroup.selectedToggleProperty())
-    	.subscribe(toggle->{
-    		if (rb_frames.isSelected()) tf_radius.setDisable(true);
-    		if (rb_radius.isSelected()) tf_radius.setDisable(false);
-			dataChanged(true);
-    	});
-	}
-    
+
     private void registerAction_datafieldTable() {
     	JavaFxObservable.actionEventsOf(tb_datafield)
     	.observeOn(JavaFxScheduler.platform())
@@ -497,9 +420,7 @@ public class SettingUserController extends WorkspaceController {
     	btn_cancel.setDisable(!flag);
     	if(flag) {
     		Boolean tmp = false;
-    		
-    		if (rb_radius.isSelected() && !validateNumberInput(tf_radius)) tmp = true;
-    		
+	
     		btn_apply.setDisable(tmp);
     	}
     	else 
@@ -566,9 +487,11 @@ public class SettingUserController extends WorkspaceController {
 				case FIELD_CANCER_TYPE:
 					item.setSelected(user.getReportDataField().getCancerType());
 					break;
+				/* #491 - [CR20190417-2.10.14]	移除  Raw Data Field Enable  中Description欄位設定(改名為Patient ID欄位，此欄位將永久顯示)
 				case FIELD_DESC:
 					item.setSelected(user.getReportDataField().getSampleDesc());
 					break;
+				*/
 				case FIELD_DILUTION: //#360 -  dilution for RUO/MD quantitative
 					item.setSelected(user.getReportDataField().getDilution());
 					break;

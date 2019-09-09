@@ -2,7 +2,6 @@ package tirc.ma.dexipher2.components.plate;
 
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
@@ -20,7 +19,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TitledPane;
-import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -29,8 +27,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import tirc.ma.dexipher2.I18N;
-import tirc.ma.dexipher2.SVGIcons;
-import tirc.ma.dexipher2.components.SVGIcon;
 import tirc.ma.dexipher2.views.UICoordinator;
 
 public class PlateToolBarController {
@@ -95,33 +91,35 @@ public class PlateToolBarController {
     TitledPane tpDirection;
     @FXML
     TitledPane tpWellType;
-
+    
+    /*removed for #396: CR20190417-1.1.6, 移除Direction Field
     private SVGIcon hIcon;
     private SVGIcon vIcon;
+    */
     
     private Label countLabel1 = new Label("0");
     private Label countLabel2 = new Label("0");
     private Label countLabel3 = new Label("0");
     
-
+    /*
     HashMap<ToggleButton, String> shortNameMap = new HashMap<>();
     HashMap<ToggleButton, StringBinding> longNameMap = new HashMap<>();
+    */
     
-    private PlateUI plateUI; 
-    
+    //private PlateUI plateUI; 
+    /*
     private enum BAR_SIZE {
     	None,
     	Small,
     	Medium,
     	Large
-    }
-
+    }    
     private BAR_SIZE curBarSize = BAR_SIZE.None;
-
+	*/
 	@FXML
 	private void initialize() {		
 		init_cbRepNum();		
-		init_dirButtons();		
+		//init_dirButtons(); //removed for #396: CR20190417-1.1.6, 移除Direction Field		
 		init_countLabels();
 		init_language();
 		
@@ -129,17 +127,34 @@ public class PlateToolBarController {
 		btnT2.setGraphicTextGap(0);
 		btnT3.setGraphicTextGap(0);
 		
-		registerAction_dirButtons();
+		//registerAction_dirButtons(); 	//removed for #396: CR20190417-1.1.6, 移除Direction Field
 		registerAction_typeButtons();
-		registerAction_cbRepNum();
-		registerAction_resize();
-				
+		//registerAction_cbRepNum();
+		//registerAction_resize(); //#396: CR20190417-1.1.7, 修改well type button顯示字串
+		
+		//#396: CR20190417-1.1.6, 移除Direction Field
+		barPane.getChildren().remove(tpDirection);
+		
+		cbRepNum.getSelectionModel().select(0);
+		
 	}
-
+	
+	
 	private void init_language() {
 		tpReplicate.textProperty().bind(I18N.createStringBinding("platetoobar.replicate_border"));
 		tpDirection.textProperty().bind(I18N.createStringBinding("platetoobar.direction_border"));
 		tpWellType.textProperty().bind(I18N.createStringBinding("platetoobar.well_type_border"));
+		
+		btnRemove.textProperty().bind(I18N.createStringBinding("common.remove"));
+		btnReset.textProperty().bind(I18N.createStringBinding("common.reset"));
+		
+		Tooltip tooltip = new Tooltip();
+		tooltip.textProperty().bind(I18N.createStringBinding("assay.well_type.help"));
+		tpWellType.setTooltip(tooltip);
+		
+		tooltip = new Tooltip();
+		tooltip.textProperty().bind(I18N.createStringBinding("assay.sample_replicate.help"));
+		tpReplicate.setTooltip(tooltip);
 	}
 
 	private void init_countLabels() {
@@ -157,8 +172,9 @@ public class PlateToolBarController {
 		rootPane.getChildren().add(countLabel3);
 	
 	}
-
-	private void registerAction_resize() {
+	
+	/* removed for #396: CR20190417-1.1.7, 修改well type button顯示字串
+	private void registerAction_resize() {		
 		Observable.merge(
 				JavaFxObservable.valuesOf(rootPane.widthProperty()),
 				JavaFxObservable.valuesOf(rootPane.heightProperty()))
@@ -205,7 +221,8 @@ public class PlateToolBarController {
 		});
 		
 	}
-
+	*/
+	/* removed for #396: CR20190417-1.1.7, 修改well type button顯示字串
 	private void updateTypeButton(ToggleButton btn, boolean useLongName) {
 		if (useLongName) {
 			StringBinding sb = this.longNameMap.get(btn);
@@ -222,7 +239,7 @@ public class PlateToolBarController {
 		}
 		
 	}
-	
+	*/
 	private void registerAction_typeButtons() {
 		Observable.merge(
 				JavaFxObservable.actionEventsOf(btnT1),
@@ -255,7 +272,7 @@ public class PlateToolBarController {
 		countLabel.setTranslateX(x);
 		countLabel.setTranslateY(y);
 	}
-	
+	/* removed for #396: CR20190417-1.1.6, 移除Direction Field
 	private void toggleDirIcon(SVGIcon icon) {
 		if (hIcon==icon) {
 			hIcon.setIconIndex(DIR_SELECT);
@@ -265,7 +282,8 @@ public class PlateToolBarController {
 			vIcon.setIconIndex(DIR_SELECT);
 		}
 	}
-	
+	*/
+	/* removed for #396: CR20190417-1.1.6, 移除Direction Field
 	private void registerAction_dirButtons() {
 		JavaFxObservable.actionEventsOf(btnDirH)
     	.doOnNext((ae)->{
@@ -285,7 +303,8 @@ public class PlateToolBarController {
 		})
 		.subscribe();
 	}
-	
+	*/
+	/*
 	private void registerAction_cbRepNum() {
     	JavaFxObservable.actionEventsOf(cbRepNum)
     	.doOnNext((ae)->{
@@ -294,7 +313,8 @@ public class PlateToolBarController {
 		})
 		.subscribe();
     }
-
+	*/
+	/* removed for #396: CR20190417-1.1.6, 移除Direction Field
 	private void init_dirButtons() {
 		
 	  	hIcon = new SVGIcon(
@@ -315,20 +335,20 @@ public class PlateToolBarController {
     	
     	toggleDirIcon(hIcon);	
 	}
-
+	*/
 	private void init_cbRepNum() {
     	for (int i=1; i<=REP_WELL_NUM_MAX; i++) {
     		this.cbRepNum.getItems().add(i);
     	}
 	}
-	
+	/* removed for #396: CR20190417-1.1.6, 移除Direction Field
 	private void dirGroupProcess() {
     	Toggle tmp = dirGroup.getSelectedToggle();
     	if(tmp==btnDirH) plateUI.setInsertDirection(InsertDirection.HorizontalFirst);
     	else plateUI.setInsertDirection(InsertDirection.VerticalFirst);	
     }
+	*/
 	
-	//
 	public ComboBox<Integer> getCbRepNum() {
 		return this.cbRepNum;
 	}
@@ -397,16 +417,23 @@ public class PlateToolBarController {
 	
 	public void setBtnText(ToggleButton btn, String shortName, StringBinding longName) {
 		if ( btn!=btnT1 && btn!=btnT2 && btn!=btnT3) return;
-
+		
+		btn.textProperty().bind(longName);
+		
+		/*
 		this.shortNameMap.put(btn, shortName);
 		this.longNameMap.put(btn, longName);
+		*/
 		
     	//Label label = (Label)btn.getGraphic(); 
     	//label.setText(shortName);
+		/*
 		btn.setText(shortName);
     	Tooltip tooltip = new Tooltip();
     	tooltip.textProperty().bind(longName);
-    	btn.setTooltip(tooltip);	
+    	btn.setTooltip(tooltip);
+    	*/	
+			
 	}
 	
 	public void setBtnCountText(ToggleButton btn, boolean visible, int num) {
@@ -423,11 +450,18 @@ public class PlateToolBarController {
 			
 	}
 	
-	public void setPlateUI(PlateUI plate) {
-		plateUI = plate;
+	//#396: CR20190417-1.1.10, 定性移除Replicate Field
+	public void removeReplicateField() {
+		barPane.getChildren().remove(tpReplicate);
 	}
 	
-
+	public void setReplicatePaneVisible(boolean visible) {
+		tpReplicate.setVisible(false);
+	}
+	public void setWellTypePaneVisible(boolean visible) {
+		this.tpWellType.setVisible(visible);
+	}
+	
     public Pane getRootPane() {
     	return rootPane;
     }

@@ -8,28 +8,27 @@ import tirc.tool.rdbasst.ValueObject;
 
 public class KitEncCandidate extends ValueObject{
 	String id;
-	String assayId;
 	private EAssayWellType wellType ;
 	private int wellSN ;
 	private ERecognitionVersion version;
-	
 	Set<String> kitEncIdSet;
 	Set<Integer> sampleIdxSet;
-	Set<String> comparisonSet;
 	Set<Integer> wellIdxSet;
 	List<KitEnc> kitEncList;
+	String specimenId;
+	Map<String, Integer> scoreMap;
 	
+	public Map<String, Integer> getScoreMap() {
+		return scoreMap;
+	}
+	public void setScoreMap(Map<String, Integer> scoreMap) {
+		this.scoreMap = scoreMap;
+	}
 	public String getId() {
 		return id;
 	}
 	public void setId(String id) {
 		this.id = id;
-	}
-	public String getAssayId() {
-		return assayId;
-	}
-	public void setAssayId(String assayId) {
-		this.assayId = assayId;
 	}
 	public Set<String> getKitEncIdSet() {
 		return kitEncIdSet;
@@ -42,12 +41,6 @@ public class KitEncCandidate extends ValueObject{
 	}
 	public void setSampleIdxSet(Set<Integer> sampleIdxSet) {
 		this.sampleIdxSet = sampleIdxSet;
-	}
-	public Set<String> getComparisonSet() {
-		return comparisonSet;
-	}
-	public void setComparisonSet(Set<String> comparisonSet) {
-		this.comparisonSet = comparisonSet;
 	}
 	public Set<Integer> getWellIdxSet() {
 		return wellIdxSet;
@@ -78,5 +71,11 @@ public class KitEncCandidate extends ValueObject{
 	}
 	public void setVersion(ERecognitionVersion version) {
 		this.version = version;
+	}
+	public String getSpecimenId() {
+		return specimenId;
+	}
+	public void setSpecimenId(String specimenId) {
+		this.specimenId = specimenId;
 	}
 }

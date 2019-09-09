@@ -1,10 +1,24 @@
 package tirc.ma.dexipher2.views.calib;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.reactivex.Observable;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
@@ -13,25 +27,35 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
-import javafx.stage.FileChooser;
+import javafx.util.Pair;
+import net.lingala.zip4j.exception.ZipException;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
-import tirc.ma.dexipher2.components.TitleBorder;
+import tirc.ma.dexipher2.tools.CalibDetail;
+import tirc.ma.dexipher2.tools.CalibReportExcel;
+import tirc.ma.dexipher2.tools.DialogUtil;
+import tirc.ma.dexipher2.tools.JsonUtil;
+import tirc.ma.dexipher_model.Calibration;
 import tirc.ma.dexipher_model.CalibrationEnc;
 import tirc.ma.dexipher_model.EPrivilege;
+import tirc.ma.dexipher_model.ZipModel;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 import tirc.ma.dexipher2.views.analyze.AnalyzeViewData;
 import tirc.ma.dexipher2.views.analyze.AnalyzeViewData.EAnalyzeViewDataType;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.RBInfoGetType;
 import tirc.ma.modules.reader.bmb.intf.RBGetInformationDone.ReaderModel;
 import tirc.ma.reader.ReaderManager;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class CalibrationController extends WorkspaceController {
 
@@ -58,34 +82,55 @@ public class CalibrationController extends WorkspaceController {
 	private TableView<CalibrationHistory> tb_history;
 
 	@FXML
-	private TableColumn<CalibrationHistory, Number> tc_calibrafactor;
+	private TableColumn<CalibrationHistory, String> tc_calibrafactor;
 	 
 	@FXML
-	private TableColumn<CalibrationHistory, Number> tc_calibrablank;
+	private TableColumn<CalibrationHistory, String> tc_calibrablank;
 	
 	@FXML
-	private TableColumn<CalibrationHistory, String> tc_calibratime;
+	private TableColumn<CalibrationHistory, LocalDateTime> tc_calibratime;
 
 	@FXML
 	private TableColumn<CalibrationHistory, String> tc_calibrakitname;
 
 	@FXML
 	private TableColumn<CalibrationHistory, String> tc_calibralotnumber;
-
-	@FXML
-	private AnchorPane ahpane_kit;
 	
+	//#451 - [CR20190417-1.13.4] 新增 Calibration Hisotry欄新增一個Result列欄位，位於Serial Number(SN)列欄位之後，顯示校正結果，欄位參數為Pass/ Fail
 	@FXML
-	private GridPane gd_kit;
+	private TableColumn<CalibrationHistory, String> tc_calibResult;		
+	@FXML
+	private TableColumn<CalibrationHistory, String> tc_wellCalibResult;
+		
+    @FXML
+    private TableColumn<?, ?> tc_wellCalib;
+    @FXML
+    private TableColumn<?, ?> tc_fluorCalib;
+
+    @FXML
+    private TableColumn<CalibrationHistory, String> tc_wellCalibX;
+
+    @FXML
+    private TableColumn<CalibrationHistory, String> tc_wellCalibY;
+
+    @FXML
+    private TableColumn<CalibrationHistory, String> tc_wellCalibZ;
+
+
+	//@FXML
+	//private AnchorPane ahpane_kit;
+	
+	//@FXML
+	//private GridPane gd_kit;
 	 
 	@FXML
 	private TableView<ImportKit> tb_kit;
 
 	@FXML
-	private TableColumn<ImportKit, String> tc_kitexpirationdata;
+	private TableColumn<ImportKit, LocalDate> tc_kitexpirationdata;
 	 
 	@FXML
-	private TableColumn<ImportKit, String> tc_kitimporttime;
+	private TableColumn<ImportKit, LocalDateTime> tc_kitimporttime;
 	
 	@FXML
 	private TableColumn<ImportKit, String> tc_kitcalibrakitname;
@@ -101,13 +146,34 @@ public class CalibrationController extends WorkspaceController {
 	 
 	@FXML
 	private Button btn_calibration;
-	 
+	
+	//#506 - [CR20190417-1.13.6] 新增 Export Calibration Report按鈕
+	@FXML
+	private Button btn_exportReport;
+	
+	@FXML
+	private Label importedCalibKitLabel;
+	
+	@FXML
+	private Label calibHistoryLabel;
+	
+	//#452 - [CR20190417-1.13.5] 修改 Imported Kits欄中Serial Number(SN)欄位，不顯示前五碼資訊、若後五碼資訊相同只秀一筆資訊
+	private HashSet<String> calibEncNameSet = new HashSet<>();	
+
+	//#512 - [CR20190417-3.2.1] 新增 Export Calibration Report
+	private List<Calibration> calibRecordList = new ArrayList<>();
+    private Pair<LocalDate, LocalDate> exportPeriod;
+    private String exportFilePath;	
+	
+    private Disposable refreshCalibEncTableDisp = null;
+    private Disposable refreshCalibHistoryTableDisp = null;
+    
 	@FXML
 	private void initialize() {
 		logger.debug("CalibrationController initialize");
 			
 		UI_BackgroundSetting();
-		UI_TitleBorder_init();	
+		//UI_TitleBorder_init();	
 		UI_Button_init();
 		UI_HistoryTable_init();
 		UI_ImportKitTable_init();
@@ -115,7 +181,7 @@ public class CalibrationController extends WorkspaceController {
 		UI_TextLanguage_init();
 		
 		setup_ui_privilege();
-
+		
 	}
 	
 	private void setup_ui_privilege() {
@@ -147,19 +213,35 @@ public class CalibrationController extends WorkspaceController {
     	
     	tb_history.setPlaceholder(new Label(""));
     	tb_kit.setPlaceholder(new Label(""));
+    	
+    	//#451 - [CR20190417-1.13.4] 新增 Calibration Hisotry欄新增一個Result列欄位，位於Serial Number(SN)列欄位之後，顯示校正結果，欄位參數為Pass/ Fail
+    	tc_calibResult.textProperty().bind(I18N.createStringBinding("calibration.history_calibration_result"));
+    	tc_wellCalibResult.textProperty().bind(I18N.createStringBinding("calibration.history_calibration_result"));
+    	
+    	tc_fluorCalib.textProperty().bind(I18N.createStringBinding("calibration.history.fluor_calib"));
+    	tc_wellCalib.textProperty().bind(I18N.createStringBinding("calibration.history.well_calib"));
+    	
+    	tc_wellCalibX.textProperty().bind(I18N.createStringBinding("calibration.history.well_calib_x"));
+    	tc_wellCalibY.textProperty().bind(I18N.createStringBinding("calibration.history.well_calib_y"));
+    	tc_wellCalibZ.textProperty().bind(I18N.createStringBinding("calibration.history.well_calib_z"));
+    	
+    	importedCalibKitLabel.textProperty().bind(I18N.createStringBinding("calibration.imported_kits_border"));
+    	calibHistoryLabel.textProperty().bind(I18N.createStringBinding("calibration.calibration_history_border"));
+    	
+    	//#506 - [CR20190417-1.13.6] 新增 Export Calibration Report 按鈕
+    	btn_exportReport.textProperty().bind(I18N.createStringBinding("calibration.export_report_button"));
     }
 	
 	private void UI_BackgroundSetting() {
-		//ahpane_root.setBackground(new Background(new BackgroundFill(Color.web("white"), CornerRadii.EMPTY, Insets.EMPTY)));
     	
     	AnchorPane.setRightAnchor(ahpane_root, 0.0);
 		AnchorPane.setLeftAnchor(ahpane_root, 0.0);
 		AnchorPane.setBottomAnchor(ahpane_root, 0.0);
 		AnchorPane.setTopAnchor(ahpane_root, 0.0);
     	
-		//ahpane_root.setStyle("-fx-border-color: lightgray;");
     }
 	
+	/*
 	private void UI_TitleBorder_init() {
 		TitleBorder history_border = new TitleBorder();
 		history_border.setContent(ahpane_history, 0);
@@ -169,21 +251,15 @@ public class CalibrationController extends WorkspaceController {
 		importkit_border.setContent(ahpane_kit, 0);
 		importkit_border.titleProperty().bind(I18N.createStringBinding("calibration.imported_kits_border"));
 		
-		gd_root.add(history_border, 1, 0);
-		gd_root.add(importkit_border, 1, 1);
+		gd_root.add(history_border, 1, 1);
+		gd_root.add(importkit_border, 1, 0);
 	}
+	*/
 	
 	private void UI_Button_init() {
-		//double width_ratio = 0.1;
-		//double height_ratio = 0.08;
-		
-		//btn_import.prefWidthProperty().bind(ahpane_root.prefWidthProperty().multiply(width_ratio));
-		//btn_import.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-		//btn_calibration.prefWidthProperty().bind(ahpane_root.prefWidthProperty().multiply(width_ratio));
-		//btn_calibration.prefHeightProperty().bind(ahpane_root.heightProperty().multiply(height_ratio));
-		
 		registImportBtn();
 		registCalibrateBtn();
+		registerExportBtn();
 	}
 	
 
@@ -197,7 +273,27 @@ public class CalibrationController extends WorkspaceController {
 		tc_calibrablank.setCellValueFactory(cellData -> cellData.getValue().BlankProperty());
 		tc_calibrakitname.setCellValueFactory(cellData -> cellData.getValue().KitNameProperty());
 		tc_calibralotnumber.setCellValueFactory(cellData -> cellData.getValue().LotNumberProperty());
-		tc_calibratime.setCellValueFactory(cellData -> cellData.getValue().TimeProperty());
+		tc_calibratime.setCellValueFactory(cellData -> cellData.getValue().timeProperty());		
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		tc_calibratime.setCellFactory(tc-> new TableCell<CalibrationHistory, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});		
+		tc_calibResult.setCellValueFactory(cellData -> cellData.getValue().fluorCalibResultProperty());		
+		tc_wellCalibResult.setCellValueFactory(cellData -> cellData.getValue().wellCalibResultProperty());
+		tc_wellCalibX.setCellValueFactory(cellData -> cellData.getValue().wellCalibXProperty());
+		tc_wellCalibY.setCellValueFactory(cellData -> cellData.getValue().wellCalibYProperty());
+		tc_wellCalibZ.setCellValueFactory(cellData -> cellData.getValue().wellCalibZProperty());
 		
 	}
 	
@@ -207,38 +303,118 @@ public class CalibrationController extends WorkspaceController {
 		tb_kit.setItems(KitRecord);
     	
     	//
-		tc_kitexpirationdata.setCellValueFactory(cellData -> cellData.getValue().ExpirationDateProperty());
-		tc_kitimporttime.setCellValueFactory(cellData -> cellData.getValue().ImportTimeProperty());
+		tc_kitexpirationdata.setCellValueFactory(cellData -> cellData.getValue().expirationDateProperty());	
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		tc_kitexpirationdata.setCellFactory(tc-> new TableCell<ImportKit, LocalDate>(){
+    		@Override
+			protected void updateItem(LocalDate date, boolean empty) {
+				super.updateItem(date, empty);
+				if (date == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateFormatter();
+					setText(date.format(formatter));
+				}
+			}  	
+    	});
+		tc_kitimporttime.setCellValueFactory(cellData -> cellData.getValue().importedTimeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		tc_kitimporttime.setCellFactory(tc-> new TableCell<ImportKit, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
 		tc_kitcalibrakitname.setCellValueFactory(cellData -> cellData.getValue().KitNameProperty());
 		tc_kitlotnumber.setCellValueFactory(cellData -> cellData.getValue().LotNumberProperty());
 	}
 	
-	//
-	private void registImportBtn() {
-    	JavaFxObservable.actionEventsOf(btn_import)
-    	.observeOn(JavaFxScheduler.platform())
-    	.flatMap((ae)->{
-    		File file = FileDirPathWindow_Open(
-    				I18N.get("filedialog.title.import_calib_enc"),  //#393: 多國語言修正
-    				"*.enc", "Import files (*.enc)");
-    		if(file!=null) {
-	    		CalibrationEncDecode decode_obj = new CalibrationEncDecode();
-	    		
-	    		CalibrationEnc ENC_File = decode_obj.getCalibrationENC(file.getPath());
-	    		
-	    		return server.rxcreateEncCalibration(ENC_File).subscribeOn(Schedulers.io());
-    		}
-    		else {
-    			return Observable.empty();
-    		}
-		})
-		.subscribe(flag->{
-			if(flag) {
-				if(!KitRecord.isEmpty())
-					KitRecord.clear();
-				refreshImportKitTable();
+	// #527 - cal enc上傳支援zip格式
+	private void decodeAndUploadCalibEnc(File encFile) {
+		logger.debug("decode calib enc file:{}", encFile);		
+		
+		CalibrationEncDecode decode_obj = new CalibrationEncDecode();
+		CalibrationEnc calibEnc = decode_obj.getCalibrationENC(encFile.getPath());
+		
+		if (null!=calibEnc) {
+			server.createCalibrationEnc(calibEnc);
+		}
+				
+	}
+	// #527 - cal enc上傳支援zip格式
+	private void listEncFiles(File folder, List<File> encFiles) {
+		for (final File f: folder.listFiles()) {
+			if (f.isDirectory()) {
+				listEncFiles(f, encFiles);
+			} else {				
+	    		String encExt = FilenameUtils.getExtension(f.getPath());	
+	    		if (encExt.equalsIgnoreCase("enc")) {
+	    			logger.debug("found calib enc file:{}", f.getPath());	    			
+	    			encFiles.add(f);
+	    		}
 			}
-		});
+		}
+	}	
+	// #527 - cal enc上傳支援zip格式
+	private void extractCalibZip(File zipFile) throws IOException, ZipException {
+		Path tempDirWithPrefix = Files.createTempDirectory(null);
+		File destFolder = tempDirWithPrefix.toFile();		
+		FileUtils.deleteDirectory(destFolder);
+		List<File> encFiles = new ArrayList<>();
+		ZipModel.unZip(zipFile.getPath(), destFolder.getPath(), "");
+		listEncFiles(destFolder, encFiles);
+		for (File encFile: encFiles) {
+			try {
+				File encFolder = new File(destFolder, "enc");
+				FileUtils.moveToDirectory(encFile, encFolder, true);  //file path could contain characters that calib_decoder_dll did not accept. 			
+				File f = new File(encFolder, FilenameUtils.getName(encFile.getPath()));
+				decodeAndUploadCalibEnc(f);
+			} catch (Exception ex) {
+				logger.error("failed to decode calib enc", ex);
+			}
+		}		
+	}
+	
+	private void registImportBtn() {
+    	JavaFxObservable.actionEventsOf(btn_import)    	
+    	// #527 - cal enc上傳支援zip格式
+    	.map(ae->DialogUtil.openFileChooser(I18N.get("filedialog.title.import_calib_enc"), "*.enc;*.zip", "Import files (*.enc;*.zip)"))
+    	.filter(opt->opt.isPresent())
+    	.map(opt->opt.get())
+    	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
+    	.observeOn(Schedulers.io())
+    	.doOnNext(file->{
+    		String extension = FilenameUtils.getExtension(file.getAbsolutePath());
+    		
+    		if ("zip".equalsIgnoreCase(extension)) {
+    			logger.debug("extract calib zip file:{}", file.getAbsoluteFile());
+    			extractCalibZip(file);
+    		} else {
+    			logger.debug("select calib enc file:{}", file.getAbsoluteFile());
+    			decodeAndUploadCalibEnc(file);
+    		}
+    	})
+    	.observeOn(JavaFxScheduler.platform())
+    	.doOnNext(n->{
+    		UICoordinator.getInstance().hideWaitingMasker();
+    		refreshImportKitTable();
+    	}) 
+    	.doOnError(ex->{
+    		UICoordinator.getInstance().hideWaitingMasker();
+    		DeXipherUtil.logAndShowErrorDialog(logger, "failed to import calibenc files", ex);    		
+    	})
+    	.retry()
+		.subscribe();
     }
 
     private boolean showScanningWarning() {
@@ -246,13 +422,70 @@ public class CalibrationController extends WorkspaceController {
     }
     
     private void setCalibUI() {
-		//RunController runController = (RunController)UICoordinator.getInstance().getWorkspaceController(WorkspaceID.RUN);
-		//runController.setupCalibData();
     	
     	AnalyzeViewData analyzeData = new AnalyzeViewData(EAnalyzeViewDataType.PREPARE_CALIB);
     	UICoordinator.getInstance().switchWorkspace(WorkspaceID.RUN, analyzeData);
     	
     }
+            
+    private boolean showExportDialog() {
+    	
+    	ExportDialog exportDlg = new ExportDialog(DeXipherSettings.getInstance().getDateFormatter()); 
+		exportDlg.init();    	
+    	Optional<Pair<LocalDate, LocalDate>> opt = exportDlg.show();    	
+    	
+    	if (!opt.isPresent()) return false; 	
+    	
+    	exportPeriod = opt.get();
+    	
+    	LocalDate from = exportPeriod.getKey();
+    	LocalDate to = exportPeriod.getValue();
+    	
+    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+    	
+    	String defaultName = String.format("CalibrationReport%s_%s.xlsx", from.format(formatter), to.format(formatter));
+    	    	
+    	Optional<File> fileOpt = DialogUtil.showSaveFileDialog(I18N.get("calibration.export_history"), defaultName, "*.xlsx", "Excel files (*.xlsx)");
+    	
+    	if (!fileOpt.isPresent()) return false;
+    	
+    	try {
+			this.exportFilePath = fileOpt.get().getCanonicalPath();
+		} catch (IOException ex) {
+			logger.error("get file path error", ex);
+			return false;
+		}
+    	
+    	return true;    	
+    }
+    
+    //#506 - [CR20190417-1.13.6] 新增 Export Calibration Report 按鈕，觸發後會跳出Export Calibration Report 畫面
+	private void registerExportBtn() {		
+		JavaFxObservable.actionEventsOf(this.btn_exportReport)
+		.filter(e->showExportDialog())
+		.doOnNext(e->UICoordinator.getInstance().showWaitingMasker(null, -1))
+		.observeOn(Schedulers.io())
+		.doOnNext(e->{
+			LocalDate from = exportPeriod.getKey();
+			LocalDate to = exportPeriod.getValue();
+			List<Calibration> records = CalibReportExcel.filterRecords(calibRecordList, from, to);
+			
+			CalibReportExcel report = new CalibReportExcel();
+			report.setDateTimeFormatter(DeXipherSettings.getInstance().getDateTimeFormatter(), DeXipherSettings.getInstance().getDateFormatter());			
+			report.init();
+			records.forEach(report::addCalibRecord);
+			report.save2File(exportFilePath);			
+		})
+		.observeOn(JavaFxScheduler.platform())
+		.doOnNext(e->UICoordinator.getInstance().hideWaitingMasker())
+		.doOnError(ex->{
+			logger.error("failed to generate calib report", ex);
+			UICoordinator.getInstance().hideWaitingMasker();
+		})
+		.retry()
+		.subscribe();
+		
+	}
     
 	private void registCalibrateBtn() {
 		
@@ -263,24 +496,49 @@ public class CalibrationController extends WorkspaceController {
     }
 	
 	//
-	private void add_HistoryTable(String calibraTime, String Kit_Name, String LotNo, float CalibraFactor, int CalibraBlank) {
-		CalibrationHistory history = new CalibrationHistory(calibraTime,Kit_Name,LotNo,CalibraFactor,CalibraBlank);
+	private void add_HistoryTable(LocalDateTime calibraTime, String Kit_Name, String lotNo, float CalibraFactor, int CalibraBlank, String detail) {
+
+		CalibDetail calibDetail = null;
+		try {
+			calibDetail = JsonUtil.fromJsonString(detail, CalibDetail.class);
+		} catch (Exception ex) {
+			logger.error("cannot load calib detail", ex);			
+		}
+		if (null != lotNo && !lotNo.isEmpty()) {
+			//#528 - Go to Calibrate頁面左邊資訊欄，"Kit Name"項目去掉，"Lot ID"項目改為"SN","CAL-00172”, 顯示"00172"
+			lotNo = DeXipherUtil.getCalibEncSn(lotNo);
+		}
+		
+		CalibrationHistory history = new CalibrationHistory(calibraTime,Kit_Name,lotNo,CalibraFactor,CalibraBlank, calibDetail);
 		HistoryRecord.add(history);
 	}
-	
+		
 	private void add_ImportTable(CalibrationEnc ENC_File) {
 		if(ENC_File!=null) {
+			
+			//#452 - [CR20190417-1.13.5] 修改 Imported Kits欄中Serial Number(SN)欄位，不顯示前五碼資訊、若後五碼資訊相同只秀一筆資訊
+			String lotNumber = ENC_File.getLotNumber(); 
+			//#528 - Go to Calibrate頁面左邊資訊欄，"Kit Name"項目去掉，"Lot ID"項目改為"SN","CAL-00172”, 顯示"00172"
+			lotNumber = DeXipherUtil.getCalibEncSn(lotNumber);
+			if (calibEncNameSet.contains(lotNumber)) return;
+			calibEncNameSet.add(lotNumber);
+			
 			ImportKit kit = new ImportKit();
 			kit.setID(ENC_File.getId());
-			kit.setImportTime(ENC_File.getCreatedTs());
-			//#383: [CR20190104-7#5] Calibration Workspace 介面欄位調整
-			kit.setExpirationDate(ENC_File.getExpirationDate().substring(0, ENC_File.getExpirationDate().indexOf(" ")));
+			//#551 - 所有時區統一美式顯示:”月/日/年,時間
+			kit.setImportedTime(ObjectConverter.convert(ENC_File.getCreatedTs(),LocalDateTime.class));
+			//#383: [CR20190104-7#5] Calibration Workspace 介面欄位調整			
+			//#551 - 所有時區統一美式顯示:”月/日/年,時間
+			LocalDate date = ObjectConverter.convert(ENC_File.getExpirationDate().substring(0, ENC_File.getExpirationDate().indexOf(" ")), LocalDate.class);
+			kit.setExpirationDate(date);
 			kit.setKitName(ENC_File.getKitId());
-			kit.setLotNumber(ENC_File.getLotNumber());
+			kit.setLotNumber(lotNumber);
+								
 			KitRecord.add(kit);	
 		}
 	}
 	
+	/*
 	private File FileDirPathWindow_Open(String Title_Name,String FileType,String FileType_Describe) {
     	
     	FileChooser fileChooser = new FileChooser();
@@ -301,11 +559,7 @@ public class CalibrationController extends WorkspaceController {
 
         if (file != null) {
             // Make sure it has the correct extension
-        	/*
-            if (!file.getPath().endsWith(FileType)) {
-                file = new File(file.getPath() + FileType);
-            }
-            */
+
             System.out.println("Open File Name : " + file.getName());
 
             return file;
@@ -313,12 +567,20 @@ public class CalibrationController extends WorkspaceController {
         else
         	return null;
     }
-
+*/
 	private void refreshImportKitTable() {
-		KitRecord.clear();
-		btn_calibration.setDisable(true); 
-
-		Observable.just(1)
+		if (null != refreshCalibEncTableDisp && !refreshCalibEncTableDisp.isDisposed()) {
+			refreshCalibEncTableDisp.dispose();
+		}
+		
+		refreshCalibEncTableDisp = Observable.just(1)
+		.observeOn(JavaFxScheduler.platform()) 
+		.doOnNext(n->{
+			KitRecord.clear();
+			btn_calibration.setDisable(true);
+			//#452 - [CR20190417-1.13.5] 修改 Imported Kits欄中Serial Number(SN)欄位，不顯示前五碼資訊、若後五碼資訊相同只秀一筆資訊
+			this.calibEncNameSet.clear();			
+		})
 		.observeOn(Schedulers.io())
 		.flatMap(n->Observable.fromIterable(server.getCalibrationEncIDList()))
 		.map(server::getCalibrationEnc)
@@ -330,19 +592,28 @@ public class CalibrationController extends WorkspaceController {
 	}
 	
 	private void refreshHistoryTable() {
-		HistoryRecord.clear();
+						
+		if (null != refreshCalibHistoryTableDisp && !refreshCalibHistoryTableDisp.isDisposed()) {
+			refreshCalibHistoryTableDisp.dispose();
+		}
 		
-		ReaderManager reader = UICoordinator.getInstance().getReaderManager();
-		
-		if (null == reader.informationProperty().get()) return;
-			
-		Observable.just(reader.informationProperty().get())
-		.observeOn(Schedulers.io())
+		refreshCalibHistoryTableDisp = Observable.just(1)
+		.observeOn(JavaFxScheduler.platform()) 
+		.map(n->{
+			HistoryRecord.clear();
+			calibRecordList.clear(); //#512 - [CR20190417-3.2.1] 新增 Export Calibration Report
+			btn_exportReport.setDisable(true); //#512 - [CR20190417-3.2.1] 新增 Export Calibration Report
+			ReaderManager reader = UICoordinator.getInstance().getReaderManager();
+			return Optional.ofNullable(reader.informationProperty().get());
+		})
+		.filter(opt->opt.isPresent())
+		.map(opt->opt.get())
+		.observeOn(Schedulers.io())		
 		.flatMap(info->{			
 				String name = "";			
 				String sn  = "";		
 				ReaderModel model = info.getInfo(RBInfoGetType.READER_MODEL);
-				if (ReaderModel.VER_1_0 == model) { //TODO: how to handle ver_1???
+				if (ReaderModel.VER_1_0 == model) { 
 					name = CalibrationEncDecode.Plex100_v1;
 				} else {
 					name = CalibrationEncDecode.Plex100_v1_5;
@@ -355,7 +626,11 @@ public class CalibrationController extends WorkspaceController {
 		})
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(item->{
-			add_HistoryTable(item.getCreatedTS(), item.getKitId(), item.getLotId(), item.getCalibrationFactor(), item.getCalibrationBlank());			
+			calibRecordList.add(item); //#512 - [CR20190417-3.2.1] 新增 Export Calibration Report
+			btn_exportReport.setDisable(false); //#512 - [CR20190417-3.2.1] 新增 Export Calibration Report
+			//#551 - 所有時區統一美式顯示:”月/日/年,時間
+			LocalDateTime createdTime = ObjectConverter.convert(item.getCreatedTS(), LocalDateTime.class);			
+			add_HistoryTable(createdTime, item.getKitId(), item.getLotId(), item.getCalibrationFactor(), item.getCalibrationBlank(), item.getDetail());			
 		});		
 	}
 	

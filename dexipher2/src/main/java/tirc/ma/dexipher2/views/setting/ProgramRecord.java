@@ -111,10 +111,10 @@ public class ProgramRecord {
 			ret = I18N.get("systemlog.log_tab");
 			break;
 		case F_MD_Qualitative_Create:
-			ret = String.join(", ", I18N.get("main.md_qualitative_tab"), I18N.get("qualitative.md_run_btn"));
+			ret = String.join(", ", I18N.get("main.md_qualitative_tab"), I18N.get("common.create"));
 			break;
 		case F_MD_Quantitative_Create:
-			ret = String.join(", ", I18N.get("main.md_quantitative_tab"), I18N.get("quantitative.md_run_btn"));
+			ret = String.join(", ", I18N.get("main.md_quantitative_tab"), I18N.get("common.create"));
 			break;
 		case F_Monitor_View:
 			ret = I18N.get("systemlog.monitor_tab");
@@ -168,16 +168,16 @@ public class ProgramRecord {
 			ret = String.join(", ", I18N.get("main.protocol_tab"), I18N.get("protocol.button.view"));
 			break;
 		case F_QuickRead_Run:
-			ret = String.join(", ", I18N.get("main.quick_read_tab"), I18N.get("quickread.run_btn"));
+			ret = String.join(", ", I18N.get("main.quick_read_tab"), I18N.get("common.create"));
 			break;
 		case F_QuickRead_SameAs:
 			ret = String.join(", ", I18N.get("main.quick_read_tab"), I18N.get("quickread.same_as_btn"));
 			break;
 		case F_RUO_Qualitative_Create:
-			ret = String.join(", ", I18N.get("main.ruo_qualitative_tab"), I18N.get("qualitative.ruo_run_btn"));
+			ret = String.join(", ", I18N.get("main.ruo_qualitative_tab"), I18N.get("common.create"));
 			break;
 		case F_RUO_Quantitative_Create:
-			ret = String.join(", ", I18N.get("main.ruo_quantitative_tab"), I18N.get("quantitative.ruo_run_btn"));
+			ret = String.join(", ", I18N.get("main.ruo_quantitative_tab"), I18N.get("common.create"));
 			break;
 		case F_Report_ApplyProtocol:
 			ret = String.join(", ", I18N.get("main.report_tab"), I18N.get("assays.apply_protocol_btn"));

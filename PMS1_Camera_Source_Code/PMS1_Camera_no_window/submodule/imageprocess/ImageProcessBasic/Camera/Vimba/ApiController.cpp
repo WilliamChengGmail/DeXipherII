@@ -853,8 +853,14 @@ VmbErrorType ApiController::setFeatureValue(std::string name, std::string value)
 						LOG_TRACE(m_class_name, "m_curr_img_height: %d \n", m_curr_img_height);
 					}
 				}
-			}else
+				else{
+					LOG_ERROR(m_class_name, "fail to set value! reason: %s", ErrorCodeToMessage(result).c_str());
+				}
+			}
+			else{
+				LOG_ERROR(m_class_name, "fail to set value %d in range %d ~ %d ", i_dec, value_min, value_max);
 				return VmbErrorBadParameter;
+			}
 		}
 		break;
 		case VmbFeatureDataFloat:
@@ -872,8 +878,14 @@ VmbErrorType ApiController::setFeatureValue(std::string name, std::string value)
 						LOG_TRACE(m_class_name, "set m_capture_time_out: %d \n", m_capture_time_out);
 					}
 				}
-			}else
+				else{
+					LOG_ERROR(m_class_name, "fail to set value! reason: %s", ErrorCodeToMessage(result).c_str());
+				}
+			}
+			else{
+				LOG_ERROR(m_class_name, "fail to set value %f in range %f ~ %f ", d_dec, value_min, value_max);
 				return VmbErrorBadParameter;
+			}
 		}
 		break;
 		case VmbFeatureDataEnum:

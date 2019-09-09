@@ -321,4 +321,12 @@ public class ProtocolAdapterModelImpl implements ProtocolModel{
 		}
 		return bExist;
 	}
+	/*
+	 Not Support 
+	 */
+	@Override
+	public void refreshStatus() {
+		// TODO Auto-generated method stub
+		
+	}
 }

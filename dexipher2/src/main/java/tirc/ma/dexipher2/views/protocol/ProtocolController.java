@@ -2,9 +2,8 @@ package tirc.ma.dexipher2.views.protocol;
 
 import java.io.File;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -15,19 +14,20 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
-import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -43,19 +43,16 @@ import tirc.ma.dexipher2.tools.AssayIO;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.views.ObjectPermissionController;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
+import tirc.ma.dexipher2.views.panel.PanelRecord;
 import tirc.ma.dexipher2.views.protocol.ProtocolDetailController.ProtocolSaveResult;
-import tirc.ma.dexipher2.views.wm.ChildWindow;
-import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
-import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
-import tirc.ma.dexipher_model.ELogType;
+import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.EProtocolStatus;
 import tirc.ma.dexipher_model.EProtocolType;
-import tirc.ma.dexipher_model.Panel;
 import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.ProtocolAbstract;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class ProtocolController extends WorkspaceController  {
 
@@ -76,7 +73,7 @@ public class ProtocolController extends WorkspaceController  {
 	private Button new_qualitative_button;
 
 	@FXML
-	private Button new_quantitative_pane;
+	private Button new_quantitative_button;
 
 	@FXML
 	private Button clone_button;
@@ -125,7 +122,7 @@ public class ProtocolController extends WorkspaceController  {
 	@FXML
 	private TableColumn<ProtocolItem, String> statusCol;
 	@FXML
-	private TableColumn<ProtocolItem, String> ctCol;
+	private TableColumn<ProtocolItem, LocalDateTime> ctCol;
 	@FXML
 	private TableColumn<ProtocolItem, String> ownerCol;
 	@FXML
@@ -147,15 +144,15 @@ public class ProtocolController extends WorkspaceController  {
 
 		protocolSelected(null);
 		
-		init_FilterPane();
+		//init_FilterPane();
 		init_ResultPane();
 		
 		setup_ui_privilege();
 
 		registerAction_protocolTable();
 		registerAction_filterBar();
-		registerAction_newQualitativeBtn();
-		registerAction_newQuantitativeBtn();
+		registerAction_newProtocolBtn(EProtocolType.QUALITATIVE, new_qualitative_button);
+		registerAction_newProtocolBtn(EProtocolType.QUANTITATIVE, new_quantitative_button);
 		registerAction_cloneBtn();
 		registerAction_deleteBtn();
 		registerAction_permissionBtn();
@@ -170,7 +167,7 @@ public class ProtocolController extends WorkspaceController  {
 
 	private void init_language() {
 		new_qualitative_button.textProperty().bind(I18N.createStringBinding("protocol.button.new_qualitative"));
-		new_quantitative_pane.textProperty().bind(I18N.createStringBinding("protocol.button.new_quantitative"));
+		new_quantitative_button.textProperty().bind(I18N.createStringBinding("protocol.button.new_quantitative"));
 		clone_button.textProperty().bind(I18N.createStringBinding("protocol.button.clone"));
 		modify_button.textProperty().bind(I18N.createStringBinding("protocol.button.modify"));
 		delete_button.textProperty().bind(I18N.createStringBinding("protocol.button.delete"));
@@ -242,7 +239,7 @@ public class ProtocolController extends WorkspaceController  {
     		buttonPane.getChildren().remove(this.new_qualitative_button);
     	}
     	if(!server.isLoginUserPrivilegeEnabled(EPrivilege.F_Protocol_NewQuantitative)) {
-    		buttonPane.getChildren().remove(this.new_quantitative_pane);
+    		buttonPane.getChildren().remove(this.new_quantitative_button);
     	}
     	if(!server.isLoginUserPrivilegeEnabled(EPrivilege.F_Protocol_Permission)) {
     		buttonPane.getChildren().remove(this.permission_button);
@@ -311,44 +308,34 @@ public class ProtocolController extends WorkspaceController  {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 
 		JavaFxObservable.actionEventsOf(btn)
-		.map(ae->protocolTable.getSelectionModel().selectedItemProperty().get())
-		.filter(item->(null!=item))
+		.map(ae->Optional.ofNullable(protocolTable.getSelectionModel().selectedItemProperty()))
+		.filter(optional->optional.isPresent())
+		.map(optional->optional.get().get())
 		.observeOn(Schedulers.io())
-		.map(this::getProtocolAndRefPanel)
+		.map(item->ProtocolEditorFactory.getProtocolExtData(item, server))
 		.observeOn(JavaFxScheduler.platform())
-		.subscribe(params->{
-			Protocol protocol = (Protocol)params[0];
-			Panel refPanel = (Panel)params[1];
-			String owner = (String)params[2];
+		.subscribe(data->{
+			Protocol protocol = data.getProtocol();
 
-			ProtocolDetailController controller = ProtocolDetailController.create();
-			controller.loadProtocol(protocol.getProtocolType(), owner, protocol, refPanel, editable);
-			registerAction_protocolDetailWindow(controller);
-
-			StringBinding sb;
-			if (editable) {
-				sb = I18N.createStringBinding("protocol_detail.title.modify", protocol.getProtocolName());
-			} else {
-				sb = I18N.createStringBinding("protocol_detail.title.view", protocol.getProtocolName());
-			}
-			showChildWindow(sb, controller);
-
+			ProtocolEditorFactory.show(
+					this, 
+					protocol.getProtocolType(), 
+					data, 
+					editable,
+					(event, result)->protocolEditor_onSaved((ProtocolSaveResult)result)
+					);
+			
 		});
 	}
 	
-	private Disposable detailSaveDisp = null;
-	private void registerAction_protocolDetailWindow(ProtocolDetailController controller) {
-		
+	private void protocolEditor_onSaved(ProtocolSaveResult data) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
-		
-		if (null != detailSaveDisp && !detailSaveDisp.isDisposed()) detailSaveDisp.dispose();
-		
-		detailSaveDisp = controller.getSaveSubject()
+
+		Observable.just(data)
 		.observeOn(Schedulers.io())		
 		.map(result->{
 			Object[] newResult = new Object[2];
 			ProtocolAbstract abstractProtocol = server.findAbstractProtocolByID(result.protocolId);
-			//System.out.println("what is new protocol id:"+result.protocolId);
 			newResult[0] = result;
 			newResult[1] = abstractProtocol;
 			return newResult;
@@ -357,11 +344,7 @@ public class ProtocolController extends WorkspaceController  {
 		.observeOn(JavaFxScheduler.platform())		
 		.doOnNext(result->{
 			ProtocolSaveResult saveResult = (ProtocolSaveResult) result[0];
-			ProtocolAbstract abstractProtocol = (ProtocolAbstract) result[1]; 
-
-				
-			//System.out.println("save result:"+saveResult.isNew);
-			
+			ProtocolAbstract abstractProtocol = (ProtocolAbstract) result[1]; 				
 			ProtocolItem item = new ProtocolItem(abstractProtocol);
 			if (saveResult.isNew) {
 				protocolItemList.add(item);
@@ -373,8 +356,9 @@ public class ProtocolController extends WorkspaceController  {
 			protocolTable.scrollTo(item);			
 		})
 		.subscribe();
+		
 	}
-
+	
 	private void registerAction_cloneBtn() {
 		JavaFxObservable.actionEventsOf(clone_button)
 		.map(ae->protocolTable.getSelectionModel().selectedItemProperty().get())
@@ -384,7 +368,7 @@ public class ProtocolController extends WorkspaceController  {
 		.map(this::cloneProtocol)
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(newAbstract->{
-			System.out.println(newAbstract);
+			//System.out.println(newAbstract);
 			ProtocolItem item = new ProtocolItem(newAbstract);
 			protocolItemList.add(item);
 			protocolTable.getSelectionModel().select(item);
@@ -450,7 +434,7 @@ public class ProtocolController extends WorkspaceController  {
 				
 			registerAction_permissionWindow(controller);
 				
-			showChildWindow(sb, controller);
+			showChildWindowEx(sb, controller);
 		});
 	}
 	
@@ -465,87 +449,26 @@ public class ProtocolController extends WorkspaceController  {
     	});
 		
 	}
-
-    
-	private void showChildWindow(StringBinding binding, IChildWindowContent content) {
-		ChildWindow childWindow = new ChildWindow(this);
-		childWindow.getTitleLabel().textProperty().bind(binding);
-		childWindow.setContent(content);
-		childWindow.setMarginRule(MarginRule.TOP, 10);
-		childWindow.setMarginRule(MarginRule.BOTTOM, 10);
-		childWindow.setMarginRule(MarginRule.LEFT_PERCENT, 0.1);
-		childWindow.setMarginRule(MarginRule.RIGHT_PERCENT, 0.1);
-		this.addChildWindow(childWindow);
-		
-	}
 	
-	private void registerAction_newQualitativeBtn() {
+	private void registerAction_newProtocolBtn(EProtocolType type, Button btn) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 
-		JavaFxObservable.actionEventsOf(new_qualitative_button)
+		JavaFxObservable.actionEventsOf(btn)
 		.observeOn(Schedulers.io())
-		.map(ae->getProtocolAndRefPanel(null))
+		.map(ae->ProtocolEditorFactory.getProtocolExtData(null, server))
 		.observeOn(JavaFxScheduler.platform())
-		.subscribe(params->{
-			Protocol protocol = (Protocol)params[0];
-			Panel refPanel = (Panel)params[1];
-			String owner = (String)params[2];
-
-			ProtocolDetailController controller = ProtocolDetailController.create();
-			controller.loadProtocol(EProtocolType.QUALITATIVE, owner, protocol, refPanel, true);
-			registerAction_protocolDetailWindow(controller);
-
-			StringBinding sb = I18N.createStringBinding("protocol_detail.title.new_qualitative");
-			showChildWindow(sb, controller);
-
+		.subscribe(data->{
+			
+			ProtocolEditorFactory.show(
+					this, 
+					type, 
+					data, 
+					true, 
+					(event,result)->protocolEditor_onSaved((ProtocolSaveResult)result)
+					);
+			
 		});
 	}
-
-	private void registerAction_newQuantitativeBtn() {
-		JavaFxObservable.actionEventsOf(new_quantitative_pane)
-		.observeOn(Schedulers.io())
-		.map(ae->getProtocolAndRefPanel(null))
-		.observeOn(JavaFxScheduler.platform())
-		.subscribe(params->{
-			Protocol protocol = (Protocol)params[0];
-			Panel refPanel = (Panel)params[1];
-			String owner = (String)params[2];
-
-			ProtocolDetailController controller = ProtocolDetailController.create();
-			controller.loadProtocol(EProtocolType.QUANTITATIVE, owner, protocol, refPanel, true);
-			registerAction_protocolDetailWindow(controller);
-				
-			StringBinding sb = I18N.createStringBinding("protocol_detail.title.new_quantitative");
-			showChildWindow(sb, controller);
-
-		});
-	}
-
-	private Object[] getProtocolAndRefPanel(ProtocolItem item) {
-		ServerManager server = UICoordinator.getInstance().getServerManager();
-		Object ret[] = new Object[3];
-		Protocol protocol = null;
-		Panel refPanel = null;
-		String owner = server.getLoginUser().getAccount();
-
-		if (null != item ) {
-			String protocolId = item.getProtocol().getId();
-			if (null != protocolId && !protocolId.isEmpty()) {
-				protocol = server.findProtocolByID(protocolId);
-				String panelId = protocol.getPanelId();
-				if (null != panelId && !panelId.isEmpty()) {
-					refPanel = server.findPanelByID(panelId);
-				}
-				owner = item.getProtocol().getOwner();
-			}
-		}
-		ret[0] = protocol;
-		ret[1] = refPanel;
-		ret[2] = owner;
-
-		return ret;
-	}
-	
 	private ProtocolAbstract cloneProtocol(String pid) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
 
@@ -615,7 +538,22 @@ public class ProtocolController extends WorkspaceController  {
 		statusCol.setCellValueFactory(v->new SimpleStringProperty(transferStatusName(v.getValue().getProtocol().getStatus().name())));
 
 		ctCol.textProperty().bind(I18N.createStringBinding("protocol.table.col_create_time"));
-		ctCol.setCellValueFactory(v->new SimpleStringProperty(v.getValue().getProtocol().getCreatedTS()));
+		ctCol.setCellValueFactory(v->v.getValue().createdTimeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+		ctCol.setCellFactory(tc-> new TableCell<ProtocolItem, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
 
 		ownerCol.textProperty().bind(I18N.createStringBinding("protocol.table.col_owner"));
 		ownerCol.setCellValueFactory(v->new SimpleStringProperty(v.getValue().getProtocol().getOwner()));
@@ -750,9 +688,11 @@ public class ProtocolController extends WorkspaceController  {
 	public class ProtocolItem {
 		private BooleanProperty selected = new SimpleBooleanProperty();
 		private ProtocolAbstract protocol;
+		private ObjectProperty<LocalDateTime> createdTime = new SimpleObjectProperty<LocalDateTime>();
 
 		public ProtocolItem(ProtocolAbstract protocol) {
 			this.protocol = protocol;
+			createdTime.set(ObjectConverter.convert(protocol.getCreatedTS(), LocalDateTime.class));
 		}
 		public BooleanProperty selectedProperty() {
 			return selected;
@@ -760,6 +700,10 @@ public class ProtocolController extends WorkspaceController  {
 		public ProtocolAbstract getProtocol() {
 			return protocol;
 		}
+		public ObjectProperty<LocalDateTime> createdTimeProperty() {
+			return createdTime;
+		}
+		
 	}
 
 

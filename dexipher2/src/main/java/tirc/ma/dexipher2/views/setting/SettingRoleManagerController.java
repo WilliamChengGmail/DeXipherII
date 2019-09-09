@@ -1,6 +1,7 @@
 package tirc.ma.dexipher2.views.setting;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -22,6 +23,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.CheckBoxTableCell;
@@ -31,15 +33,16 @@ import javafx.scene.layout.VBox;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
-import tirc.ma.dexipher2.views.setting.SettingRoleManagerEditController.WorkMode;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher2.views.wm.ChildWindow.MarginRule;
+import tirc.ma.dexipher_config.DeXipherSettings;
+import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.FunctionPrivilege;
 import tirc.ma.dexipher_model.Role;
+import tirc.tool.rdbasst.ObjectConverter;
 
 public class SettingRoleManagerController extends WorkspaceController {
 
@@ -88,7 +91,7 @@ public class SettingRoleManagerController extends WorkspaceController {
     private TableColumn<RoleRecord, String> tc_roledesc;
 
     @FXML
-    private TableColumn<RoleRecord, String> tc_roletime;
+    private TableColumn<RoleRecord, LocalDateTime> tc_roletime;
 
     @FXML
     private TableView<ProgramRecord> tb_program;
@@ -238,8 +241,22 @@ public class SettingRoleManagerController extends WorkspaceController {
     	//
     	tc_rolename.setCellValueFactory(cellData -> cellData.getValue().RoleNameProperty());
     	tc_roledesc.setCellValueFactory(cellData -> cellData.getValue().DescriptionProperty());
-    	tc_roletime.setCellValueFactory(cellData -> cellData.getValue().CreateTimeProperty());
-
+    	tc_roletime.setCellValueFactory(cellData -> cellData.getValue().createdTimeProperty());
+		//#551 - 所有時區統一美式顯示:”月/日/年,時間
+    	tc_roletime.setCellFactory(tc-> new TableCell<RoleRecord, LocalDateTime>(){
+    		@Override
+			protected void updateItem(LocalDateTime dateTime, boolean empty) {
+				super.updateItem(dateTime, empty);
+				if (dateTime == null || empty) {
+					setText(null);
+					setGraphic(null);
+				} else {
+					//#551 - 所有時區統一美式顯示:”月/日/年,時間
+					DateTimeFormatter formatter = DeXipherSettings.getInstance().getDateTimeFormatter();
+					setText(dateTime.format(formatter));
+				}
+			}  	
+    	});
     	//
     	//refreshInfoList(); //delay to load
     	//ProgramListInit(RoleInfoList.get(0).getRoleName());
@@ -358,7 +375,7 @@ public class SettingRoleManagerController extends WorkspaceController {
     			controller.setModifyRecord(data);
     		}
     		
-    		StringBinding sb = Bindings.createStringBinding(()->"Role Edit"); //TODO: I18N
+    		StringBinding sb = Bindings.createStringBinding(()->"Role Edit"); 
 			showChildWindow(sb, controller);
 			
     	} catch (Exception e) {
@@ -383,7 +400,7 @@ public class SettingRoleManagerController extends WorkspaceController {
     	record.setRoleName(role.getName());
     	record.setID(role.getID());
     	record.setDescription(role.getDesc());
-    	record.setCreateTime(role.getCreateTS());
+    	record.setCreatedTime(ObjectConverter.convert(role.getCreateTS(),LocalDateTime.class));
 
     	RoleInfoList.add(record);
     }
@@ -467,14 +484,16 @@ public class SettingRoleManagerController extends WorkspaceController {
     	
     	//record.setProgramName(item.getMainMenu().name().replace("M_", ""));
     	//record.setFunctionName(item.getFunction().name().replace("F_", ""));
+
     	//#393: 多國語言修正
+    	//#554 - System中Role Manager表單中”Same As”選項拿掉
+    	if (EPrivilege.F_QuickRead_SameAs == item.getFunction()) return;
+    	
     	record.setMainPrivilege(item.getMainMenu());
     	record.setSubPrivilege(item.getFunction());
     	record.setDescription("");
     	record.setValue(item.isEnabled());
-    	
-
-    	
+ 	
     	ProgramInfoList.add(record);
     }
 
@@ -573,7 +592,7 @@ public class SettingRoleManagerController extends WorkspaceController {
     		tb_role.getSelectionModel().getSelectedItem().setID(role.getID());
         	tb_role.getSelectionModel().getSelectedItem().setRoleName(role.getName());
         	tb_role.getSelectionModel().getSelectedItem().setDescription(role.getDesc());
-        	tb_role.getSelectionModel().getSelectedItem().setCreateTime(role.getCreateTS());
+        	tb_role.getSelectionModel().getSelectedItem().setCreatedTime(ObjectConverter.convert(role.getCreateTS(), LocalDateTime.class));
     	});
     }
 

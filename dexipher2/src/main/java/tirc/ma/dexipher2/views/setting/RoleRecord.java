@@ -14,14 +14,14 @@ public class RoleRecord {
 	private BooleanProperty Selected;
 	private StringProperty RoleName;
 	private StringProperty Description;
-	private StringProperty CreateTime;
+	private ObjectProperty<LocalDateTime> createdTime;
 	private String ID;
 	
 	public RoleRecord() {
 		Selected = new SimpleBooleanProperty(false);
 		RoleName = new SimpleStringProperty("");
 		Description = new SimpleStringProperty("");
-		CreateTime = new SimpleStringProperty("");
+		createdTime = new SimpleObjectProperty<>();
 		
 		ID = new String();
 	}
@@ -60,14 +60,14 @@ public class RoleRecord {
 	}
 	
 	// CreateTime
-	public String getCreateTime() {
-		return CreateTime.get();
+	public LocalDateTime getCreatedTime() {
+		return createdTime.get();
 	}
-	public void setCreateTime(String localDateTime) {
-		CreateTime.set(localDateTime);
+	public void setCreatedTime(LocalDateTime localDateTime) {
+		createdTime.set(localDateTime);
 	}
-	public StringProperty CreateTimeProperty() {
-		return CreateTime;
+	public ObjectProperty<LocalDateTime> createdTimeProperty() {
+		return createdTime;
 	}
 	
 	// 

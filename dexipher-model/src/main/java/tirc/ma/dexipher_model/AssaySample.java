@@ -70,6 +70,10 @@ public class AssaySample extends ValueObject {
 		this.patientName = patientName;
 	}
 	public String getPatientDOB() {
+		if (null!=patientDOB) {
+			int pos = patientDOB.indexOf(" ");
+			if (pos>0) patientDOB = patientDOB.substring(0, pos);
+		}
 		return patientDOB;
 	}
 	public void setPatientDOB(String patientDOB) {

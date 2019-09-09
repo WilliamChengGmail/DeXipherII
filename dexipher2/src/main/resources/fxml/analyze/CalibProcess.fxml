@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.jfoenix.controls.JFXButton?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane fx:id="rootPane" style="-fx-background-color: white;" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.analyze.CalibProcessController">
+   <children>
+      <VBox fx:id="infoPane" maxHeight="1.7976931348623157E308" prefHeight="542.0" prefWidth="314.0" spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <children>
+            <GridPane>
+               <columnConstraints>
+                  <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" prefWidth="100.0" />
+                  <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints vgrow="NEVER" />
+               </rowConstraints>
+               <children>
+                  <JFXButton fx:id="backBtn" alignment="CENTER" minHeight="40.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Back" />
+                  <JFXButton fx:id="calibBtn" alignment="CENTER" minHeight="40.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Calibrate" GridPane.columnIndex="1" />
+                  <JFXButton fx:id="stopBtn" alignment="CENTER" minHeight="40.0" minWidth="80.0" mnemonicParsing="false" styleClass="basic-button" text="Stop" visible="false" GridPane.columnIndex="1" />
+               </children>
+            </GridPane>
+            <GridPane VBox.vgrow="SOMETIMES">
+              <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints minHeight="40.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="40.0" vgrow="SOMETIMES" />
+              </rowConstraints>
+               <children>
+                  <Label fx:id="a1CalibStatusLabel" text="A1 Calibration Status: " wrapText="true" />
+                  <Label fx:id="a1CalibStatusValue" text="-" GridPane.columnIndex="1" />
+                  <Label fx:id="fluorCalibStatusLabel" text="Fluorescence Calibration Status: " wrapText="true" GridPane.rowIndex="1" />
+                  <Label fx:id="fluorCalibStatusValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+               </children>
+            </GridPane>
+            <ScrollPane fx:id="detailScrollPane" fitToWidth="true" style="-fx-background-color: transparent;" VBox.vgrow="SOMETIMES">
+               <content>
+                  <VBox fx:id="detailPane" spacing="5.0">
+                     <children>
+                        <TitledPane fx:id="a1CalibTitledPane" animated="false" text="A1 Calibration">
+                           <content>
+                              <VBox spacing="5.0">
+                                 <children>
+                                    <Label fx:id="a1CurValueLabel" text="Current Values">
+                                       <VBox.margin>
+                                          <Insets top="5.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="System Bold" size="12.0" />
+                                       </font>
+                                    </Label>
+                                    <Separator prefWidth="200.0" />
+                                    <GridPane>
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <children>
+                                          <Label fx:id="a1CurXLabel" text="A1 X:" />
+                                          <Label fx:id="a1CurXValue" text="-" GridPane.columnIndex="1" />
+                                          <Label fx:id="a1CurYLabel" text="A1 Y:" GridPane.rowIndex="1" />
+                                          <Label fx:id="a1CurYValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                          <Label fx:id="a1CurZLabel" text="A1 Z:" GridPane.rowIndex="2" />
+                                          <Label fx:id="a1CurZValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </GridPane>
+                                    <Label fx:id="a1CalibCriteriaLabel" text="Calibration Criterion">
+                                       <VBox.margin>
+                                          <Insets top="5.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="System Bold" size="12.0" />
+                                       </font>
+                                    </Label>
+                                    <Separator prefWidth="200.0" />
+                                    <GridPane>
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <children>
+                                          <Label fx:id="a1CalibCriteriaXLabel" text="X Criterion:" />
+                                          <Label fx:id="a1CalibCriteriaYLabel" text="Y Criterion:" GridPane.rowIndex="1" />
+                                          <Label fx:id="a1CalibCriteiaXValue" text="-" GridPane.columnIndex="1" />
+                                          <Label fx:id="a1CalibCriteiaYValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </GridPane>
+                                    <Label fx:id="a1CalibResult" text="Calibration Result">
+                                       <VBox.margin>
+                                          <Insets top="5.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="System Bold" size="12.0" />
+                                       </font>
+                                    </Label>
+                                    <Separator prefWidth="200.0" />
+                                    <GridPane>
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <children>
+                                          <Label fx:id="a1CalibResultXOffsetLabel" text="X Offset:" />
+                                          <Label fx:id="a1CalibResultYOffsetLabel" text="Y Offset:" GridPane.rowIndex="1" />
+                                          <Label fx:id="a1CalibResultXLabel" text="New A1 X:" GridPane.rowIndex="2" />
+                                          <Label fx:id="a1CalibResultYOffsetValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                          <Label fx:id="a1CalibResultXOffsetValue" text="-" GridPane.columnIndex="1" />
+                                          <Label fx:id="a1CalibResultXValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                          <Label fx:id="a1CalibResultYLabel" text="New A1 Y:" GridPane.rowIndex="3" />
+                                          <Label fx:id="a1CalibResultYValue" text="-" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </GridPane>
+                                 </children>
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                        <TitledPane fx:id="fluorCalibTitledPane" animated="false" text="Fluorescence Calibration">
+                           <content>
+                              <VBox spacing="5.0">
+                                 <children>
+                                    <Label fx:id="fluorCurValueLabel" text="Current  Values">
+                                       <font>
+                                          <Font name="System Bold" size="12.0" />
+                                       </font>
+                                    </Label>
+                                    <Separator prefWidth="200.0" />
+                                    <GridPane>
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <children>
+                                          <Label fx:id="fluorCurSlopeLabel" text="Slope:" />
+                                          <Label fx:id="fluorCurSlopeValue" text="--" GridPane.columnIndex="1" />
+                                          <Label fx:id="fluorCurInterceptLabel" text="Intercept:" GridPane.rowIndex="1" />
+                                          <Label fx:id="fluorCurInterceptValue" text="--" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                          <Label fx:id="fluorCurDateLabel" text="Date:" GridPane.rowIndex="2" />
+                                          <Label fx:id="fluorCurDateValue" text="--" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </GridPane>
+                                    <Label fx:id="fluorCalibKitInfoLabel" text="Calibration Kit Information">
+                                       <VBox.margin>
+                                          <Insets top="5.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="System Bold" size="12.0" />
+                                       </font>
+                                    </Label>
+                                    <Separator prefWidth="200.0" />
+                                    <GridPane>
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <children>
+                                          <Label fx:id="fluorCalibKitLotNoLabel" text="Lot No.:" />
+                                          <Label fx:id="fluorCalibKitLotNoValue" text="--" GridPane.columnIndex="1" />
+                                          <Label fx:id="fluorCalibKitExpiredLabel" text="Expired Date:" GridPane.rowIndex="1" />
+                                          <Label fx:id="fluorCalibKitExpiredValue" text="--" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </GridPane>
+                                    <Label fx:id="fluorCalibResultLabel" text="Calibration Result">
+                                       <VBox.margin>
+                                          <Insets top="5.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="System Bold" size="12.0" />
+                                       </font>
+                                    </Label>
+                                    <Separator prefWidth="200.0" />
+                                    <GridPane>
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <children>
+                                          <Label fx:id="fluorCalibResultNewSlopeLabel" text="New Slope:" />
+                                          <Label fx:id="fluorCalibResultNewSlopeValue" text="--" GridPane.columnIndex="1" />
+                                          <Label fx:id="fluorCalibResultNewInterceptLabel" text="New Intercept:" GridPane.rowIndex="1" />
+                                          <Label fx:id="fluorCalibResultNewInterceptValue" text="--" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </GridPane>
+                                    <Separator prefWidth="200.0" />
+                                    <TableView fx:id="fluorCalibResultTable">
+                                       <VBox.margin>
+                                          <Insets left="5.0" />
+                                       </VBox.margin>
+                                    </TableView>
+                                 </children>
+                              </VBox>
+                           </content>
+                        </TitledPane>
+                     </children>
+                  </VBox>
+               </content>
+            </ScrollPane>
+         </children>
+         <padding>
+            <Insets top="10.0" />
+         </padding>
+      </VBox>
+   </children>
+</AnchorPane>

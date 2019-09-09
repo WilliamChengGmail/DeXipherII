@@ -1,11 +1,15 @@
 package tirc.ma.dexipher2.views.info;
 
+import java.time.LocalDateTime;
+
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
 public class LogInfo {
 
-	private StringProperty 	Time;
+	private ObjectProperty<LocalDateTime> time;
 	private StringProperty 	ID;
 	private StringProperty 	ReaderSN;
 	private StringProperty 	SoftwareSN;
@@ -18,7 +22,7 @@ public class LogInfo {
 
 	public LogInfo() {
 		
-		Time = new SimpleStringProperty("");
+		time = new SimpleObjectProperty<>();
 		ID = new SimpleStringProperty();
 		ReaderSN = new SimpleStringProperty("");
 		SoftwareSN = new SimpleStringProperty("");
@@ -31,14 +35,8 @@ public class LogInfo {
 
 	}
 	
-	public String getTime() {
-		return Time.get();
-	}
-	public void setTime(String time) {
-		Time.set(time);
-	}
-	public StringProperty TimeProperty() {
-		return Time;
+	public ObjectProperty<LocalDateTime> timeProperty() {
+		return time;
 	}
 	
 	public String getID() {

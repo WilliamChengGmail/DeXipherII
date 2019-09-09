@@ -1,0 +1,30 @@
+package tirc.ma.dexipher_qrcode;
+
+public class QREncConst {
+	
+	public static int ERROR_CODE_UNKNOWN = -1;
+	public static int ERROR_CODE_DATA_FORMAT  = -2;
+	public static int ERROR_CODE_INDEX_OUT_OF_RANGE = -3;
+	public static int ERROR_CODE_CHECKSUM = -4;
+
+	
+    public static int NAME_FIELD_SIZE = 40;    
+    public static int TOTAL_COUNT_FIELD_SIZE = 2;    
+    public static int INDEX_FIELD_SIZE = 2;    
+	public static int HEADER_SECTION_SIZE = (NAME_FIELD_SIZE+TOTAL_COUNT_FIELD_SIZE+INDEX_FIELD_SIZE);
+    
+	public static int NAME_FIELD_OFFSET = 0;
+	public static int TOTAL_COUNT_FIELD_OFFSET = NAME_FIELD_OFFSET+NAME_FIELD_SIZE;
+	public static int INDEX_FIELD_OFFSET = TOTAL_COUNT_FIELD_OFFSET+TOTAL_COUNT_FIELD_SIZE;
+
+	public static int DATA_CHECKSUM_FIELD_SIZE = 3;
+	public static int BLOCK_CHECKSUM_FIELD_SIZE = 3;
+	public static int CHECKSUM_SECTION_SIZE = BLOCK_CHECKSUM_FIELD_SIZE+DATA_CHECKSUM_FIELD_SIZE;
+	
+	public static int DATA_CHECKSUM_FIELD_OFFSET = 0;
+	public static int BLOCK_CHECKSUM_FIELD_OFFSET = DATA_CHECKSUM_FIELD_OFFSET+DATA_CHECKSUM_FIELD_SIZE;;
+
+	public static int CHECKSUM_SECTION_OFFSET = 0;
+	public static int HEADER_SECTION_OFFSET = CHECKSUM_SECTION_OFFSET+CHECKSUM_SECTION_SIZE;
+	public static int PAYLOAD_SECTION_OFFSET = HEADER_SECTION_OFFSET+HEADER_SECTION_SIZE;
+}

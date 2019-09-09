@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import javafx.fxml.FXML;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 
 public class AnalyzeWorkspaceController extends WorkspaceController {
@@ -17,22 +18,17 @@ public class AnalyzeWorkspaceController extends WorkspaceController {
     private StackPane rootPane;
 	
 	private AssayAnalyzerController assayController;
-	private CalibAnalyzerController calibController;
-	
-//	private CalibFluorescenceController calibController;
-//	private CalibA1HomeController a1CalibController;
+	private CalibProcessController calibController;
 	
 	private Pane assayPane;
 	private Pane calibPane;
-	
-//	private Pane calibPane;
-//	private Pane a1CalibPane;
-	
+		
 	@FXML
 	private void initialize() {
 		logger.debug("AnalyzeWorkspaceController initialize");
 	}
 	
+	/*
 	private void setPaneVisible(Pane targetPane) {
 		Pane pane = assayPane;
 		if (null!=pane) {
@@ -45,6 +41,7 @@ public class AnalyzeWorkspaceController extends WorkspaceController {
 			else pane.setVisible(false);
 		}
 	}
+	*/
 	
 	@Override
 	public void onCreated() {
@@ -53,14 +50,10 @@ public class AnalyzeWorkspaceController extends WorkspaceController {
 		assayController = AssayAnalyzerController.create();
 		assayController.setWorkspace(this);
 		assayPane = assayController.getRootPane();
-		
-		calibController = CalibAnalyzerController.create();
-		calibPane = calibController.getRootPane();
-				
+						
 		rootPane.getChildren().add(assayPane);
-		rootPane.getChildren().add(calibPane);
 				
-		setPaneVisible(assayPane);
+		//setPaneVisible(assayPane);
 	}	
 	
 	@Override
@@ -75,32 +68,45 @@ public class AnalyzeWorkspaceController extends WorkspaceController {
 			case PREPARE_CALIB:
 				prepareCalib();
 				break;
-			case PREPARE_A1_HOME:
-				prepareCalibA1Home();
-				break;
 			default:
 				break;			
 			}
 		}		
 	}
 	
-	private void prepareCalibA1Home() {		
-		setPaneVisible(calibPane);
-		calibController.prepareCalibA1();
+	@Override
+	public void onSelected() {
+		super.onSelected();
+		if (assayPane.isVisible()) {
+			assayController.onSelected();
+		}
 	}
 
-	private void prepareCalib() {		
-		setPaneVisible(calibPane);
-		calibController.reset();
+	private void removeCalibPane() {
+		if (null != calibPane) {
+			rootPane.getChildren().remove(calibPane);
+			calibPane = null; 
+		}		
+	}
+	
+	private void prepareCalib() {
+		removeCalibPane();
+		
+		calibController = UICoordinator.createFXController(CalibProcessController.FXML_PATH);
+		calibPane = calibController.getRootPane();
+		rootPane.getChildren().add(calibPane);
+				
+		calibController.prepare();
 	}
 
 	private void prepareAssayData(AnalyzeViewData data) {
-		setPaneVisible(assayPane);
+		removeCalibPane();
+		
 		assayController.setupScanData(
 				data.getAssay(), 
 				data.getPlateSelectedItems(),
 				data.isWritable());
-		
+		assayController.onSelected();		
 	}
 	
 }

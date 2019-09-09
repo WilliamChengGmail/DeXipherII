@@ -23,6 +23,13 @@
 	</properties>
 
 	<dependencies>
+	
+		<!--  Added HikariCP --> 
+		<dependency>
+  			<groupId>com.zaxxer</groupId>
+  			<artifactId>HikariCP</artifactId>
+		</dependency>
+		
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
@@ -37,9 +44,10 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-		<groupId>org.springframework.boot</groupId>
+			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-jdbc</artifactId>
 		</dependency>
+				
 <!--===================================================================-->
 	<dependency>
 		<groupId>tirc.authority</groupId>

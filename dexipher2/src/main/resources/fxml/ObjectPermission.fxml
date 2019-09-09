@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
 
-<AnchorPane fx:id="ahpane_root" prefHeight="500.0" prefWidth="700.0" xmlns="http://javafx.com/javafx/8.0.111" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.ObjectPermissionController">
+<AnchorPane fx:id="ahpane_root" prefHeight="500.0" prefWidth="700.0" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.ObjectPermissionController">
    <children>
       <GridPane fx:id="gd_root" layoutX="149.0" layoutY="50.0" prefHeight="278.0" prefWidth="540.0" vgap="30.0" AnchorPane.leftAnchor="80.0" AnchorPane.rightAnchor="80.0" AnchorPane.topAnchor="50.0">
         <columnConstraints>
@@ -41,6 +41,7 @@
                   <ComboBox fx:id="cb_owner" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                   <ComboBox fx:id="cb_permission" prefWidth="150.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                   <Label fx:id="lb_membername" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                  <Label fx:id="lb_members_text" text="Members in Sharing Group :" GridPane.rowIndex="3" />
                </children>
             </GridPane>
             <GridPane hgap="10.0" GridPane.rowIndex="1">
