@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,10 +12,11 @@ import com.jfoenix.controls.JFXPopup;
 import com.jfoenix.controls.JFXPopup.PopupHPosition;
 import com.jfoenix.controls.JFXPopup.PopupVPosition;
 
-import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -37,7 +37,6 @@ import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
-import tirc.ma.dexipher2.views.wm.IEventListener;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.Role;
 import tirc.ma.dexipher_model.User;
@@ -73,7 +72,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     private ToggleGroup tg_status;
     
     private String fakePW = new String("********");
-
 
     @FXML
     private GridPane gd_root;
@@ -175,6 +173,9 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     private List<String> selectedGroups = new ArrayList<>();
     private JFXPopup groupPopup = new JFXPopup();
     
+    //#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
+    private IntegerProperty dirtyProp = new SimpleIntegerProperty(0);
+    private boolean accountConflicted = false;
 
     @FXML
    	private void initialize() {
@@ -188,15 +189,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	UI_RBGroup_init();
     	UI_TextLanguage_init();
     	
-    	//
-    	registSaveBtn();
-    	registCancelBtn();
-    	registPermissionGroupEvent();
-
-    	registComboBoxRole();
-    	registAccountTF();
-    	registNameTF();
-    	registerAction_passwordText();
 
     	//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
     	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
@@ -204,32 +196,87 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	allGroups = server.findUsedDataGroups();
     	allGroups.remove(ServerManager.CONST_ALL_DATA_GROUP);
     	groupComBox.getItems().addAll(allGroups);
-    	selectGroupBtn.setDisable(true);
-    	registerAction_groupComBox();
-    	registerAction_selectGroupBtn();
-    	registerAction_groupSelector();
+    	
     	tg_permission.selectToggle(rb_grant);
     	
-    	
-    	// limit length for text field
-    	UICoordinator.getInstance().registTextFeildWordLimit(tf_name, UICoordinator.getInstance().normalTextFeildWordLimitSize);
-    	UICoordinator.getInstance().registTextFeildWordLimit(tf_account, UICoordinator.getInstance().normalTextFeildWordLimitSize);
     }
     
+    private void registerActions() {
+    	
+    	registAccountTF();
+    	registNameTF();
+    	registerAction_passwordText();
+
+    	registerAction_roleComboBox();
+    	registerAction_defaultGroupEditor();
+    	registerAction_langComboBox();
+
+    	registerAction_permissionGroup();
+
+    	registerAction_selectGroupBtn();
+    	registerAction_groupSelector();
+    	
+    	registerAction_statusGroup();
+    	
+    	registSaveBtn();
+    	registCancelBtn();
+    	
+    	// limit length for text field
+    	UICoordinator.getInstance().registTextFeildWordLimit(tf_name, UICoordinator.normalTextFeildWordLimitSize);
+    	UICoordinator.getInstance().registTextFeildWordLimit(tf_account, UICoordinator.normalTextFeildWordLimitSize);
+    	UICoordinator.getInstance().registTextFeildWordLimit(groupComBox.getEditor(), UICoordinator.normalTextFeildWordLimitSize);
+        
+    }
+    
+    private void setDirty(boolean b) {
+    	if (b) {
+    		dirtyProp.set(dirtyProp.get()+1);
+    	} else {
+    		dirtyProp.set(0);
+    	}
+    }
+    
+	private void registerAction_langComboBox() {
+		JavaFxObservable.valuesOf(this.cb_lang.getSelectionModel().selectedIndexProperty())		
+		.subscribe(v->{
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+			setDirty(true);
+		});		
+	}
+	
+	private void registerAction_statusGroup() {
+    	JavaFxObservable.valuesOf(this.tg_status.selectedToggleProperty())
+    	.subscribe(v->{
+    	    //#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true);		
+    	});	
+	}
+
+
 	private void registerAction_passwordText() {
     	JavaFxObservable.valuesOf(tf_pw.textProperty())
-    	.doOnNext(s -> InputHelper.showInputCheckErrorStyle(tf_pw,s.isEmpty()))
+    	.doOnNext(s -> {
+    		InputHelper.showInputCheckErrorStyle(tf_pw,s.isEmpty());
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true); 
+    	})
 		.subscribe();
 		
 	}
 
-	private void registerAction_groupComBox() {
-    	UICoordinator.getInstance().registTextFeildWordLimit(groupComBox.getEditor(), UICoordinator.getInstance().normalTextFeildWordLimitSize);
+	private void registerAction_defaultGroupEditor() {
+	
     	JavaFxObservable.valuesOf(groupComBox.getEditor().textProperty())    	
     	.map(s->s.toUpperCase().replaceAll("[^a-zA-Z0-9_]", ""))
     	.subscribe(s->{
     		groupComBox.getEditor().setText(s);
     		InputHelper.showInputCheckErrorStyle(groupComBox.getEditor(), s.isEmpty());
+    	});
+    	
+    	JavaFxObservable.valuesOf(groupComBox.valueProperty())
+    	.subscribe(s->{
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true); 
     	});
 	}
 
@@ -255,6 +302,7 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	groupSelectorPane.setVisible(true);
     	groupPopup.setPopupContent(groupSelectorPane);
 	}
+	
 	//#487 - [CR20190417-2.10.10]	修改 Data Permission欄位中行為, 使用者選擇Choose Data Group(s)後，有一Edit按鍵，觸發後跳出編輯視窗
     private void registerAction_groupSelector() {
     	JavaFxObservable.actionEventsOf(groupSelector_addBtn)
@@ -286,6 +334,9 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     		selectedGroups.addAll(groupSelector_selectedListView.getItems());
     		grantedGroupsLabel.setText(String.join(", ", selectedGroups));
     		groupPopup.hide();
+    		
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true); 
     	});
 
     }
@@ -343,23 +394,28 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	tg_status.selectToggle(rb_enable);
     }
 
+    
     //
     private void registSaveBtn() {
-    	Observable.merge(
-    		JavaFxObservable.valuesOf(tf_account.textProperty()),
-    		JavaFxObservable.valuesOf(tf_name.textProperty()),
-    		JavaFxObservable.valuesOf(tf_pw.textProperty()),
-    		JavaFxObservable.valuesOf(groupComBox.getEditor().textProperty()))
-    	.subscribe(i->{
-    		if (tf_account.getText().isEmpty() ||
-    			tf_name.getText().isEmpty() ||
-    			tf_pw.getText().isEmpty() ||
-    			groupComBox.getEditor().getText().isEmpty()) 
-    		{
+
+    	// #558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
+    	JavaFxObservable.valuesOf(this.dirtyProp) 
+    	.subscribe(dirty->{
+    		
+    		if (0==dirty.intValue()) {
     			btn_save.setDisable(true);
     		} else {
-    			btn_save.setDisable(false);
-    		}    				
+    			if (tf_account.getText().isEmpty() || 
+    				tf_name.getText().isEmpty() ||
+        			tf_pw.getText().isEmpty() || 
+        			null==groupComBox.getValue() ||
+        			groupComBox.getValue().isEmpty() || 
+        			this.accountConflicted) {
+    				btn_save.setDisable(true);
+    			} else {
+    				btn_save.setDisable(false);
+    			}
+    		}
     	});
     	
     	JavaFxObservable.actionEventsOf(btn_save)
@@ -386,20 +442,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     		DeXipherUtil.logAndShowErrorDialog(logger, "failed to create/update user", ex);    		
     	})
     	.retry()
-    	/*
-    	.doOnNext((ae)->{
-    		try {
-	    		updateUserData2Server();
-	    		if (null!=listener) {
-	    			UserEditEvent evt = (WorkMode.Modify==workMode)?UserEditEvent.USER_UPDATED:UserEditEvent.USER_CREATED;
-	    			listener.onNotify(evt, tf_account.getText());
-	    		}
-	    	    workspace.removeChildWindow(this);
-    		} catch (Exception ex) {
-    			DeXipherUtil.logAndShowErrorDialog(logger, "failed to create/update user", ex);
-    		}
-		})
-		*/
 		.subscribe();
     }
 
@@ -414,7 +456,7 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     }
 
 
-    private void registPermissionGroupEvent() {
+    private void registerAction_permissionGroup() {
     	JavaFxObservable.changesOf(tg_permission.selectedToggleProperty())
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext((ae)->{
@@ -426,52 +468,50 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     			selectGroupBtn.setDisable(true);
     			grantedGroupsLabel.setDisable(true);
     		}
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true); 
 		})
 		.subscribe();
     }
 
     private void registAccountTF() {
+
+    	//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
     	JavaFxObservable.valuesOf(tf_account.textProperty())
     	.map(s->s.replaceAll(" ", ""))
     	.doOnNext(s -> {
     		tf_account.setText(s);
-    		InputHelper.showInputCheckErrorStyle(tf_account,s.isEmpty());
+    		
+    		if (s.isEmpty()) {
+    			InputHelper.showInputCheckErrorStyle(tf_account,s.isEmpty());
+    		} else {		
+    			this.accountConflicted = this.checkExistedUser(s);
+    			InputHelper.showInputCheckErrorStyle(tf_account, this.accountConflicted);    			
+    		}    		
+    		
+    		setDirty(true);    	
     	})
 		.subscribe();
+
     }
 
     private void registNameTF() {
     	JavaFxObservable.valuesOf(tf_name.textProperty())
-    	.doOnNext(s -> InputHelper.showInputCheckErrorStyle(tf_name,s.isEmpty()))
+    	.doOnNext(s -> {
+    		InputHelper.showInputCheckErrorStyle(tf_name,s.isEmpty());
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true); 
+    	})
 		.subscribe();
     }
 
-    private void registComboBoxRole() {
-    	
-    	// initial
-    	if(cb_role.getValue().toLowerCase().equals(ServerManager.CONST_ADMIN_ROLE_NAME)) {
-			
-			// select
-			tg_permission.selectToggle(rb_accessalldata);
-			
-			// disable
-			rb_accessalldata.setDisable(true);
-	    	rb_grant.setDisable(true);
-	    	selectGroupBtn.setDisable(true);
-	    	grantedGroupsLabel.setDisable(true);
-		}
-		else {
-			// disable
-			rb_accessalldata.setDisable(false);
-	    	rb_grant.setDisable(false);
-		}
+    private void registerAction_roleComboBox() {
     	
     	// event
     	JavaFxObservable.changesOf(cb_role.valueProperty())
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext(ae->{
-    		if(cb_role.getValue().toLowerCase().equals(ServerManager.CONST_ADMIN_ROLE_NAME)) {
-    			
+    		if(cb_role.getValue().equalsIgnoreCase(ServerManager.CONST_ADMIN_ROLE_NAME)) {
     			// select
     			tg_permission.selectToggle(rb_accessalldata);
     			
@@ -487,6 +527,8 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     			rb_accessalldata.setDisable(false);
     	    	rb_grant.setDisable(false);
     		}
+    		//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1	
+    		setDirty(true); 
     	})
     	.subscribe();
     }
@@ -547,8 +589,15 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     }
     
     private boolean checkExistedUser(String account) {
-    	
-		if(WorkMode.Modify==workMode) return false; // ignore
+    	//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
+    	if (WorkMode.View==workMode) {
+    		return false;
+    	}
+		if(WorkMode.Modify==workMode) {
+			if (account.equals(this.origRecord.getAccount())) {
+				return false; // ignore
+			}
+		}
 		
 		User user = server.findUserbyAccount(account);
 		return (null != user);		
@@ -653,8 +702,6 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 
     private void updateUserData2Server() {
     	    	
-    	//if(TFieldEmptyCheck()) {
-    		
         	User item = new User();
         	if (WorkMode.Modify==workMode) {
         		item = server.getUserbyAccount(origRecord.getAccount());
@@ -684,37 +731,17 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     		}
     		
     		if (WorkMode.Modify==workMode) {
-    			//try {
     				server.updateUser(item);
         			if(!origRecord.getRole().isEmpty()) {
         				server.revokeRoleforUser(origRecord.getID(), origRecord.getRole());
         			}
         			server.setGrantRoleUser(item, cb_role.getValue());
-        			
-        			//return true;
-        		//} catch (Exception ex) {
-        		//	logger.error("failed to update User({})", item.getAccount(), ex);
-        		//	return false;
-        		//}
     		}else {
-    			//try {
     				server.createUser(item);
         			server.setGrantRoleUser(item, cb_role.getValue());
-        			//return true;
-        		//} catch (Exception ex) {
-        		//	logger.error("failed to create User({})", item.getAccount(),ex);
-        			//tf_account.setStyle("-fx-control-inner-background: lightcoral;");
-        			//tf_name.setStyle("-fx-control-inner-background: lightcoral;");
-        		//	return false;
-        		//}
-    		}    		
-    	//} 
-    	/*else {
-    		return false;
-    	} 
-    	*/   	
+    		} 	
     }
-    
+        
     private void setModifyRecord(UserRecord modify_record) {
     	origRecord = modify_record;
     	
@@ -727,6 +754,7 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     			origRecord.getLanguage(),
     			origRecord.getDataPermission(),
     			origRecord.isEnabled());
+    	    	
     }
 
     private void setInfoView(UserRecord modify_record) {
@@ -751,9 +779,11 @@ public class SettingUserManagerEditController implements IChildWindowContent {
     	tf_pw.setEditable(false);
     	cb_role.setDisable(true);
     	
+    	
     	//#485 - [CR20190417-2.10.8]	修改 Default Data Group 欄位行為為可編輯之下拉式選單 
     	groupComBox.setEditable(false);
-    	groupComBox.getSelectionModel().select(origRecord.getDefaultGroup());
+    	//groupComBox.getSelectionModel().select(origRecord.getDefaultGroup());
+    	groupComBox.setValue(origRecord.getDefaultGroup().toUpperCase());
     	groupComBox.setDisable(true);
     	
     	cb_lang.setDisable(true);
@@ -771,19 +801,26 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 		
 		switch (mode) {
 		case Create:
+			//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
+			registerActions();
 			TFieldEmptyCheck(false);
+			setDirty(false); 
 			break;
 		case Clone:
 		case Modify:
+			//#558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
+			registerActions();
 			setModifyRecord(data);
+			setDirty(false); 
 			break;
 		case View:
 			setInfoView(data);
 			break;
 		default:
 			break;
+		}	
 		
-		}
+
 	}
     //====================================================
   	//
@@ -804,6 +841,7 @@ public class SettingUserManagerEditController implements IChildWindowContent {
 	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
 		this.workspace = workspace;
 		this.owner = owner;
+
 	}
 
 	@Override

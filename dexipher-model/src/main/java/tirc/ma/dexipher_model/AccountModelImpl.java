@@ -292,6 +292,12 @@ public class AccountModelImpl implements AccountModel {
 	}
 	@Override
 	public void updateUser(Session session, User user) {
+		//#fix duplicated account
+		for(User u:findAllUser(session)) {
+			if(user.getAccount().equals(u.getAccount()) && !user.getID().equals(u.getID()) )
+				throw new DexipherModelException(Reason.USER_EXISTED,u.getAccount());
+		}
+		
 		int enableUserNumber = tirc.ma.dexipher_config.ServerSettings.getInstance().getEnableUserNumber();
 		int enableCount = 0;
 		//check all user

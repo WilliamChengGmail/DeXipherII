@@ -1136,10 +1136,11 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				List<KitEnc> kitEncs = gson.fromJson(kitEncStr, new TypeToken<List<KitEnc>>() {
 				}.getType());
 				for (KitEnc kitEnc : kitEncs) {
-					kitEncModel.create(session, kitEnc);
 					// upload kitEnc file if kitEnc doesn't exist
 					File encFile = new File(importPath + kitEnc.getId() + ".enc");
 					kitEncModel.uploadKitEnc(session, kitEnc.getId(), new FileInputStream(encFile));
+					//create kitEnc
+					kitEncModel.create(session, kitEnc);
 				}
 			} catch (DuplicateKeyException | DuplicateException e) {
 				logger.debug("kitEnc has already existed.");

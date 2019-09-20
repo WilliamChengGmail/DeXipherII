@@ -7,7 +7,7 @@ HISTORY
 -----------------------------------------------------
 Release v1.7.10.15
 -----------------------------------------------------
-DATE: 2019-09-09
+DATE: 2019-09-12
 CHANGES:
 * #396~#409 [CR20190417-1.1] 修改 IntelliPlex Assay Kit Workspace和New Assay Workspace 畫面
 * #410~#411 [CR20190417-1.2] 修改 Analyze Workspace 畫面
@@ -69,6 +69,7 @@ CHANGES:
 * #555 - 測試不同螢幕解析度時，New Assay分頁的不同Assay畫面，各區域比例分布不一致
 * #556 - 10次校正的raw value的cv值，較一代高一些(1%)
 * #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1)
+* #558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
 
 
 
