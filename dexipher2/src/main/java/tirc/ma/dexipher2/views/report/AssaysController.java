@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.controlsfx.control.PropertySheet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -123,6 +125,21 @@ public class AssaysController extends WorkspaceController {
 		WellTypeDesc.RAW_WELL,
 	};
 
+	//#562 - History畫面中, Assay Type Filter 只需包含 RAW,  Qualitative, Quantitative
+	private enum EAssayTypeOptions {
+		ALL ("common.select_type"),
+		RAW ("assay_type.raw"),
+		QUALITATIVE ("assay_type.qualitative"),
+		QUANTITATIVE ("assay_type.quantitative");
+		
+		private String key;
+		
+		EAssayTypeOptions(String key) {
+			this.key = key;
+		}
+		
+	}
+	
 
     @FXML
     private AnchorPane ahpane_root;
@@ -704,6 +721,7 @@ public class AssaysController extends WorkspaceController {
     	
     	if(!Type_list.isEmpty())
     		Type_list.clear();
+    	/*
     	//
     	Type_list.add(I18N.get("common.select_type")); //#393: 多國語言修正
  
@@ -715,6 +733,15 @@ public class AssaysController extends WorkspaceController {
     	Type_list.add(AssayConvUtil.getAnalyzerTypeName(EAnalyzerType.QUANTITATIVE_KIT));
     	
     	//
+    	*/
+    	
+    	// #562 - History畫面中, Assay Type Filter 只需包含 RAW,  Qualitative, Quantitative
+    	EAssayTypeOptions[] options = EAssayTypeOptions.values();
+    	for (int i=0; i<options.length; i++) {
+    		Type_list.add(I18N.get(options[i].key));
+    	}
+    	
+    	
     	cb_type.setValue(Type_list.get(0));
     }
 
@@ -992,6 +1019,9 @@ public class AssaysController extends WorkspaceController {
 				String assayName = assay.getRawAssay().getAssayName();
 				List<AssayAbstract> list = server.getAssayAbstracts(assayName, null, null, null, null, null, null);
 				for (AssayAbstract absAssay: list) {
+					//#559 - 兩個名稱類似的MD Assay排列在一起時，按下resume時有時會顯示跳至另一類似名稱的MD Assay
+					if (!assayName.equals(absAssay.getAssayName())) continue;
+					
 					if (1==absAssay.getAssaySN()) { 
 						String ruoAssayId = absAssay.getAssayID();
 						runAssay = server.findAssayResult(ruoAssayId,-1, lowBeadCount);   //#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
@@ -1248,7 +1278,7 @@ public class AssaysController extends WorkspaceController {
 
     			//
     			String assay_name = tf_AssayName.getText().isEmpty()?null:tf_AssayName.getText();
-    			String type =  (cb_type.getSelectionModel().getSelectedIndex()==0)?null:cb_type.getValue();
+    			//String type =  (cb_type.getSelectionModel().getSelectedIndex()==0)?null:cb_type.getValue();
     			String owner = (cb_owner.getSelectionModel().getSelectedIndex()==0)?null:cb_owner.getValue();
     			String group = (cb_group.getSelectionModel().getSelectedIndex()==0)?null:cb_group.getValue();
     			String desc = tf_sampledesc.getText().isEmpty()?null:tf_sampledesc.getText();
@@ -1262,11 +1292,32 @@ public class AssaysController extends WorkspaceController {
         		.flatMap(n->{
         			List<AssayAbstract> list = server.getAssayAbstracts(assay_name,
         					dp_datefrom.getValue(),
-        					dp_dateto.getValue(),
-							AssayConvUtil.getAnalyzerType(type),
+        					dp_dateto.getValue(),					
+        					null,  
 							owner,
 							group,
 							desc);
+        			
+        			//#562 - History畫面中, Assay Type Filter 只需包含 RAW,  Qualitative, Quantitative
+        			EAssayTypeOptions typeCond = EAssayTypeOptions.values()[cb_type.getSelectionModel().getSelectedIndex()];        			
+        			list = list.stream()
+        			.filter(assayAbstract->{
+        				switch (typeCond) {
+						case ALL:
+							return true;
+						case RAW:							
+							return (EAnalyzerType.RAW_ASSAY==assayAbstract.getAnalyzerType() || EAnalyzerType.RAW_ASSAY_MIX==assayAbstract.getAnalyzerType());
+						case QUALITATIVE:
+							return (EAnalyzerType.QUALITATIVE_KIT==assayAbstract.getAnalyzerType() || EAnalyzerType.QUALITATIVE_PROTOCOL==assayAbstract.getAnalyzerType());
+						case QUANTITATIVE:
+							return (EAnalyzerType.QUANTITATIVE_KIT==assayAbstract.getAnalyzerType() || EAnalyzerType.QUANTITATIVE_PROTOCOL==assayAbstract.getAnalyzerType());
+						default:
+							break;        				
+        				}
+        				return false;
+        			})
+        			.collect(Collectors.toList());
+        			
         			
         			//#468 - [CR20190417-2.5.1] 修改 Assay table 欄位顯示，將同一筆Assay(以Raw Data為基準)以樹狀結構收納
         			list.add(new AssayAbstractEnd());

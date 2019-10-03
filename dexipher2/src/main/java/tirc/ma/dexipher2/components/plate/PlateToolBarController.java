@@ -141,20 +141,34 @@ public class PlateToolBarController {
 	
 	
 	private void init_language() {
-		tpReplicate.textProperty().bind(I18N.createStringBinding("platetoobar.replicate_border"));
+		//tpReplicate.textProperty().bind(I18N.createStringBinding("platetoobar.replicate_border"));
+		tpReplicate.setText("");
+		Label replicateLabel = new Label();
+		replicateLabel.textProperty().bind(I18N.createStringBinding("platetoobar.replicate_border"));
+		tpReplicate.setGraphic(replicateLabel);
+		
 		tpDirection.textProperty().bind(I18N.createStringBinding("platetoobar.direction_border"));
-		tpWellType.textProperty().bind(I18N.createStringBinding("platetoobar.well_type_border"));
+		
+		//tpWellType.textProperty().bind(I18N.createStringBinding("platetoobar.well_type_border"));
+		tpWellType.setText("");
+		Label wellLabel = new Label();
+		wellLabel.textProperty().bind(I18N.createStringBinding("platetoobar.well_type_border"));
+		tpWellType.setGraphic(wellLabel);
+
 		
 		btnRemove.textProperty().bind(I18N.createStringBinding("common.remove"));
 		btnReset.textProperty().bind(I18N.createStringBinding("common.reset"));
 		
 		Tooltip tooltip = new Tooltip();
 		tooltip.textProperty().bind(I18N.createStringBinding("assay.well_type.help"));
-		tpWellType.setTooltip(tooltip);
+		//tpWellType.setTooltip(tooltip);
+		wellLabel.setTooltip(tooltip);		
 		
 		tooltip = new Tooltip();
 		tooltip.textProperty().bind(I18N.createStringBinding("assay.sample_replicate.help"));
-		tpReplicate.setTooltip(tooltip);
+		//tpReplicate.setTooltip(tooltip);
+		replicateLabel.setTooltip(tooltip);
+		
 	}
 
 	private void init_countLabels() {

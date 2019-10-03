@@ -1064,6 +1064,11 @@ public class Assays_reportController implements IChildWindowContent{
     	.flatMap(assay->buildAssayReportItemsRx(assay)) //#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
     	.observeOn(JavaFxScheduler.platform())
     	.doOnSubscribe(d->UICoordinator.getInstance().showWaitingMasker(null, -1))
+    	//#560  - 在assay history中，查看某一筆ruo assay的data，若相關的protocol無權限，可以導致等待畫面無法退出
+    	.doOnError(ex->{
+    		UICoordinator.getInstance().hideWaitingMasker();
+    		DeXipherUtil.logAndShowErrorDialog(logger, "failed to load assay details", ex);
+    	})
     	.doOnComplete(()->{
     		if (!reportRecords.isEmpty()) {
     			tb_reporttable.getSelectionModel().select(0);

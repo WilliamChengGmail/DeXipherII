@@ -7,7 +7,7 @@ HISTORY
 -----------------------------------------------------
 Release v1.7.10.15
 -----------------------------------------------------
-DATE: 2019-09-12
+DATE: 2019-10-02
 CHANGES:
 * #396~#409 [CR20190417-1.1] 修改 IntelliPlex Assay Kit Workspace和New Assay Workspace 畫面
 * #410~#411 [CR20190417-1.2] 修改 Analyze Workspace 畫面
@@ -70,6 +70,12 @@ CHANGES:
 * #556 - 10次校正的raw value的cv值，較一代高一些(1%)
 * #557 - 匯出ASSAY時，為了完整性，有些child assay必需預設被加入(如layoutKIT, RUO SN#1)
 * #558 - 系統中存在二個user (au1, au2)，將au2的account修改成au1後存檔，雖然有出現錯誤，但系統出現二個au1
+* #559 - 兩個名稱類似的MD Assay排列在一起時，按下resume時有時會顯示跳至另一類似名稱的MD Assay
+* #560 - 在assay history中，查看某一筆ruo assay的data，若相關的protocol無權限，可以導致等待畫面無法退出
+* #561 - KitEnc匯入後，名稱有亂碼
+* #562 - History畫面中, Assay Type Filter 只需包含 RAW,  Qualitative, Quantitative
+* #563 - Processing畫面中, assay type 顯示Qualitative, Quantitative時不需要RUO,MD前置詞
+* set default character count(600) to fit the smaller QRCode image (< 5 X 5 CM)
 
 
 -----------------------------------------------------

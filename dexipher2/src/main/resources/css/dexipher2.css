@@ -234,7 +234,7 @@
     -fx-font-weight: BOLD;
 	-fx-font-size: 16.0;
     -fx-text-fill: text-default-color;
-    -fx-graphic-text-gap: 10.0;
+    -fx-graphic-text-gap: 5.0;
 }
 .menu-tab-pane .menu-tab:selected {
     -fx-background-color: tab-selected-color;

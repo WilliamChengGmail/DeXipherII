@@ -1010,8 +1010,25 @@ public class AssayAnalyzerController  {
 		ECreateType createType = assay.getRawAssay().getCreateType();
 		if (null==createType) createType = ECreateType.QUICK_READ;
 				
-		String name = assay.getRawAssay().getAssayName();
-		String type = createType.name();
+		String name = assay.getRawAssay().getAssayName();		
+		String type = createType.name();		
+		
+		//#563 - Processing畫面中, assay type 顯示Qualitative, Quantitative時不需要RUO,MD前置詞
+		switch(createType) {
+		case MD_QUALITATIVE:
+		case RUO_QUALITATIVE:
+			type = I18N.get("assay_type.qualitative");
+			break;
+		case MD_QUANTITATIVE:
+		case RUO_QUANTITATIVE:
+			type = I18N.get("assay_type.quantitative");
+			break;
+		case QUICK_READ:
+		default:
+			type = I18N.get("assay_type.raw");
+			break;
+		
+		}
     	
 		resetBackgroundIcon();
 		plateUI.reloadSelectedItem(items);
@@ -1035,6 +1052,7 @@ public class AssayAnalyzerController  {
 		
 		assayName.setText(name);
 		assayType.setText(type);
+		
 		
 		switch (assay.getStatus()) {
 		case EDIT_COMPLETED:

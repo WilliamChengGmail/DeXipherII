@@ -172,6 +172,13 @@ public class KitEncDecoder {
     private static String parseString(byte[] data, int from, int length) {
     	byte[] new_data = Arrays.copyOfRange(data, from, from + length);    
    		try {
+   			//#561 - KitEnc匯入後，名稱有亂碼， 應檢查結尾符號，避免亂碼
+   			for (int i=0; i<new_data.length; i+=2) {
+   				if (0==new_data[i] && 0==new_data[i+1]) {
+   					new_data = Arrays.copyOfRange(new_data, 0, i);
+   					break;
+   				}
+   			}
 			String result = new String(new_data, "utf-16le");
 			return result.trim();
 		} catch (UnsupportedEncodingException e) {
