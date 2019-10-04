@@ -76,7 +76,7 @@ CHANGES:
 * #562 - History畫面中, Assay Type Filter 只需包含 RAW,  Qualitative, Quantitative
 * #563 - Processing畫面中, assay type 顯示Qualitative, Quantitative時不需要RUO,MD前置詞
 * set default character count(600) to fit the smaller QRCode image (< 5 X 5 CM)
-
+* 將 V8 PiCode加入db script 中
 
 -----------------------------------------------------
 Release v1.7.10.14
