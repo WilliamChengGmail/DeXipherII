@@ -1132,20 +1132,22 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				logger.debug("protocol has already existed.");
 			}
 			// create kitEnc
-			try {
-				List<KitEnc> kitEncs = gson.fromJson(kitEncStr, new TypeToken<List<KitEnc>>() {
-				}.getType());
-				for (KitEnc kitEnc : kitEncs) {
-					// upload kitEnc file if kitEnc doesn't exist
+			List<KitEnc> kitEncs = gson.fromJson(kitEncStr, new TypeToken<List<KitEnc>>() {
+			}.getType());
+			
+			for (KitEnc kitEnc : kitEncs) {
+				//#564 fix import assay
+				try {
+					//create kitEnc to DB
+					kitEncModel.create(session, kitEnc);	
+					//upload kitEnc file
 					File encFile = new File(importPath + kitEnc.getId() + ".enc");
 					kitEncModel.uploadKitEnc(session, kitEnc.getId(), new FileInputStream(encFile));
-					//create kitEnc
-					kitEncModel.create(session, kitEnc);
+				}catch(DuplicateKeyException | DuplicateException e) {
+					logger.debug("kitEnc has already existed.");
+				}catch(FileNotFoundException e) {
+					throw new DexipherModelException(Reason.FILE_NOT_FOUND, e.getMessage());
 				}
-			} catch (DuplicateKeyException | DuplicateException e) {
-				logger.debug("kitEnc has already existed.");
-			} catch(FileNotFoundException e) {
-				throw new DexipherModelException(Reason.FILE_NOT_FOUND, e.getMessage());
 			}
 			// read assay
 			String assayStr = readFile(importPath + "assay.json");
@@ -1194,8 +1196,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 								|| assay.getAnalyzerType() == EAnalyzerType.QUANTITATIVE_KIT) {
 							// kitEnc not found, import kitEnc already existed. Replace analyzerId.
 							if (kitEncModel.findByID(session, assay.getAnalyzerID()) == null) {
-								List<KitEnc> kitEncs = gson.fromJson(kitEncStr, new TypeToken<List<KitEnc>>() {
-								}.getType());
+
 								for (KitEnc kitEnc : kitEncs) {
 									if (kitEnc.getId().equals(assay.getAnalyzerID())) {
 										SQLWhere where = new SQLWhere();
