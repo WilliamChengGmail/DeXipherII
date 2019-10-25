@@ -85,6 +85,10 @@ public class DeXipherSettings  extends AbstractSettings {
 		//#551 - 所有時區統一美式顯示:”月/日/年,時間
 		if (loadDefault("dexipher_date_time_pattern","MM/dd/yyyy,HH:mm:ss")) change = true;
 		if (loadDefault("dexipher_date_pattern","MM/dd/yyyy")) change = true;
+
+		// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO App
+		if (loadDefault("dexipher_ruo_quantitative_app","")) change = true;
+		if (loadDefault("dexipher_ruo_qualitative_app","")) change = true;
 		
 		if (getVer()<2) {
 			this.setVer(2);
@@ -421,5 +425,23 @@ public class DeXipherSettings  extends AbstractSettings {
 		} 
 		return  date_formatter;
 	}
+	
+	// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO App
+	@JsonIgnore
+	public String getDexipher_ruo_quantitative_app() {
+		return get("dexipher_ruo_quantitative_app");
+	}	
+	@JsonIgnore
+	public void setDexipher_ruo_quantitative_app(String path) {
+		set("dexipher_ruo_quantitative_app", path);
+	}
+	@JsonIgnore
+	public String getDexipher_ruo_qualitative_app() {
+		return get("dexipher_ruo_qualitative_app");
+	}	
+	@JsonIgnore
+	public void setDexipher_ruo_qualitative_app(String path) {
+		set("dexipher_ruo_qualitative_app", path);
+	}	
 	
 }

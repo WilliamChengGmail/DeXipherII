@@ -1336,7 +1336,7 @@ public class AssayAnalyzerController  {
 			//標註掃盤工作執行中
 			UICoordinator.getInstance().scanningProperty().set(true);			
 			
-			this.previewController.start();
+			//this.previewController.start(); //remove
 			
 			runButtonType.set(RunButtonType.STOP);			
 		})
@@ -1372,7 +1372,7 @@ public class AssayAnalyzerController  {
 			//移除掃盤工作標註
 			UICoordinator.getInstance().scanningProperty().set(false);			
 
-			this.previewController.stop();
+			//this.previewController.stop(); //remove
 			
 			plateUI.stopAnimation();
 			progressController.stopTimer();

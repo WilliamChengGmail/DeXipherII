@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang.StringUtils;
 import org.controlsfx.control.PropertySheet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,6 +75,7 @@ import tirc.ma.dexipher2.views.analyze.AnalyzeViewData;
 import tirc.ma.dexipher2.views.analyze.AnalyzeViewData.EAnalyzeViewDataType;
 import tirc.ma.dexipher2.views.assay.IAssayApplyOper;
 import tirc.ma.dexipher2.views.report.Assays_applyprotocolController.ApplyProtocolData;
+import tirc.ma.dexipher2.views.setting.SettingDataTransferController;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
@@ -798,11 +800,30 @@ public class AssaysController extends WorkspaceController {
 			this.btn_export.setDisable(false);
 		}
 		
-		if (EAnalyzerType.QUALITATIVE_KIT==item.getAnalyzerType()||EAnalyzerType.QUANTITATIVE_KIT==item.getAnalyzerType()) {
+		if (EAnalyzerType.QUALITATIVE_KIT==item.getAnalyzerType()||
+			EAnalyzerType.QUANTITATIVE_KIT==item.getAnalyzerType()||
+			// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO App
+			EAnalyzerType.QUANTITATIVE_PROTOCOL==item.getAnalyzerType() || 
+			EAnalyzerType.QUALITATIVE_PROTOCOL==item.getAnalyzerType() ) {
 			if (EAssayStatus.FINISHED==item.getAssayStatus()) {
+				
 				this.btn_report.setDisable(false);
+				
+				// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO App				
+				switch (item.getAnalyzerType()) {
+				case QUANTITATIVE_PROTOCOL:
+					String qn_app_path = StringUtils.defaultIfBlank(DeXipherSettings.getInstance().getDexipher_ruo_quantitative_app(),"");
+					if (qn_app_path.isEmpty()) this.btn_report.setDisable(true);
+					break;
+				case QUALITATIVE_PROTOCOL:
+					String ql_app_path = StringUtils.defaultIfBlank(DeXipherSettings.getInstance().getDexipher_ruo_qualitative_app(),"");
+					if (ql_app_path.isEmpty()) this.btn_report.setDisable(true);					
+					break;
+				}				
 			}
 		}  
+		
+		
 		
 		//#364 - v6/v7 coexistence
 		if (item.getAnalyzerType()==EAnalyzerType.RAW_ASSAY_MIX) { 
@@ -1140,7 +1161,10 @@ public class AssaysController extends WorkspaceController {
     	.filter(item->{
 			if (null==item) return false;			
 			if (EAnalyzerType.QUALITATIVE_KIT==item.getAnalyzerType() || 
-				EAnalyzerType.QUANTITATIVE_KIT==item.getAnalyzerType()) {
+				EAnalyzerType.QUANTITATIVE_KIT==item.getAnalyzerType() ||
+				// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO Quantitative Application
+				EAnalyzerType.QUANTITATIVE_PROTOCOL==item.getAnalyzerType() ||
+				EAnalyzerType.QUALITATIVE_PROTOCOL==item.getAnalyzerType() ) {
 				return true;
 			}
 			return false;
@@ -1149,27 +1173,47 @@ public class AssaysController extends WorkspaceController {
     	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1)) 
     	.observeOn(Schedulers.io())
     	.doOnNext(item->{
-			EAnalyzerType kitType = item.getAnalyzerType();
-			String kitId = item.getAnalyzerID();
-			logger.debug("kit type:{} id:{}", kitType, kitId);
-			KitEnc kitEnc = server.findKitEnc(kitId);
-			if (null==kitEnc) {
-				DeXipherException ex = new DeXipherException(Reason.KITENC_NOT_FOUND, kitId);
-				throw ex;
+    		File kitAppFile = null;
+    		
+    		switch (item.getAnalyzerType()) {
+			case QUALITATIVE_KIT:
+			case QUANTITATIVE_KIT:
+				EAnalyzerType kitType = item.getAnalyzerType();
+				String kitId = item.getAnalyzerID();
+				logger.debug("kit type:{} id:{}", kitType, kitId);
+				KitEnc kitEnc = server.findKitEnc(kitId);
+				if (null==kitEnc) {
+					DeXipherException ex = new DeXipherException(Reason.KITENC_NOT_FOUND, kitId);
+					throw ex;
+				}
+				kitAppFile = findInstalledAppPath(kitEnc);
+				if (null==kitAppFile) {
+					String appName = kitEnc.getAppName();
+					String appVer = String.join(".", 
+										String.valueOf(kitEnc.getAppMajor1()), 
+										String.valueOf(kitEnc.getAppMinor1()),
+										String.valueOf(kitEnc.getAppMinor2()),
+										String.valueOf(kitEnc.getAppBranch()));
+					DeXipherException ex = new DeXipherException(Reason.KITAPP_NOT_FOUND,appName,appVer);
+					throw ex;
+				}
+				break;
+			// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO Quantitative Application
+			case QUANTITATIVE_PROTOCOL:
+			{
+				String path = DeXipherSettings.getInstance().getDexipher_ruo_quantitative_app();
+				kitAppFile = new File(path);
 			}
-			File kitApp = findInstalledAppPath(kitEnc);
-			if (null==kitApp) {
-				String appName = kitEnc.getAppName();
-				String appVer = String.join(".", 
-									String.valueOf(kitEnc.getAppMajor1()), 
-									String.valueOf(kitEnc.getAppMinor1()),
-									String.valueOf(kitEnc.getAppMinor2()),
-									String.valueOf(kitEnc.getAppBranch()));
-				DeXipherException ex = new DeXipherException(Reason.KITAPP_NOT_FOUND,appName,appVer);
-				throw ex;
+				break;
+			case QUALITATIVE_PROTOCOL:
+			{
+				String path = DeXipherSettings.getInstance().getDexipher_ruo_qualitative_app();
+				kitAppFile = new File(path);
 			}
+				break;
+    		}
 			
-			runKitApp(kitApp, server.getServerAddress(), server.getLoginUserSession().getId(), item.getAssayID());
+			runKitApp(kitAppFile, server.getServerAddress(), server.getLoginUserSession().getId(), item.getAssayID());
     	})
      	.observeOn(JavaFxScheduler.platform())
      	// #385: [CR20190104-8#1] Report Workspace中按下Report按鍵後，需顯示等待畫面提示使用者正在呼叫kit App程式
@@ -1525,16 +1569,16 @@ public class AssaysController extends WorkspaceController {
     	return null;
     }
         
-    private void runKitApp(File app, String server, String session,  String assayId) {
-		try {
+    private void runKitApp(File app, String server, String session,  String assayId) throws IOException {
+		//try {
 			ProcessBuilder pb = new ProcessBuilder(app.getCanonicalPath(),server, session, assayId); 
 			pb.directory(app.getParentFile());
 			
 			pb.start();
 						
-		} catch (IOException e) {
-			logger.error("failed to run kit app", e);
-		}
+		//} catch (IOException e) {
+			//logger.error("failed to run kit app", e);
+		//}
     }
     
     

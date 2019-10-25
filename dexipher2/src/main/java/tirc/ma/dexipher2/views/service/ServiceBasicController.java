@@ -20,6 +20,7 @@ import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -552,8 +553,11 @@ public class ServiceBasicController{
 		ImageMemoryReader.getInstance().setImageListener(new ImageListener() {
 			@Override
 			public void onUpdate(Image image) {
-				GraphicsContext g = preview_canvas.getGraphicsContext2D();
-				g.drawImage(image, 0, 0, preview_canvas.getWidth(), preview_canvas.getHeight());
+				//#566 - 掃描約10~14個well後，掃盤的動作就停止，最後camera斷線
+				 Platform.runLater(()->{
+					 GraphicsContext g = preview_canvas.getGraphicsContext2D();
+					 g.drawImage(image, 0, 0, preview_canvas.getWidth(), preview_canvas.getHeight());
+				 });
 			}			
 		});
 

@@ -658,7 +658,7 @@ public class CalibProcessController {
 			StatusBarHelper.setMessageLevel(MessageLevel.High); //調高訊息等級     
 			calibPhase.set(CalibPhase.SCANNING);
 			
-			this.previewController.start();
+			//this.previewController.start(); //remove 
     	})
     	.doFinally(()->{
 			UICoordinator.getInstance().readerOccupiedProperty().set(false);
@@ -666,7 +666,7 @@ public class CalibProcessController {
 			StatusBarHelper.setMessageLevel(MessageLevel.Low); //還原訊息等級 
 			calibPhase.set(CalibPhase.NONE);
 			
-			this.previewController.stop();
+			//this.previewController.stop(); //remove
 			
 			uploadCalibRecord2Server();			
 			deleteCalibImages(); //#481 - [CR20190417-2.10.3]新增 上傳後刪除 Image File

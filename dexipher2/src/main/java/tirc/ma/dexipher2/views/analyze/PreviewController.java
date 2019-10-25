@@ -3,7 +3,9 @@ package tirc.ma.dexipher2.views.analyze;
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.StopWatch;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.canvas.Canvas;
@@ -33,11 +35,13 @@ public class PreviewController {
 	public void start() {
 		ImageMemoryReader.getInstance().setImageListener(new ImageListener() {
 			@Override
-			public void onUpdate(Image image) {
-				GraphicsContext g = preview_canvas.getGraphicsContext2D();
-				g.drawImage(image, 0, 0, preview_canvas.getWidth(), preview_canvas.getHeight());
-			}
-			
+			public void onUpdate(Image image) {	
+				//#566 - 掃描約10~14個well後，掃盤的動作就停止，最後camera斷線
+				 Platform.runLater(()->{
+					GraphicsContext g = preview_canvas.getGraphicsContext2D();
+					g.drawImage(image, 0, 0, preview_canvas.getWidth(), preview_canvas.getHeight());
+				 });
+			}			
 		});
 	}
 	public void stop() {

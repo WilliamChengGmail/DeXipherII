@@ -232,6 +232,16 @@ public class PlateScanLayoutController {
 			previewPopup.show(previewBtn, PopupVPosition.TOP, PopupHPosition.RIGHT,
 					-previewBtn.getWidth()/2, previewBtn.getHeight()/2 );
 		});		
+		
+		//#566 - 掃描約10~14個well後，掃盤的動作就停止，最後camera斷線
+		JavaFxObservable.valuesOf(previewPopup.showingProperty())		
+		.subscribe(isShowing->{
+			if (isShowing) {
+				this.previewController.start();
+			} else {
+				this.previewController.stop();
+			}
+		});
 	}	
 
 	private void registerAction_plateLayout() {		
