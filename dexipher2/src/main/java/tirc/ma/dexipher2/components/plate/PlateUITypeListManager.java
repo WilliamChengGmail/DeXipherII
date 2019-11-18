@@ -181,6 +181,12 @@ public class PlateUITypeListManager {
 		}
 	}
 	
+	//fix #568 - 選擇well位置時，隨機出現無法更換well type或重複數的問題依然存在
+	public void clearLastRepeatNumber() {		
+		lastRepeatNum = Integer.MAX_VALUE; // Jim 20191113: 加入刪除同號碼時，重置上次選擇號碼為最大值，讓下次加入的無條件加1
+		System.out.println("clear last repeat number");
+	}
+	
 	public static void main(String[] args){
 		PlateUITypeListManager m = new PlateUITypeListManager();
 //		System.out.println(m.increase(0, 1));

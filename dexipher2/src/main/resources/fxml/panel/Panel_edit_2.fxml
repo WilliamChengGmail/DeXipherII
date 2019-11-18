@@ -21,9 +21,9 @@
                   <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                </columnResizePolicy>
                <columns>
-                  <TableColumn fx:id="tc_code" prefWidth="154.0" text="piCode" />
-                  <TableColumn fx:id="tc_type" maxWidth="3000.0" prefWidth="75.0" text="Type" />
-                  <TableColumn fx:id="tc_desc" maxWidth="7000.0" prefWidth="249.0" text="MicroDisc Description" />
+                  <TableColumn fx:id="tc_code" maxWidth="3000.0" prefWidth="10.0" text="piCode" />
+                  <TableColumn fx:id="tc_type" maxWidth="3000.0" prefWidth="10.0" text="Type" />
+                  <TableColumn fx:id="tc_desc" maxWidth="6000.0" prefWidth="10.0" text="MicroDisc Description" />
                </columns>
             </TableView>
             <GridPane GridPane.rowIndex="1">

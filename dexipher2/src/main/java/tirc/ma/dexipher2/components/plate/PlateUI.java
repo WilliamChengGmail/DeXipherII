@@ -826,6 +826,8 @@ public class PlateUI implements PlateUIInterface {
 			}
 			System.out.println("need delte item set:" + needDeleteSet);
 			deleteByWellIdx(new ArrayList(needDeleteSet));
+			//fix #568 - 選擇well位置時，隨機出現無法更換well type或重複數的問題依然存在
+			typeListManager.clearLastRepeatNumber();// Jim 20191113: 加入刪除同號碼時，重置上次選擇號碼為最大值，讓下次加入的無條件加1
 			return true;
 		}
 		return false;

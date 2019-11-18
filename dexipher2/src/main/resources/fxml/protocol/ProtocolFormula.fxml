@@ -78,9 +78,9 @@
                <children>
                   <TableView fx:id="formulaTable" prefHeight="200.0" prefWidth="200.0" HBox.hgrow="SOMETIMES">
                     <columns>
-                      <TableColumn fx:id="formulaCol" maxWidth="6000.0" prefWidth="75.0" text="Conditon" />
-                        <TableColumn fx:id="yesMsgCol" maxWidth="1000.0" prefWidth="75.0" text="Yes" />
-                        <TableColumn fx:id="noMsgCol" maxWidth="1000.0" prefWidth="75.0" text="No" />
+                      <TableColumn fx:id="formulaCol" maxWidth="4000.0" prefWidth="75.0" text="Conditon" />
+                        <TableColumn fx:id="yesMsgCol" maxWidth="2000.0" prefWidth="75.0" text="Yes" />
+                        <TableColumn fx:id="noMsgCol" maxWidth="2000.0" prefWidth="75.0" text="No" />
                         <TableColumn fx:id="nonnegativeCol" editable="false" maxWidth="2000.0" prefWidth="75.0" text="Nonnegative" />
                     </columns>
                      <columnResizePolicy>

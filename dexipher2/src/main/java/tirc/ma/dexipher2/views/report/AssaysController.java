@@ -75,7 +75,6 @@ import tirc.ma.dexipher2.views.analyze.AnalyzeViewData;
 import tirc.ma.dexipher2.views.analyze.AnalyzeViewData.EAnalyzeViewDataType;
 import tirc.ma.dexipher2.views.assay.IAssayApplyOper;
 import tirc.ma.dexipher2.views.report.Assays_applyprotocolController.ApplyProtocolData;
-import tirc.ma.dexipher2.views.setting.SettingDataTransferController;
 import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;

@@ -495,7 +495,9 @@ public class SystemLogController extends WorkspaceController {
 		
 		//
 		VersionInfo ver = VersionInfo.getInstance();
-        String swVer = String.format("%s (build:%s)", ver.getItem(Item.VERSION), ver.getItem(Item.REVISION));
+		//#570 - 移除軟體build版號，避免誤解
+        //String swVer = String.format("%s (build:%s)", ver.getItem(Item.VERSION), ver.getItem(Item.REVISION));
+        String swVer = String.format("%s", ver.getItem(Item.VERSION));
 		lb_swversionsol.setText(swVer);
 		
 		//

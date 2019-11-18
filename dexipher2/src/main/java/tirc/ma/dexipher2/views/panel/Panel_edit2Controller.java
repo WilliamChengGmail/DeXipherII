@@ -25,6 +25,7 @@ import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.TablePosition;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.ChoiceBoxTableCell;
 import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.AnchorPane;
@@ -188,8 +189,8 @@ public class Panel_edit2Controller implements IChildWindowContent {
     	
     	//
     	cb_picode.setItems(PiMaskNameList);
-    	cb_picode.getStyleClass().add("input-check");
-    	cb_picode.pseudoClassStateChanged(errorCss, false);
+    	cb_picode.getEditor().getStyleClass().add("input-check");
+    	cb_picode.getEditor().pseudoClassStateChanged(errorCss, false);
     }
     
     private void UI_Table_init() {
@@ -206,8 +207,8 @@ public class Panel_edit2Controller implements IChildWindowContent {
     	tc_desc.setCellValueFactory(cellData -> cellData.getValue().DescriptionProperty());
     	tc_desc.setCellFactory(column-> EditCell.createStringEditCell());
     	
-    	//
-    	tc_type.setCellFactory(column-> ComboxCell.createStringComboxCell(PiCodeTypeList));
+    	//#573 - panel 編輯畫面中，picode號碼不應該重覆，且型態不可編輯
+    	tc_type.setCellFactory(ChoiceBoxTableCell.forTableColumn(PiCodeTypeList));
     	tc_type.setOnEditCommit((CellEditEvent<PanelInfo, String> event) -> {
              TablePosition<PanelInfo, String> pos = event.getTablePosition();
   
@@ -228,7 +229,7 @@ public class Panel_edit2Controller implements IChildWindowContent {
              else if(type.equals(PiCodeTypeList.get(2))) {
             	 info.setTypeCode(EBeadType.BLANK);
              }
-         });
+         });    	
     	
     	//
     	tc_desc.setCellFactory(column-> EditCell.createStringEditCell());
@@ -245,24 +246,59 @@ public class Panel_edit2Controller implements IChildWindowContent {
     }
 
     
+    private boolean isPiCodeChosen (String s) {
+		for (int i=0; i<PanelInfoList.size(); i++) {
+			PanelInfo item = PanelInfoList.get(i);
+			if (s.contentEquals(item.getCode())) {
+				return true;
+			}
+		}
+		return false;
+    }
+    
     //
     private void registAddBtn() {
+    	
+    	//#573 - panel 編輯畫面中，picode號碼不應該重覆，且型態不可編輯
+    	JavaFxObservable.valuesOf(cb_picode.getEditor().textProperty())
+    	.doOnNext(s->{
+    		btn_add.setDisable(true);
+    		if (s.isEmpty()) {
+    			cb_picode.getEditor().pseudoClassStateChanged(errorCss, true);
+    			
+    		} else {
+    			// not matched
+    			if (!PiMaskNameList.contains(s)) {
+    				cb_picode.getEditor().pseudoClassStateChanged(errorCss, true);
+    				return;
+    			}
+    			// already chosen
+    			if (isPiCodeChosen(s)) {
+    					cb_picode.getEditor().pseudoClassStateChanged(errorCss, true);
+    					return;
+    			}
+    			    			
+        		btn_add.setDisable(false);
+    			cb_picode.getEditor().pseudoClassStateChanged(errorCss, false);
+    		}
+    	})
+    	.subscribe();
+    	
+    	
+    	//#573 - panel 編輯畫面中，picode號碼不應該重覆，且型態不可編輯
     	JavaFxObservable.actionEventsOf(btn_add)
     	.observeOn(JavaFxScheduler.platform())
     	.subscribe((ae)->{
-    		if(PiMaskNameList.contains(cb_picode.getValue())) {
+    		if (!PiMaskNameList.contains(cb_picode.getValue())) return;
+    		if (isPiCodeChosen(cb_picode.getValue())) return;
     			
-    			cb_picode.pseudoClassStateChanged(errorCss, false);
+    		PanelInfo new_item = new PanelInfo();
+    		new_item.setCode(cb_picode.getValue());
+    		new_item.setType(PiCodeTypeList.get(0));
+    		new_item.setTypeCode(EBeadType.ANALYTE);
+    		PanelInfoList.add(new_item);
     		
-    			PanelInfo new_item = new PanelInfo();
-    			new_item.setCode(cb_picode.getValue());
-    			new_item.setType(PiCodeTypeList.get(0));
-    			new_item.setTypeCode(EBeadType.ANALYTE);
-    			PanelInfoList.add(new_item);
-    		}
-    		else {
-    			cb_picode.pseudoClassStateChanged(errorCss, true);
-    		}
+    		cb_picode.setValue("");
     	});
     }
     
@@ -375,6 +411,8 @@ public class Panel_edit2Controller implements IChildWindowContent {
 			tf_name.pseudoClassStateChanged(errorCss, false);
 			Name_ExistFlag = true;
 		}
+    	
+    	btn_save.setDisable(!Name_ExistFlag);
     }
     
     //

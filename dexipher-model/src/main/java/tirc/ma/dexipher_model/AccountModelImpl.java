@@ -5,15 +5,14 @@ import java.io.File;
 import java.io.FileReader;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -23,7 +22,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-import net.minidev.json.writer.UpdaterMapper;
 import tirc.authority.AuthorityModel;
 import tirc.authority.DataObject;
 import tirc.authority.Menu;
@@ -31,9 +29,7 @@ import tirc.authority.Privilege;
 import tirc.authority.Session;
 import tirc.authority.SessionModel;
 import tirc.ma.dexipher_model.DexipherModelException.Reason;
-import tirc.tool.linker.DuplicateException;
 import tirc.tool.rdbasst.GenericsDAO;
-import tirc.tool.rdbasst.ObjectConverter;
 import tirc.tool.rdbasst.SQLWhere;
 
 public class AccountModelImpl implements AccountModel {
@@ -47,6 +43,7 @@ public class AccountModelImpl implements AccountModel {
 	@Autowired private ProtocolModel protocolModel ;
 	@Autowired private LogModel logModel ;
 	@Autowired private GenericsDAO licenseDAO;
+	@Autowired private GenericsDAO dataObjectDAO;
 	@Override
 	public void refresh() {
 		authModel.refresh();
@@ -57,10 +54,30 @@ public class AccountModelImpl implements AccountModel {
 	public void init() throws Exception {
 		authModel.setUserClass(User.class);
 		authModel.setRoleClass(Role.class);
-		if ( authModel.findAllUsers().size() != 0 ) {
+		
+		Collection<tirc.authority.User> users = authModel.findAllUsers(); 
+		if ( !users.isEmpty() ) {
 			for(Role role : findAllRoles(null)) {				
 				removePrivilegeByRole(EPrivilege.F_PiCodeMark_Import, role);
 			}
+			//#567 - 若存在同名group，但大小寫不同，在group list中會出現二筆記錄(如: admin_group和ADMIN_GROUP)
+			/* 將所有group轉換成大寫*/
+			for(tirc.authority.User user : users) {
+				user.setDefaultDataRole(user.getDefaultDataRole().toUpperCase());
+				Set<String> groups = new HashSet<String>();
+				for(String group : user.getGrantedDataRoles()) {
+					groups.add(group.toUpperCase());
+				}
+				user.setGrantedDataRoles(groups);
+				authModel.update(user);
+			}
+			//#567 - 若存在同名group，但大小寫不同，在group list中會出現二筆記錄(如: admin_group和ADMIN_GROUP)			
+			List<DataObject> dos = dataObjectDAO.findAll(DataObject.class);
+			for(DataObject o : dos) {
+				o.setGroupName(o.getGroupName().toUpperCase());
+				dataObjectDAO.update(o);
+			}
+			/*********************/
 			return ;
 		}
 		System.out.println( "befoo debug" + authModel.dumpNodes() );
@@ -79,7 +96,7 @@ public class AccountModelImpl implements AccountModel {
 			User user = new User() ;
 			user.setAccount(PLEXBIO_ADMIN);
 			user.setUserName(PLEXBIO_ADMIN);
-			user.setDefaultDataRole(PLEXBIO_ADMIN+"_group");
+			user.setDefaultDataRole(ROOT_GROUP);
 			user.setPassword(PLEXBIO_ADMIN);
 			user.getGrantedDataRoles().add("ALLDATA");
 			authModel.create(user);
@@ -88,7 +105,7 @@ public class AccountModelImpl implements AccountModel {
 			User user = new User() ;
 			user.setAccount("admin");
 			user.setUserName("admin");
-			user.setDefaultDataRole("admin_group");
+			user.setDefaultDataRole(ADMIN_GROUP);
 			user.setPassword("admin");
 			user.getGrantedDataRoles().add("ALLDATA");
 			authModel.create(user);
@@ -430,8 +447,6 @@ public class AccountModelImpl implements AccountModel {
 
 	@Override
 	public void updateDataObject(Session session, DataObject or) {
-		authModel.updateDataObject(or);
-		
 		//*********log*********
 		String objectName = null;
 		if(or.getType().equals("Assay")) {
@@ -444,6 +459,8 @@ public class AccountModelImpl implements AccountModel {
 				objectName = protocol.getProtocolName();
 		}
 		logModel.create(session,null,EAction.UPDATE,DataObject.class,or.getId(),"permission","type:"+or.getType()+", name:"+objectName);
+		
+		authModel.updateDataObject(or);
 	}
 
 	@Override

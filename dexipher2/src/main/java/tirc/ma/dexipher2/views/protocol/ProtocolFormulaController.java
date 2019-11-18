@@ -36,6 +36,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.tools.DialogUtil;
 import tirc.ma.dexipher2.tools.FormulaDesc;
@@ -336,7 +337,7 @@ public class ProtocolFormulaController {
     			try {
     				//檢查運算式
     				evaluator.setFormulaDesc(fd);
-    				evaluator.evaluate();
+    				evaluator.check(); //#569 - 定性公式錯誤訊息加強
 
     				FormulaItem item = new FormulaItem(fd); //#416: CR2-7 新增 Formula功能
         			formulaItemList.add(item);
@@ -345,8 +346,8 @@ public class ProtocolFormulaController {
         			if (null != this.dataDirty) dataDirty.set(true);   			
         			
     			} catch (Exception ex) {
-    				String title = I18N.get("dialog.title.error");
-    				DialogUtil.showErrorDialog(title, null, ex.getMessage(), null);
+    				//#569 - 定性公式錯誤訊息加強
+    				DeXipherUtil.logAndShowErrorDialog(logger, null, ex);
     			}
     			
     		});

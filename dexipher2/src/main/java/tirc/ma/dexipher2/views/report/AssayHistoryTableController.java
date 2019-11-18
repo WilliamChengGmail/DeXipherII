@@ -133,13 +133,17 @@ public class AssayHistoryTableController {
 					case ASSAYED:
 					   	icon = SVGIcons.getInstance().get(Type.AssayCompleted);
 						icon.getStyleClass().add("assay-status");
-						setGraphic(icon);						
+						setGraphic(icon);
+						//#572 - 表格中的文字一律置中對齊
+						this.setStyle("-fx-alignment: CENTER_LEFT;");
 						this.setTooltip(new Tooltip(I18N.get("assay.status_icon.completed.help")));
 						break;
 					case FINISHED:
 					   	icon = SVGIcons.getInstance().get(Type.AssayFinished);
 						icon.getStyleClass().add("assay-status");
-						setGraphic(icon);						
+						setGraphic(icon);
+						//#572 - 表格中的文字一律置中對齊
+						this.setStyle("-fx-alignment: CENTER_LEFT;");
 						this.setTooltip(new Tooltip(I18N.get("assay.status_icon.finished.help")));
 						break;
 					default:

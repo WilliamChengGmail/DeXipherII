@@ -17,6 +17,8 @@ import tirc.authority.Menu;
  */
 public interface AccountModel {
 	public final static String PLEXBIO_ADMIN = "root";
+	public final static String ROOT_GROUP = "ROOT_GROUP";
+	public final static String ADMIN_GROUP = "ADMIN_GROUP";
 	public final static String PLEXBIO_SERVICE = "service";
 	public final static String APPLICATION = "DeXipher";
 	/**

@@ -13,15 +13,15 @@ import javafx.stage.Stage;
 
 public class PlateUI_Starter extends Application {  
 	
-	final static Image DOG_1 =  new Image(PlateUI_Starter.class.getResource("/images/1.png").toString());
-    final static Image DOG_2 =  new Image(PlateUI_Starter.class.getResource("/images/2.png").toString());
-    final static Image DOG_3 =  new Image(PlateUI_Starter.class.getResource("/images/3.png").toString());
-    final static Image DOG_4 =  new Image(PlateUI_Starter.class.getResource("/images/4.png").toString());
-    final static Image DOG_5 =  new Image(PlateUI_Starter.class.getResource("/images/5.png").toString());
-    final static Image DOG_6 =  new Image(PlateUI_Starter.class.getResource("/images/6.png").toString());
-    final static Image DOG_7 =  new Image(PlateUI_Starter.class.getResource("/images/7.png").toString());
-    final static Image DOG_8 =  new Image(PlateUI_Starter.class.getResource("/images/8.png").toString());
-    final static Image DOG_9 =  new Image(PlateUI_Starter.class.getResource("/images/9.png").toString());
+	//final static Image DOG_1 =  new Image(PlateUI_Starter.class.getResource("/images/1.png").toString());
+    //final static Image DOG_2 =  new Image(PlateUI_Starter.class.getResource("/images/2.png").toString());
+    //final static Image DOG_3 =  new Image(PlateUI_Starter.class.getResource("/images/3.png").toString());
+    //final static Image DOG_4 =  new Image(PlateUI_Starter.class.getResource("/images/4.png").toString());
+    //final static Image DOG_5 =  new Image(PlateUI_Starter.class.getResource("/images/5.png").toString());
+    //final static Image DOG_6 =  new Image(PlateUI_Starter.class.getResource("/images/6.png").toString());
+    //final static Image DOG_7 =  new Image(PlateUI_Starter.class.getResource("/images/7.png").toString());
+    //final static Image DOG_8 =  new Image(PlateUI_Starter.class.getResource("/images/8.png").toString());
+    //final static Image DOG_9 =  new Image(PlateUI_Starter.class.getResource("/images/9.png").toString());
 
     @Override
     public void start(Stage primaryStage) { 
@@ -55,16 +55,16 @@ public class PlateUI_Starter extends Application {
     	plateUI.setBackgroundOpacity(20, 0.8);
     	
     	//test animation
-    	plateUI.setupAnimation( 100, DOG_1);
-    	plateUI.setupAnimation( 200, DOG_2);
-    	plateUI.setupAnimation( 300, DOG_3);
-    	plateUI.setupAnimation( 400, DOG_4);
-    	plateUI.setupAnimation( 500, DOG_5);
-    	plateUI.setupAnimation( 600, DOG_6);
-    	plateUI.setupAnimation( 700, DOG_7);
-    	plateUI.setupAnimation( 800, DOG_8);
-    	plateUI.setupAnimation( 900, DOG_9);
-    	plateUI.buildAnimation();
+    	//plateUI.setupAnimation( 100, DOG_1);
+    	//plateUI.setupAnimation( 200, DOG_2);
+    	//plateUI.setupAnimation( 300, DOG_3);
+    	//plateUI.setupAnimation( 400, DOG_4);
+    	//plateUI.setupAnimation( 500, DOG_5);
+    	//plateUI.setupAnimation( 600, DOG_6);
+    	//plateUI.setupAnimation( 700, DOG_7);
+    	//plateUI.setupAnimation( 800, DOG_8);
+    	//plateUI.setupAnimation( 900, DOG_9);
+    	//plateUI.buildAnimation();
     	
     	//event listener
     	plateUI.setEventListener(new PlateUIEventListener(){
@@ -125,12 +125,16 @@ public class PlateUI_Starter extends Application {
 			System.out.println("debug_simulateInsertType:" + plateUI.getInsertType());
 		}
 		if(endPos.col == 0 && endPos.row == 1){
-			System.out.println("debug_startAnimation");
-			plateUI.startAnimation(30);
+			//System.out.println("debug_startAnimation");
+			//plateUI.startAnimation(30);
+			System.out.println("setSelectionRepeatNumber(1)");
+			plateUI.setSelectionRepeatNumber(1);
 		}
 		if(endPos.col == 0 && endPos.row == 2){
-			System.out.println("debug_stopAnimation");
-			plateUI.stopAnimation();
+			//System.out.println("debug_stopAnimation");
+			//plateUI.stopAnimation();
+			System.out.println("setSelectionRepeatNumber(2)");
+			plateUI.setSelectionRepeatNumber(2);
 		}
 		if(endPos.col == 0 && endPos.row == 3){
 			System.out.println("debug_setInsertDirection:" + InsertDirection.HorizontalFirst.name());
@@ -154,7 +158,8 @@ public class PlateUI_Starter extends Application {
 		}
 		if(endPos.col == 0 && endPos.row == 8){
 			System.out.println("debug_remove");
-			plateUI.deleteCurrSelection();
+			//plateUI.deleteCurrSelection();
+			plateUI.deleteCurrSelectionPlusSameID();
 			//System.out.println("debug_change_background");
 			//plateUI.setBackgroundIcon(0, DOG_1, String.format("%02d", 66), true);
 		}

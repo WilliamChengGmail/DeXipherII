@@ -8,6 +8,7 @@ import org.springframework.dao.DuplicateKeyException;
 
 import io.reactivex.Observable;
 import tirc.ma.dexipher2.ErrorDef.ErrorType;
+import tirc.ma.dexipher2.tools.ScriptCheckException;
 import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.modules.reader.bmb.intf.RBSystemException;
 import tirc.ma.modules.reader.bmb.intf.RBSystemException.RBErrorType;
@@ -271,6 +272,15 @@ public class ErrorDefTable {
 		add(new ErrorDef(DeXipherException.class.getName(), DeXipherException.Reason.USER_CANCEL.name(), 50010, 
 				"operation abort({0}), user cancelled the operation", "error.reader.user_cancel"));
 
+		//#569 - 定性公式錯誤訊息加強
+		add(new ErrorDef(ScriptCheckException.class.getName(), ScriptCheckException.Reason.UNKNOWN.name(), 50011, 
+				"formula error({0}), error:{1}", "error.formula.unknown"));
+
+		add(new ErrorDef(ScriptCheckException.class.getName(), ScriptCheckException.Reason.VAR_NOT_DEFINED.name(), 50012, 
+				"formula error({0}), variable({1}) not defined", "error.formula.var_not_defined"));
+		
+		add(new ErrorDef(ScriptCheckException.class.getName(), ScriptCheckException.Reason.SYNTAX_ERROR.name(), 50013, 
+				"formula error({0}), syntax error at column number {1}.{2}", "error.formula.syntax_error"));
 		
 		//======================================
 		//
@@ -397,6 +407,8 @@ public class ErrorDefTable {
 		else if (ex instanceof RCCameraException)   msg = getMessage((RCCameraException)ex);
 		else if (ex instanceof DeXipherException)   msg = getMessage((DeXipherException)ex);
 		else if (ex instanceof DexipherModelException) msg = getMessage((DexipherModelException)ex);
+		//#569 - 定性公式錯誤訊息加強
+		else if (ex instanceof ScriptCheckException) msg = getMessage((ScriptCheckException)ex); 
 		else msg = getMessageWithErrorCode (ex.getClass().getName(), ex.getMessage());
 		
 		if (null==msg) {
@@ -424,6 +436,19 @@ public class ErrorDefTable {
 	private static ErrorMessage getMessage(RBSystemException ex) {
 		String err_name = ErrorDef.combineName( ex.getClass().getName(), ex.getType().name());
 		return getMessageWithErrorCode(err_name, ex.getMessage());		
+	}
+	//#569 - 定性公式錯誤訊息加強
+	private static ErrorMessage getMessage(ScriptCheckException ex) {
+		String err_name = ErrorDef.combineName( ex.getClass().getName(), ex.getReason().name());
+		switch(ex.getReason()) {
+		case SYNTAX_ERROR:
+			return getMessageWithErrorCode(err_name, String.valueOf(ex.getCol()), ex.getMessage());
+		case VAR_NOT_DEFINED:
+			return getMessageWithErrorCode(err_name, ex.getVarName());
+		case UNKNOWN:
+			return getMessageWithErrorCode(err_name, ex.getMessage());
+		}
+		return null;
 	}
 	
 	private static ErrorMessage getMessage(ReaderException ex) {	
