@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1102,8 +1103,14 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			// create piMask
 			List<PiMask> piMaskList = gson.fromJson(piMaskStr, new TypeToken<List<PiMask>>() {
 			}.getType());
-			for (PiMask piMask : piMaskList)
-				piMaskModel.create(session, piMask);
+			
+			//fix #574 - YG02與YQ05 bead code衝突，移除YG02參考
+			//Ignore PiMask
+			List<String> ignorePiMaskList = Arrays.asList(PiMaskModel.ignorePiMask);
+			for (PiMask piMask : piMaskList) {
+				if(!ignorePiMaskList.contains(piMask.getId()))
+					piMaskModel.create(session, piMask);
+			}
 			// create panel
 			try {
 				List<Panel> panels = gson.fromJson(panelStr, new TypeToken<List<Panel>>() {

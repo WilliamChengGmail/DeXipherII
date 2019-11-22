@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -373,8 +374,13 @@ public class ProtocolModelImpl implements ProtocolModel {
 			}catch(DuplicateKeyException e) {
 			}
 			
-			for(PiMask piMask:piMaskList)
-				piMaskModel.create(session, piMask);
+			//fix #574 - YG02與YQ05 bead code衝突，移除YG02參考
+			//Ignore PiMask
+			List<String> ignorePiMaskList = Arrays.asList(PiMaskModel.ignorePiMask);
+			for (PiMask piMask : piMaskList) {
+				if(!ignorePiMaskList.contains(piMask.getId()))
+					piMaskModel.create(session, piMask);
+			}
 			
 			//*********log*********
 			logModel.create(session,null,EAction.IMPORT,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());

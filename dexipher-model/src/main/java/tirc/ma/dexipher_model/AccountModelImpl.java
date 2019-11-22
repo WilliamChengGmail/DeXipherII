@@ -44,6 +44,7 @@ public class AccountModelImpl implements AccountModel {
 	@Autowired private LogModel logModel ;
 	@Autowired private GenericsDAO licenseDAO;
 	@Autowired private GenericsDAO dataObjectDAO;
+	
 	@Override
 	public void refresh() {
 		authModel.refresh();
@@ -56,28 +57,15 @@ public class AccountModelImpl implements AccountModel {
 		authModel.setRoleClass(Role.class);
 		
 		Collection<tirc.authority.User> users = authModel.findAllUsers(); 
+		
 		if ( !users.isEmpty() ) {
+			
 			for(Role role : findAllRoles(null)) {				
 				removePrivilegeByRole(EPrivilege.F_PiCodeMark_Import, role);
 			}
-			//#567 - 若存在同名group，但大小寫不同，在group list中會出現二筆記錄(如: admin_group和ADMIN_GROUP)
-			/* 將所有group轉換成大寫*/
-			for(tirc.authority.User user : users) {
-				user.setDefaultDataRole(user.getDefaultDataRole().toUpperCase());
-				Set<String> groups = new HashSet<String>();
-				for(String group : user.getGrantedDataRoles()) {
-					groups.add(group.toUpperCase());
-				}
-				user.setGrantedDataRoles(groups);
-				authModel.update(user);
-			}
-			//#567 - 若存在同名group，但大小寫不同，在group list中會出現二筆記錄(如: admin_group和ADMIN_GROUP)			
-			List<DataObject> dos = dataObjectDAO.findAll(DataObject.class);
-			for(DataObject o : dos) {
-				o.setGroupName(o.getGroupName().toUpperCase());
-				dataObjectDAO.update(o);
-			}
-			/*********************/
+			
+			convertGroupToUpperCase(users);
+			
 			return ;
 		}
 		System.out.println( "befoo debug" + authModel.dumpNodes() );
@@ -125,7 +113,26 @@ public class AccountModelImpl implements AccountModel {
 		}
 		updatePermissionByRole(null, role, privileges);
 	}
-	
+	private void convertGroupToUpperCase(Collection<tirc.authority.User> users) {
+		//#567 - 若存在同名group，但大小寫不同，在group list中會出現二筆記錄(如: admin_group和ADMIN_GROUP)
+		/* 將所有group轉換成大寫*/
+		for(tirc.authority.User user : users) {
+			user.setDefaultDataRole(user.getDefaultDataRole().toUpperCase());
+			Set<String> groups = new HashSet<String>();
+			for(String group : user.getGrantedDataRoles()) {
+				groups.add(group.toUpperCase());
+			}
+			user.setGrantedDataRoles(groups);
+			authModel.update(user);
+		}
+		//#567 - 若存在同名group，但大小寫不同，在group list中會出現二筆記錄(如: admin_group和ADMIN_GROUP)			
+		List<DataObject> dos = dataObjectDAO.findAll(DataObject.class);
+		for(DataObject o : dos) {
+			o.setGroupName(o.getGroupName().toUpperCase());
+			dataObjectDAO.update(o);
+		}
+		/*********************/
+	}
 	private List<FunctionPrivilege> changeMenu2FunctionPrivilege( List<Menu> list ) {
 		if ( list == null )
 			return null;

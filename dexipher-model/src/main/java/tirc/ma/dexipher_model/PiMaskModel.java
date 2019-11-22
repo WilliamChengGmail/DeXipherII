@@ -8,7 +8,9 @@ import tirc.authority.Session;
  * @see PiMask
  */
 public interface PiMaskModel {
-
+	//fix #574 - YG02與YQ05 bead code衝突，移除YG02參考
+	public static final String[] ignorePiMask = new String[] {"YG02"};
+	
 	/**
 	 * 新增PiMask(若Pi code存在則忽略) 
 	 * @param piMask
