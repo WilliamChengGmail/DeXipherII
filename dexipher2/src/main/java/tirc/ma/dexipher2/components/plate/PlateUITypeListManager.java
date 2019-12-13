@@ -17,7 +17,8 @@ public class PlateUITypeListManager {
 	public PlateUITypeListManager(){}
 	
 	public final static int NEVER_USE = -1;
-	private int lastRepeatNum = NEVER_USE; //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
+	//private int lastRepeatNum = NEVER_USE; //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
+	private Map<Integer, Integer> lastRepeatNumMap = new HashMap<Integer, Integer>(); //Jim 20191212: last repeat number 改為與 type 綁定
 	
 	/** 目前輸入的repeat次數會根據最後一個數字的重覆次數來決定下一個數字為何
 	 * @param type 哪一種type
@@ -43,12 +44,12 @@ public class PlateUITypeListManager {
 			SelectedItem item = new SelectedItem(type, wellIdx, 1);
 			typeList.add(item);
  			insertedItem[wellIdx] = item;
- 			lastRepeatNum = repeat;
+ 			lastRepeatNumMap.put(type, repeat);
 			return item;
 		}
 		int theSameCount = 1;
 		SelectedItem lastItem = typeList.get(typeList.size()-1);
-		if( lastRepeatNum == NEVER_USE || lastRepeatNum == repeat ) { //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
+		if( lastRepeatNumMap.get(type) == null || lastRepeatNumMap.get(type) == repeat ) { //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
 			//System.err.println(String.format("lastRepeatNum == NEVER_USE || lastRepeatNum == repeat %d, %d, %d, %d", lastRepeatNum, NEVER_USE, lastRepeatNum, repeat));
 			//System.out.println("lastNum:" + lastNum);
 			for(int i = typeList.size()-2;i>=0;i--){
@@ -63,7 +64,7 @@ public class PlateUITypeListManager {
 			theSameCount = Integer.MAX_VALUE; //Jim 20181226: 因應客戶要求，修改重覆碼時無條件進入下一號碼。 #374：多重複選擇機制修正，當選擇多重複時，應重新的sample計算起
 		}
 		
-		lastRepeatNum = repeat;
+		lastRepeatNumMap.put(type, repeat);
 		//System.out.println("theSameCount:" + theSameCount);
 		
 		if(theSameCount >= repeat){
@@ -138,6 +139,7 @@ public class PlateUITypeListManager {
 		
 		SelectedItem item = insertedItem[wellIdx];
 		typeList.remove(item);
+		clearLastRepeatNumber(item.type); //Jim 20191212: last repeat number 改為與 type 綁定
 		insertedItem[wellIdx] = null;
 		return true;
 	}
@@ -182,8 +184,9 @@ public class PlateUITypeListManager {
 	}
 	
 	//fix #568 - 選擇well位置時，隨機出現無法更換well type或重複數的問題依然存在
-	public void clearLastRepeatNumber() {		
-		lastRepeatNum = Integer.MAX_VALUE; // Jim 20191113: 加入刪除同號碼時，重置上次選擇號碼為最大值，讓下次加入的無條件加1
+	public void clearLastRepeatNumber(int type) {		
+		lastRepeatNumMap.put(type, Integer.MAX_VALUE); //Jim 20191212: last repeat number 改為與 type 綁定
+		//lastRepeatNum = Integer.MAX_VALUE; // Jim 20191113: 加入刪除同號碼時，重置上次選擇號碼為最大值，讓下次加入的無條件加1
 		System.out.println("clear last repeat number");
 	}
 	

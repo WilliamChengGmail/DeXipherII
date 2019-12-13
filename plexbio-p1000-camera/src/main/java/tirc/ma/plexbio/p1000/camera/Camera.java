@@ -896,7 +896,6 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 	private class BetterIDExecutor extends CmdExecutor {		
 		public synchronized int initBetterId(int iImgWidth, int iImgHeight){
 			if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
-			if (!isCameraOnline()) return CAMERA_OFF_LINE;
 			initExecution(SUCCESS);
 			
 			CameraInitBetterId initBetterId = new CameraInitBetterId();
@@ -917,7 +916,6 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		
 		public synchronized int exitBetterId(){
 			if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
-			if (!isCameraOnline()) return CAMERA_OFF_LINE;
 			initExecution(SUCCESS);
 			
 			CameraExitBetterId exitBetterId = new CameraExitBetterId();
@@ -936,7 +934,6 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		
 		public synchronized int setBetterIdMode(int type){
 			if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
-			if (!isCameraOnline()) return CAMERA_OFF_LINE;
 			initExecution(SUCCESS);
 			
 			CameraSetBetterIdMode setBetterIdMode = new CameraSetBetterIdMode();
@@ -965,7 +962,6 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		 */
 		public synchronized int doWhiteRecog(int isCountMode, int isCheckFloArea, int isFineDet, int detRadius, float detRadiusRatio, int imageBits, String imagePath){
 			if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
-			if (!isCameraOnline()) return CAMERA_OFF_LINE;
 			initExecution(SUCCESS);
 			
 			CameraDoWhiteRecog doWhiteRecog = new CameraDoWhiteRecog();
@@ -991,7 +987,6 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		
 		public synchronized int doFluRecog(int fluIdx, int imageBits, String imagePath){
 			if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
-			if (!isCameraOnline()) return CAMERA_OFF_LINE;
 			initExecution(SUCCESS);
 			
 			CameraDoFluRecog doFluRecog = new CameraDoFluRecog();
@@ -1013,7 +1008,6 @@ public class Camera extends PeripheralObject implements IOnlineListener {
 		
 		public synchronized int queryBetterIdResult(){
 			if (null==commDisp) return CAMERA_COMM_INIT_FAIL;
-			if (!isCameraOnline()) return CAMERA_OFF_LINE;
 			initExecution(SUCCESS);
 			
 			CameraQueryBetterIdResult cameraQueryBetterIdResult = new CameraQueryBetterIdResult();
