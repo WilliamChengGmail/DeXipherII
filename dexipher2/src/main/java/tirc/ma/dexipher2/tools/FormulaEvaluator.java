@@ -16,7 +16,8 @@ public class FormulaEvaluator {
     	this.fd = fd;
     }    
     public void check() throws Exception{
-		sc.check(fd.getCompleteFormula());
+    	//#585 - 公式比較符號，== 改成 =
+		sc.check(fd.getCompleteComputableFormula());
     }
     public boolean evaluate() throws Exception{
     	if (fd.isNonnegativeComparison()) {
@@ -25,10 +26,13 @@ public class FormulaEvaluator {
     		
     		String leftExpress = leftNegativeCheck?"0":fd.getLeftExpr();
     		String rightExpress = rightNegativeCheck?"0":fd.getRightExpr();
-
-    		return sc.check(leftExpress+fd.getCmp()+rightExpress);    		
+    		
+    		//#585 - 公式比較符號，== 改成 =
+    		String cmp =  ("=".equals(fd.getCmp())?"==":fd.getCmp());
+    		return sc.check(leftExpress+cmp+rightExpress);    		
     	} else {
-    		return sc.check(fd.getCompleteFormula());
+    		//#585 - 公式比較符號，== 改成 =
+    		return sc.check(fd.getCompleteComputableFormula());
     	}    	
     }
 }

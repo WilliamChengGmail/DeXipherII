@@ -3,9 +3,15 @@ package tirc.ma.dexipher2.views.analyze;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
+
+import org.apache.poi.util.ArrayUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,6 +19,7 @@ import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
 import io.reactivex.subjects.PublishSubject;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -39,6 +46,7 @@ import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.KitEnc;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.reader.Plate96Info;
 import tirc.ui.controls.InputHelper;
 
 public class KitEncConfirmController implements IChildWindowContent {
@@ -261,7 +269,46 @@ public class KitEncConfirmController implements IChildWindowContent {
 			return ret;
 		});
 		
-		checkUserSelection();		
+		checkUserSelection();
+		
+		//#595 - Kit Confirm畫面, 若有well沒有對到ENC時,跳出一個dialog提示User,避免若是well落在顯示範圍外時, User會沒有注意到
+		Platform.runLater(()->{
+			showWarnDialog(kitConfirmData);
+		});
+	
+	}
+	
+	//#595 - Kit Confirm畫面, 若有well沒有對到ENC時,跳出一個dialog提示User,避免若是well落在顯示範圍外時, User會沒有注意到
+	private void showWarnDialog(Map<Integer,KitEncCandidate> kitConfirmData) {
+		List<Integer> unknownWells = new ArrayList<>();
+		List<Integer> errorWells = new ArrayList<>();
+
+		kitConfirmData.values().forEach(item->{			
+			if ("UNKNOWN".equalsIgnoreCase(item.getId())) {
+				unknownWells.addAll(item.getWellIdxSet());
+			} else if ("ERROR".equalsIgnoreCase(item.getId())) {
+				errorWells.addAll(item.getWellIdxSet());
+			} else if (null==item.getKitEncList() || item.getKitEncList().isEmpty()) {
+				unknownWells.addAll(item.getWellIdxSet());
+			}
+		});		
+		
+		if (!unknownWells.isEmpty() || !errorWells.isEmpty()) { 	
+			Collections.sort(unknownWells);
+			Collections.sort(errorWells);
+			
+			List<String> unknownWellNames = unknownWells.stream().sorted()
+			.map(idx->Plate96Info.Index2Name(idx))
+			.collect(Collectors.toList());
+
+			List<String> errorWellNames = errorWells.stream().sorted()
+			.map(idx->Plate96Info.Index2Name(idx))
+			.collect(Collectors.toList());
+
+			KitMappingWarnDialog dialog = new KitMappingWarnDialog();
+			dialog.init(unknownWellNames, errorWellNames);
+			dialog.show();
+		}	
 	}
 	
 	class LotNumbersValueCell extends TableCell<KitEncChoiceItem, Integer> {

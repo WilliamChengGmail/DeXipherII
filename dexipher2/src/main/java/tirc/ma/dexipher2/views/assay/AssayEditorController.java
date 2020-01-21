@@ -1,6 +1,7 @@
 package tirc.ma.dexipher2.views.assay;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -298,7 +299,12 @@ public class AssayEditorController implements PlateUIEventListener {
 		.map(n->server.getAllCancerType())
 		.observeOn(JavaFxScheduler.platform())
 		.doOnNext(data->{
-			sampleTableController.getCancerItems().setAll(data);
+			//#581 - Assay編輯畫面，Cancel Type不允許使用者輸入
+			List<String> list = new ArrayList<>();
+			list.add("");
+			list.addAll(data);
+			//使用combox.setAll, combox.addAll似乎有Bug
+			sampleTableController.getCancerItems().setAll(list);
 		});
 	}
 	
@@ -442,7 +448,7 @@ public class AssayEditorController implements PlateUIEventListener {
 			if (null==item) continue;
 			
 			sample.setSampleDesc(item.descProperty().get());
-			sample.setSpecimenId(item.specimenProperty().get());
+			sample.setSpecimenId(item.specimenProperty().get());			
 			sample.setCancerType(item.cancertypeProperty().get());
 			sample.setPatientName(item.patientnameProperty().get());
 			

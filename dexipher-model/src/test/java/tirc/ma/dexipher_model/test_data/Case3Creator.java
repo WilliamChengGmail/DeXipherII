@@ -46,6 +46,7 @@ public class Case3Creator  {
 	@Autowired private TestDataCreator rawAssayD ;
 	@Autowired private TestDataCreator rawAssayE ;
 	@Autowired private TestDataCreator rawAssayF ;
+	@Autowired private TestDataCreator rawAssayG ;
 	@Autowired private KitEncA kitEnc ;
 	private Gson gson = new Gson(); 
 	private Session session ;
@@ -192,6 +193,18 @@ public class Case3Creator  {
 		kitEnc.setVersion(ERecognitionVersion.V7);
 		kitEncModel.create(session, kitEnc);
 	}
-	
+	/*
+	1-95 正常塞對應的bead，對應至 KitA & KitB & KitC & unknown
+	96 沒塞任何bead
+	 */
+	@Test
+	public void TC004() throws Exception {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
+		String timestamp = sdf.format(new Date());		
+		String rawAssayId = "KitAssay" + timestamp;
+								
+		session = accountModel.createSession( AccountModel.PLEXBIO_ADMIN, AccountModel.PLEXBIO_ADMIN, ELicense.RUO, null ) ;
+		rawAssayG.create(session, rawAssayId);
+	}
 
 }

@@ -27,6 +27,7 @@ xcopy /Y %CLIENT_DIR%\target\locale %RELEASE_DIR%\client\locale /e
 copy  /Y %CLIENT_DIR%\target\dexipher2.jar %RELEASE_DIR%\client
 copy  /Y %CLIENT_DIR%\target\run.bat %RELEASE_DIR%\client
 copy  /Y %CLIENT_DIR%\target\runConsole.bat %RELEASE_DIR%\client
+copy  /Y %CLIENT_DIR%\target\splash.jpg %RELEASE_DIR%\client
 copy  /Y %CLIENT_DIR%\release-notes.txt %RELEASE_DIR%\client
 
 

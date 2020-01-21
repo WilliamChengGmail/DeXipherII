@@ -53,7 +53,13 @@ public class FormulaDesc {
 
 	public String getCompleteFormula() {
 		return leftExpr + cmp + rightExpr;
-	}		
+	}	
+	
+	//#585 - 公式比較符號，== 改成 =
+	public String getCompleteComputableFormula() {
+		return leftExpr + ("=".equals(cmp)?"==":cmp) + rightExpr;
+	}
+	
 	public String getMappingMessage(boolean result) {
 		return result?yesMappingMsg:noMappingMsg;
 	}

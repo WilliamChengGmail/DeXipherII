@@ -87,11 +87,14 @@ public class DeXipherSettings  extends AbstractSettings {
 		if (loadDefault("dexipher_date_pattern","MM/dd/yyyy")) change = true;
 
 		// #565 - 在History中選擇Ruo Assay->Report，可呼叫RUO App
-		if (loadDefault("dexipher_ruo_quantitative_app","")) change = true;
+		// #576 - 加入預載定量APP程式，在RUO定量檢視時可呼叫此程式
+		if (loadDefault("dexipher_ruo_quantitative_app","C:\\Program Files\\PlexBio\\APPS\\Quantitative_APP\\Quantitative_APP.exe")) change = true;
 		if (loadDefault("dexipher_ruo_qualitative_app","")) change = true;
 		
-		if (getVer()<2) {
-			this.setVer(2);
+		// #576 - 加入預載定量APP程式，在RUO定量檢視時可呼叫此程式
+		if (getVer()<3) {
+			this.setVer(3);
+			this.getData().put("dexipher_ruo_quantitative_app","C:\\Program Files\\PlexBio\\APPS\\Quantitative_APP\\Quantitative_APP.exe");
 			change = true;
 		}
 		

@@ -268,7 +268,13 @@ public class AssayAnalyzerController  {
 		.doOnError(ex->logger.error("failed to get cancer list", ex))
 		.observeOn(JavaFxScheduler.platform())
 		.subscribe(result->{
-			sampleMemoTableController.getCancerItems().setAll(result);
+			//#581 - Assay編輯畫面，Cancel Type不允許使用者輸入
+			List<String> data = new ArrayList<>();
+			data.add("");
+			data.addAll(result);
+			//使用combox.setAll, combox.addAll似乎有Bug
+			sampleMemoTableController.getCancerItems().setAll(data); 
+			
 		});		
 	}
 	
@@ -1997,22 +2003,22 @@ public class AssayAnalyzerController  {
 		//#481 - [CR20190417-2.10.4]  新增 Activate Portal Service欄位
 		DeXipherSettings setting = DeXipherSettings.getInstance();
 		if (setting.getDexipher_show_all_sample_columns()) {
-			sampleMemoTableController.setCompactMode(false);
-			
-			//#360 -  dilution for RUO/MD quantitative
-			if (null!=curAssay) {
-				ECreateType createType = curAssay.getRawAssay().getCreateType();
-				
-				if (ECreateType.MD_QUANTITATIVE==createType||ECreateType.RUO_QUANTITATIVE==createType) {
-					this.sampleMemoTableController.setDilutionColumnVisible(true);
-				} else {
-					this.sampleMemoTableController.setDilutionColumnVisible(false);			
-				}
-			}
-
+			sampleMemoTableController.setCompactMode(false);			
 		} else {
 			sampleMemoTableController.setCompactMode(true);
 		}
+		//#577 - 定量assay(AssayKit/RUO)時，Dilution欄位皆顯示
+		//#360 -  dilution for RUO/MD quantitative
+		if (null!=curAssay) {
+			ECreateType createType = curAssay.getRawAssay().getCreateType();
+			
+			if (ECreateType.MD_QUANTITATIVE==createType||ECreateType.RUO_QUANTITATIVE==createType) {
+				this.sampleMemoTableController.setDilutionColumnVisible(true);
+			} else {
+				this.sampleMemoTableController.setDilutionColumnVisible(false);			
+			}
+		}
+
 		
 	}
 

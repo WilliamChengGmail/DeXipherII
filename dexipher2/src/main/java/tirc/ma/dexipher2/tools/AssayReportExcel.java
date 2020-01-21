@@ -335,17 +335,39 @@ public class AssayReportExcel {
 		
 		return 0;    	
     };
+    
+	//#590 - 在Summary Report中，增加SpecimenID及PICODE TYPE/Desc欄位，公式顏色修正(true:灰底，false:白底)
+
+    private static int SUMMARY_REPORT_PICODE_BEGIN_COL_IDX = 3;
+	private static int SUMMARY_REPORT_DISC_COUNT_HEADER_ROW_IDX = 9;
+    	
+	private static int SUMMARY_REPORT_WELL_NAME_COL_IDX = 0;
+	private static int SUMMARY_REPORT_SPECIMEN_ID_COL_IDX = 1;
+	private static int SUMMARY_REPORT_WELL_TYPE_COL_IDX = 2;
+	
+	private static int SUMMARY_REPORT_MFI_TEMPLATE_ROW_IDX = 15;
+	private static int SUMMARY_REPORT_MFI_TEMPLATE_ROW_SIZE =5;
+	private static int SUMMARY_REPORT_MFI_TEMPLATE_COL_IDX = 0;
+	private static int SUMMARY_REPORT_MFI_TEMPLATE_COL_SIZE = 3;
+	
+	private static int SUMMARY_REPORT_HEADER_SIZE = 5;
+    private static int SUMMARY_REPORT_HEADER_PICODE_TYPE_ROW_OFFSET = 1;
+    private static int SUMMARY_REPORT_HEADER_PICODE_DESC_ROW_OFFSET = 2;
+    private static int SUMMARY_REPORT_HEADER_PICODE_ID_ROW_OFFSET = 3;
+    
     //#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
-	private void summaryResult_create_header(XSSFSheet sheet, List<String> picodelist, int discCountHeaderRow, int mfiHeaderRow, int headerSize) {
+    //#590 - 在Summary Report中，增加SpecimenID及PICODE TYPE/Desc欄位，公式顏色修正(true:灰底，false:白底)
+	private void summaryResult_create_header(XSSFSheet sheet, List<String> picodelist, int discCountHeaderRow, int mfiHeaderRow, int headerSize, int piCodeBeginCol) {
 		
-		AtomicInteger piCodeBeginCol = new AtomicInteger(2);
+		AtomicInteger piCodeIdx = new AtomicInteger(piCodeBeginCol);
 		
-		CellStyle cs_picode = sheet.getRow(discCountHeaderRow+1).getCell(1).getCellStyle();
+		
+		CellStyle cs_picode = sheet.getRow(discCountHeaderRow+3).getCell(1).getCellStyle();
 		
 		picodelist.forEach(picode->{
-			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+1), piCodeBeginCol.get(), picode, cs_picode);
-			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+2), piCodeBeginCol.get(), "", ct);
-			piCodeBeginCol.incrementAndGet();
+			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+SUMMARY_REPORT_HEADER_PICODE_ID_ROW_OFFSET), piCodeIdx.get(), picode, cs_picode);
+			ExcelProc_Obj.setCellValueasStyle(sheet.getRow(discCountHeaderRow+SUMMARY_REPORT_HEADER_PICODE_ID_ROW_OFFSET+1), piCodeIdx.get(), "", ct);
+			piCodeIdx.incrementAndGet();
 		});
 				
 		
@@ -356,14 +378,10 @@ public class AssayReportExcel {
 	
 	}
 
-	private void summaryResult_clear_mfi_template(XSSFSheet sheet) {
-		int beginRow = 13;
-		int endRow = 15;
-		int beginCol = 0;
-		int endCol = 1;
-		
-		for (int r=beginRow; r<=endRow; r++) {
-			for (int c=beginCol; c<=endCol; c++) {
+	private void summaryResult_clear_mfi_template(XSSFSheet sheet, int beginRow, int rowSize, int beginCol, int colSize) {
+
+		for (int r=beginRow; r<beginRow+rowSize; r++) {
+			for (int c=beginCol; c<beginCol+colSize; c++) {
 				sheet.getRow(r).createCell(c);
 			}
 		}		
@@ -371,6 +389,7 @@ public class AssayReportExcel {
 	
 	//#371: excel output performance tunning
 	//#381: [CR20190104-7#3] DexipherII 程式和Excel資料輸出欄位排序，依照Well Type 順序顯示
+	//#590 - 在Summary Report中，增加SpecimenID及PICODE TYPE/Desc欄位，公式顏色修正(true:灰底，false:白底)
 	private void set_SummaryReport_SummaryResult_Page(XSSFWorkbook book, int sheetidx, ObservableList<ReportTableItem> records) {
 		
 		XSSFSheet sheet = book.getSheetAt(sheetidx);
@@ -382,16 +401,15 @@ public class AssayReportExcel {
 		TreeMap<String, List<ReportTableItem>> sortedMap = new TreeMap<>(cmp_sampleType_sampleSN_wellIdx);
 		sortedMap.putAll(map);
 
-		int piCodeBeginColIdx = 2;
-		int headerSize = 3;
-		int discCountHeaderBeginRowIdx = 9;
-		int mfiHeaderBeginRowIdx = discCountHeaderBeginRowIdx+headerSize+sortedMap.size()+1;
-				
-		summaryResult_clear_mfi_template(sheet);
-		summaryResult_create_header(sheet, piCodeList, discCountHeaderBeginRowIdx, mfiHeaderBeginRowIdx, headerSize);
+		final int mfiHeaderBeginRowIdx = SUMMARY_REPORT_DISC_COUNT_HEADER_ROW_IDX+SUMMARY_REPORT_HEADER_SIZE+sortedMap.size()+1;
 		
-		int discCountDataBeginRowIdx = discCountHeaderBeginRowIdx+headerSize;
-		int mfiDataBeginRowIdx = mfiHeaderBeginRowIdx+headerSize;
+		summaryResult_clear_mfi_template(sheet, 
+				SUMMARY_REPORT_MFI_TEMPLATE_ROW_IDX, SUMMARY_REPORT_MFI_TEMPLATE_ROW_SIZE, 
+				SUMMARY_REPORT_MFI_TEMPLATE_COL_IDX, SUMMARY_REPORT_MFI_TEMPLATE_COL_SIZE);
+		summaryResult_create_header(sheet, piCodeList, SUMMARY_REPORT_DISC_COUNT_HEADER_ROW_IDX, mfiHeaderBeginRowIdx, SUMMARY_REPORT_HEADER_SIZE, SUMMARY_REPORT_PICODE_BEGIN_COL_IDX);
+		
+		int discCountDataBeginRowIdx = SUMMARY_REPORT_DISC_COUNT_HEADER_ROW_IDX+SUMMARY_REPORT_HEADER_SIZE;
+		int mfiDataBeginRowIdx = mfiHeaderBeginRowIdx+SUMMARY_REPORT_HEADER_SIZE;
 		
 		AtomicInteger dataRowIdx = new AtomicInteger(0);
 		
@@ -400,7 +418,7 @@ public class AssayReportExcel {
 			XSSFRow countRow = sheet.createRow(discCountDataBeginRowIdx + dataRowIdx.get());
 			XSSFRow mfiRow = sheet.createRow(mfiDataBeginRowIdx + dataRowIdx.get());
 			
-			for(int i=0;i<(piCodeBeginColIdx+piCodeList.size());i++) {
+			for(int i=0;i<(SUMMARY_REPORT_PICODE_BEGIN_COL_IDX+piCodeList.size());i++) {
 				ExcelProc_Obj.setCellValueasStyle(countRow, i, 0, ct);
 				ExcelProc_Obj.setCellValueasStyle(mfiRow, i, 0, ct);
 			}
@@ -408,15 +426,29 @@ public class AssayReportExcel {
 			for(int i=0;i<list.size();i++) {
 				ReportTableItem item = list.get(i);
 				if (0==i) {
-					ExcelProc_Obj.setCellValueasStyle(countRow, 0, item.getWellName(), ct);
-					ExcelProc_Obj.setCellValueasStyle(countRow, 1, item.getWellType(), ct);
+					ExcelProc_Obj.setCellValueasStyle(countRow, SUMMARY_REPORT_WELL_NAME_COL_IDX, item.getWellName(), ct);
+					ExcelProc_Obj.setCellValueasStyle(countRow, SUMMARY_REPORT_SPECIMEN_ID_COL_IDX, getDescText(item.getSpecimenID()), ct);					
+					ExcelProc_Obj.setCellValueasStyle(countRow, SUMMARY_REPORT_WELL_TYPE_COL_IDX, item.getWellType(), ct);
 					
-					ExcelProc_Obj.setCellValueasStyle(mfiRow, 0, item.getWellName(), ct);
-					ExcelProc_Obj.setCellValueasStyle(mfiRow, 1, item.getWellType(), ct);
+					ExcelProc_Obj.setCellValueasStyle(mfiRow, SUMMARY_REPORT_WELL_NAME_COL_IDX, item.getWellName(), ct);
+					ExcelProc_Obj.setCellValueasStyle(mfiRow, SUMMARY_REPORT_SPECIMEN_ID_COL_IDX, getDescText(item.getSpecimenID()), ct);					
+					ExcelProc_Obj.setCellValueasStyle(mfiRow, SUMMARY_REPORT_WELL_TYPE_COL_IDX, item.getWellType(), ct);
 				}
-				int colIdx = piCodeBeginColIdx + piCodeList.indexOf(item.getPiCode());
+				int colIdx = SUMMARY_REPORT_PICODE_BEGIN_COL_IDX + piCodeList.indexOf(item.getPiCode());
 				ExcelProc_Obj.setCellValueasStyle(countRow, colIdx, item.getBeadCount(), ct);
 				ExcelProc_Obj.setCellValueasStyle(mfiRow, colIdx, item.getMfi(), ct);
+				
+				//#590 - 在Summary Report中，增加SpecimenID及PICODE TYPE/Desc欄位，公式顏色修正(true:灰底，false:白底)
+				XSSFRow piCodeTypeHeaderRow = sheet.getRow(SUMMARY_REPORT_DISC_COUNT_HEADER_ROW_IDX+SUMMARY_REPORT_HEADER_PICODE_TYPE_ROW_OFFSET);
+				XSSFRow piCodeDescHeaderRow = sheet.getRow(SUMMARY_REPORT_DISC_COUNT_HEADER_ROW_IDX+SUMMARY_REPORT_HEADER_PICODE_DESC_ROW_OFFSET);
+				ExcelProc_Obj.setCellValueasStyle(piCodeTypeHeaderRow, colIdx, getDescText(item.getBeadType()), ct);
+				ExcelProc_Obj.setCellValueasStyle(piCodeDescHeaderRow, colIdx, getDescText(item.getBeadDesc()), ct);
+				//#590 - 在Summary Report中，增加SpecimenID及PICODE TYPE/Desc欄位，公式顏色修正(true:灰底，false:白底)
+				piCodeTypeHeaderRow = sheet.getRow(mfiHeaderBeginRowIdx+SUMMARY_REPORT_HEADER_PICODE_TYPE_ROW_OFFSET);
+				piCodeDescHeaderRow = sheet.getRow(mfiHeaderBeginRowIdx+SUMMARY_REPORT_HEADER_PICODE_DESC_ROW_OFFSET);
+				ExcelProc_Obj.setCellValueasStyle(piCodeTypeHeaderRow, colIdx, getDescText(item.getBeadType()), ct);
+				ExcelProc_Obj.setCellValueasStyle(piCodeDescHeaderRow, colIdx, getDescText(item.getBeadDesc()), ct);
+
 			}
 			
 			dataRowIdx.incrementAndGet();
@@ -435,7 +467,7 @@ public class AssayReportExcel {
 			logger.debug("qualitative protocol formula size:{}", formulaList.size());
 			
 			if (!formulaList.isEmpty()) {
-				int formulaBeginRowIdx = mfiHeaderBeginRowIdx+headerSize+sortedMap.size()+1;
+				int formulaBeginRowIdx = mfiHeaderBeginRowIdx+SUMMARY_REPORT_HEADER_SIZE+sortedMap.size()+1;
 				summaryResult_write_formula_section(sheet, formulaBeginRowIdx, sortedMap, formulaList);
 			}			
 		}		
@@ -458,9 +490,11 @@ public class AssayReportExcel {
 		xssRow = sheet.createRow(beginIdx+row);
 		row++;
 		ExcelProc_Obj.setCellValueasStyle(xssRow, 0, "", this.ct_black);
-		ExcelProc_Obj.setCellValueasStyle(xssRow, 1, "πCode", this.ct_black);
+		//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明 
+		ExcelProc_Obj.setCellValueasStyle(xssRow, 1, "Condition", this.ct_black);
 		for (int i=0; i<formulaList.size(); i++) {
-			ExcelProc_Obj.setCellValueasStyle(xssRow, (2+i), "F"+i , this.ct_black);
+			//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明 
+			ExcelProc_Obj.setCellValueasStyle(xssRow, (2+i), String.valueOf(i+1) , this.ct_black);
 		}
 		
 		xssRow = sheet.createRow(beginIdx+row);
@@ -643,10 +677,11 @@ public class AssayReportExcel {
 			summaryReportColumns.add(ESummaryReportColumn.CancerType);
 			summaryReportColumns.add(ESummaryReportColumn.PatientName);
 			summaryReportColumns.add(ESummaryReportColumn.PatientDOB);			
-			if (isQuantitativeAssay()) {
-				summaryReportColumns.add(ESummaryReportColumn.Dilution);							
-			}
 		} 
+		//#577 - 定量assay(AssayKit/RUO)時，Dilution欄位皆顯示
+		if (isQuantitativeAssay()) {
+			summaryReportColumns.add(ESummaryReportColumn.Dilution);							
+		}
 		summaryReportColumns.add(ESummaryReportColumn.PiCodeAnalyte);
 		summaryReportColumns.add(ESummaryReportColumn.PiCodeDesc);
 		summaryReportColumns.add(ESummaryReportColumn.MFI_SD);
@@ -730,10 +765,10 @@ public class AssayReportExcel {
 		sampleInfoColumns.add(ESampleInfoColumn.WellType);
 		sampleInfoColumns.add(ESampleInfoColumn.Well);
 		sampleInfoColumns.add(ESampleInfoColumn.PatientID);
-		if (this.fullColumnMode) {
-			if (isQuantitativeAssay()) {
-				sampleInfoColumns.add(ESampleInfoColumn.Dilution);				
-			}			
+		
+		//#577 - 定量assay(AssayKit/RUO)時，Dilution欄位皆顯示
+		if (isQuantitativeAssay()) {
+			sampleInfoColumns.add(ESampleInfoColumn.Dilution);				
 		}
 		
 		for (int ci=0; ci<sampleInfoColumns.size(); ci++) {
@@ -937,7 +972,7 @@ public class AssayReportExcel {
 		set_SummaryReportInfo(new_item, 1, assay.getRawAssay().getAssayName(), 
 				ObjectConverter.convert(assay.getCreatedTS(), LocalDateTime.class),
 				login_user.getAccount(), Min_MicroDisc_Count, Replicate_mfi);
-				
+
 		// set information to page
 		logger.info("begin to fill SummaryResult ");
 		set_SummaryReport_SummaryResult_Page(new_item, 1, records);
@@ -988,7 +1023,7 @@ public class AssayReportExcel {
 		PatientName("Patient\nName"),
 		PatientDOB("Patient\nDOB"),
 		Dilution("Dilution"),
-		PiCodeAnalyte("πCode\nAnalyte"),
+		PiCodeAnalyte("πCode\nType"),
 		PiCodeDesc("πCode\nDescription"),
 		MFI_SD("MFI SD"),
 		MFI_SV("MFI CV");

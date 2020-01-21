@@ -119,9 +119,9 @@ public class ProtocolParamController {
     private EWeight[] weights = {
         EWeight.BEST,
     	EWeight.ONE_DIVIVE_Y,
-    	EWeight.ONE_DIVIVE_X,
+    	//EWeight.ONE_DIVIVE_X, //#587 - 取消1/x, 1/x^2選項及說明
     	EWeight.ONE_DIVIVE_Y_SQUARE,
-    	EWeight.ONE_DIVIVE_X_SQUARE,
+    	//EWeight.ONE_DIVIVE_X_SQUARE, //#587 - 取消1/x, 1/x^2選項及說明
     	EWeight.NONE
     };
 
@@ -734,20 +734,34 @@ public class ProtocolParamController {
     	gridPane.setHgap(5.0);
     	gridPane.setVgap(5.0);
     	
-        Label weightingBestHelpLabel = new Label(I18N.get("quantitative.weighting_method.best.help"));
-        Label weighting1divYHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_y.help"));
-        Label weighting1divXHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_x.help"));
-        Label weighting1divYSqrHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_y_sqr.help"));
-        Label weighting1divXSqrHelpLabel = new Label(I18N.get("quantitative.weighting_method.1_div_x_sqr.help"));
-        Label weightingNoneHelpLabel = new Label(I18N.get("quantitative.weighting_method.none.help"));
-		
-        gridPane.add(weightingBestHelpLabel, 0, 0);
-        gridPane.add(weighting1divYHelpLabel, 0, 1);
-        gridPane.add(weighting1divXHelpLabel, 0, 2);
-        gridPane.add(weighting1divYSqrHelpLabel, 0, 3);
-        gridPane.add(weighting1divXSqrHelpLabel, 0, 4);
-        gridPane.add(weightingNoneHelpLabel, 0, 5);
-        
+    	 //#587 - 取消1/x, 1/x^2選項及說明
+    	for (int idx=0; idx<weights.length; idx++) {
+    		Label label = null;
+    		switch (weights[idx]) {
+			case BEST:
+		        label = new Label(I18N.get("quantitative.weighting_method.best.help"));
+				break;
+			case ONE_DIVIVE_Y:
+				label = new Label(I18N.get("quantitative.weighting_method.1_div_y.help"));
+				break;
+			case ONE_DIVIVE_X:
+				label = new Label(I18N.get("quantitative.weighting_method.1_div_x.help"));
+				break;
+			case ONE_DIVIVE_X_SQUARE:
+				label = new Label(I18N.get("quantitative.weighting_method.1_div_x_sqr.help"));
+				break;
+			case ONE_DIVIVE_Y_SQUARE:
+				label = new Label(I18N.get("quantitative.weighting_method.1_div_y_sqr.help"));
+				break;
+			case NONE:
+				label = new Label(I18N.get("quantitative.weighting_method.none.help"));
+				break;
+			default:
+				break;    		
+    		}
+    		gridPane.add(label, 0, idx);
+    	}
+    	
         return pane;
 
 	}

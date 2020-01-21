@@ -85,7 +85,7 @@ public interface AssayModel {
 	void updateAssayStatus(Session session, String assayId, EAssayStatus status);
 	
 	/**
-	 * 更新AssaySampe
+	 * 更新AssaySample
 	 * @param assayId 指定的assay ID
 	 * @param assaySample 欲更新的AssaySample
 	 * @see AssaySample

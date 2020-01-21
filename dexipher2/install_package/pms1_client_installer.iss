@@ -55,6 +55,8 @@ Source: "{#PreinstallPath}\AVTGigETL_Win32.msi"; DestDir: "{tmp}"; DestName: "AV
 Source: "{#PreinstallPath}\vcredist_x64.exe"; DestDir: "{tmp}"; DestName: "vcredist_x64.exe"; Check: IsWin64 AND VCRedistNeedsInstall();
 Source: "{#SourcePath}\run.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; #576 - 加入預載定量APP程式，在RUO定量檢視時可呼叫此程式
+Source: "{#PreinstallPath}\Quantitative_APP\*"; DestDir: "{pf}\{#MyAppPublisher}\APPS\Quantitative_APP"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]

@@ -308,7 +308,7 @@ public class KitQnController extends WorkspaceController implements IAssayEditOp
 		if (setting.getDexipher_show_all_sample_columns()) {
 			editorController.setSampleTableCompactView(false, true);
 		} else {
-			editorController.setSampleTableCompactView(true, false);
+			editorController.setSampleTableCompactView(true, true); //#577 - 定量assay(AssayKit/RUO)時，Dilution欄位皆顯示
 		}
 
 	}

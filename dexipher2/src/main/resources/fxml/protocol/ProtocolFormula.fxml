@@ -16,6 +16,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <AnchorPane xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.protocol.ProtocolFormulaController">
    <children>
@@ -58,6 +59,9 @@
                      <VBox.margin>
                         <Insets top="5.0" />
                      </VBox.margin>
+                     <font>
+                        <Font size="10.0" />
+                     </font>
                   </CheckBox>
                   <Pane prefHeight="20.0" />
                   <HBox alignment="CENTER">
@@ -78,6 +82,7 @@
                <children>
                   <TableView fx:id="formulaTable" prefHeight="200.0" prefWidth="200.0" HBox.hgrow="SOMETIMES">
                     <columns>
+                        <TableColumn fx:id="formulaSn" maxWidth="600.0" prefWidth="75.0" text="#" />
                       <TableColumn fx:id="formulaCol" maxWidth="4000.0" prefWidth="75.0" text="Conditon" />
                         <TableColumn fx:id="yesMsgCol" maxWidth="2000.0" prefWidth="75.0" text="Yes" />
                         <TableColumn fx:id="noMsgCol" maxWidth="2000.0" prefWidth="75.0" text="No" />

@@ -2,7 +2,9 @@ package tirc.ma.dexipher2.views.protocol;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +16,7 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -96,7 +99,11 @@ public class ProtocolFormulaController {
 	    private CheckBox nonNegativeCb;
 	    
 	    @FXML
-	    private TableView<FormulaItem> formulaTable;
+	    private TableView<FormulaItem> formulaTable; 
+
+	    //#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明 
+	    @FXML
+	    private TableColumn<FormulaItem, String> formulaSn;
 
 	    @FXML
 	    private TableColumn<FormulaItem, String> formulaCol;
@@ -203,7 +210,8 @@ public class ProtocolFormulaController {
 		private void init_cmpCb() {
 	    	cmpCb.getItems().add(">=");
 	    	cmpCb.getItems().add("<=");
-	    	cmpCb.getItems().add("==");  //fix issue - should be a boolean expression
+	    	//#585 - 公式比較符號，== 改成 =
+	    	cmpCb.getItems().add("="); 
 	    	cmpCb.getItems().add(">");
 	    	cmpCb.getItems().add("<");
 	    	cmpCb.getItems().add("!=");
@@ -276,7 +284,8 @@ public class ProtocolFormulaController {
 			formulaTable.setPlaceholder(new Label(""));
 			
 			formulaTable.setEditable(true);
-						
+			//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明
+			formulaSn.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().getSn())));
 			formulaCol.setCellValueFactory(v->new SimpleStringProperty(v.getValue().getDesc().getCompleteFormula()));		
 
 			yesMsgCol.setCellValueFactory(v->new SimpleStringProperty(v.getValue().getDesc().getYesMappingMsg()));
@@ -338,8 +347,10 @@ public class ProtocolFormulaController {
     				//檢查運算式
     				evaluator.setFormulaDesc(fd);
     				evaluator.check(); //#569 - 定性公式錯誤訊息加強
-
+    				
     				FormulaItem item = new FormulaItem(fd); //#416: CR2-7 新增 Formula功能
+    				//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明 
+    				item.setSn(formulaItemList.size()+1);
         			formulaItemList.add(item);
         			resetFormulaFields();
         			//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
@@ -366,6 +377,11 @@ public class ProtocolFormulaController {
     				if (formulaItemList.isEmpty()) {
     					deleteBtn.setDisable(true);
     				}
+    				//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明
+    				for (int i=0; i<formulaItemList.size(); i++) {
+    					formulaItemList.get(i).setSn(i+1);
+    				}
+    				
     				//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗	
     				if (null != this.dataDirty) dataDirty.set(true);
     			}
@@ -374,6 +390,8 @@ public class ProtocolFormulaController {
 	    private void setBeads(List<ProtocolBeadDef> protocolBeads) {	    	
 	    	
 	    	List<String> piList = new ArrayList<>();
+	    	//#592 - 在protocol formula中，picode下拉選項，加入description文字
+	    	Map<String, String> piDescMap = new HashMap<>();
 	    	
 	    	for (int i=0; i<protocolBeads.size(); i++) {
 	    		ProtocolBeadDef bead = protocolBeads.get(i);	    		
@@ -382,9 +400,13 @@ public class ProtocolFormulaController {
 	    		evaluator.setVariable(bead.getMaskId(), 1);
 	    		
 	    		piList.add(bead.getMaskId());
+	    			    		
+	    		//#592 - 在protocol formula中，picode下拉選項，加入description文字
+	    		piDescMap.put(bead.getMaskId(), bead.getBeadDesc());
 	    	}
 	    	
-	    	calculatorController.setPiCodes(piList);
+	    	//#592 - 在protocol formula中，picode下拉選項，加入description文字
+	    	calculatorController.setPiCodes(piList, piDescMap);
 	    	
 	    	String[] data = piList.stream().toArray(String[]::new);
 	    	
@@ -409,8 +431,10 @@ public class ProtocolFormulaController {
 	    		for (String s: formulae) {
 	    			FormulaDesc desc = JsonUtil.fromJsonString(s, FormulaDesc.class);
 	    			if (null!=desc) {
-	    				FormulaItem item = new FormulaItem(desc);
-	    				formulaItemList.add(item);
+	    				FormulaItem item = new FormulaItem(desc);	    				
+	    				// #589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明	    				
+	    				item.setSn(formulaItemList.size()+1);
+	    				formulaItemList.add(item);	    				
 	    			}
 	    		}
 	    	}
@@ -444,7 +468,8 @@ public class ProtocolFormulaController {
 	    public class FormulaItem {
 			private BooleanProperty selected = new SimpleBooleanProperty();
 			private FormulaDesc desc;
-			
+			private int sn;	//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明 
+
 			public FormulaItem(FormulaDesc desc) {
 				this.desc = desc;
 			}
@@ -454,6 +479,15 @@ public class ProtocolFormulaController {
 			public FormulaDesc getDesc() {
 				return desc;
 			}
+			//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明
+			public int getSn() {
+				return sn;
+			}
+			//#589 - 建立公式時，為每一公式建立一個編號，並在excel中使用此編號當成欄位說明
+			public void setSn(int sn) {
+				this.sn = sn;
+			}
+
 		}
 	
 	    private Pane rootPane;

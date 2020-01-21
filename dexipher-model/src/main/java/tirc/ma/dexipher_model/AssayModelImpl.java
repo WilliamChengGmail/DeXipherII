@@ -435,7 +435,6 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			
 			if (!verifyBeadCodeComponent(as)) {
 				candidateMap.put(i, createErrorCandidate(i, as));
-				updateAssayWell(session, assayId, as, "Error happen when mapping kitEnc.", null, EAssayWellStatus.ENC_MAPPING_ERROR);
 				continue;
 			}
 			// 與資料庫kit_enc table進行比對
@@ -459,7 +458,6 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 						candidate.getKitEncIdSet().add(kitId);
 						candidate.getScoreMap().put(kitId, score);
 						candidateMap.put(i, candidate);
-						updateAssayWell(session, assayId, as, "Match success", null, EAssayWellStatus.MATCH_SUCCESS);
 					}
 					// 此sample已指定candidate
 					else {
@@ -472,7 +470,6 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			// 與資料庫kit_enc table進行比對完畢後，沒有對應之kit_enc ，指定UNKONWN candidate給予該sample
 			if (candidateMap.get(i) == null) {
 				candidateMap.put(i, createUnknownCandidate(i, as));
-				updateAssayWell(session, assayId, as, "UNKNOWN", null, EAssayWellStatus.UNKNOWN);
 			}
 		}
 		compareMatchScore(candidateMap);
@@ -487,8 +484,12 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		Set<String> verifyBeadCodeSet = null;
 		ERecognitionVersion verifyVersion = null;
 		for (AssayWell aw : as.getAssayWells()) {
-			Set<String> beadCodeSet = aw.getBeads().keySet();
-
+			//#579 - 沒有PiCode的well，進行kit配對時，會產生Null Pointer Exception
+			Map<String, List<Bead>> beadCodemap = aw.getBeads();
+			if(beadCodemap == null)
+				return false;
+			
+			Set<String> beadCodeSet = beadCodemap.keySet();
 			//檢查bead code組成是否相同
 			if (beadCodeSet == null)
 				return false;

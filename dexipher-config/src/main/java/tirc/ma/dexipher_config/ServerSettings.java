@@ -71,8 +71,11 @@ public class ServerSettings extends AbstractSettings {
 		//if (loadDefault("kitEnc_location", KITENC_LOCATION)) change = true;
 		//if (loadDefault("backup_location", BACKUP_LOCATION)) change = true;
 		//if (loadDefault("temp_location", TEMP_LOCATION)) change = true;
-		if (loadDefault("calibration_expiration_days", 60)) change = true; // days
-		if (loadDefault("reminder_start_days", 40)) change = true; // days
+		
+		//#588 - 在PlexBio設定中，Calibration預設值改為 Expiration:30, Reminder:5
+		if (loadDefault("calibration_expiration_days", 30)) change = true; // days
+		if (loadDefault("reminder_start_days", 5)) change = true; // days
+		
 		if (loadDefault("allow_MD_suspend", false)) change = true;
 		if (loadDefault("MD_expired_hours", 24)) change = true; // hours //#503 - [CR20190417-2.10.25] 預設值24
 		if (loadDefault("allow_RUO_suspend", false)) change = true;
@@ -94,9 +97,12 @@ public class ServerSettings extends AbstractSettings {
 		
 		//#524 - [CR20190417] 新的 Kit Enc Parser  包含多組target 及 bead 組成欄位
 		if (loadDefault("low_bead_count", 5)) change = true;
-
-		if (getVer()<2) {
-			this.setVer(2);
+		
+		//#588 - 在PlexBio設定中，Calibration預設值改為 Expiration:30, Reminder:5
+		if (getVer()<3) {
+			this.setVer(3);
+			this.getData().put("calibration_expiration_days", 30);
+			this.getData().put("reminder_start_days", 5);
 			change |= true;;
 		}
 				

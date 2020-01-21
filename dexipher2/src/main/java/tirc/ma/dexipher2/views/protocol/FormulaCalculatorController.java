@@ -1,7 +1,10 @@
 package tirc.ma.dexipher2.views.protocol;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +38,9 @@ public class FormulaCalculatorController {
     private Pane rootPane;   
     @FXML
     private ComboBox<String> cbPiCode;
+    
+	//#592 - 在protocol formula中，picode下拉選項，加入description文字    
+    private Map<String, String> piDescMap;
 
     @FXML
 	private void initialize() {
@@ -47,7 +53,6 @@ public class FormulaCalculatorController {
     
 	private void init_cbPiCode() {
 		cbPiCode.setVisibleRowCount(20);
-		
 		cbPiCode.setButtonCell(new ListCell(){
 			{
 				getStyleClass().add("picode-calculator-combobox-prompt");
@@ -62,11 +67,33 @@ public class FormulaCalculatorController {
 	        }
 	    });
 		
+		//#592 - 在protocol formula中，picode下拉選項，加入description文字   
+		cbPiCode.setCellFactory(list->new ListCell() {
+			@Override
+	        protected void updateItem(Object item, boolean empty) {
+				super.updateItem(item, empty); 
+	            if(empty || item==null){	            	
+	            } else {
+	            	if (null==piDescMap) {
+	            		setText(item.toString());
+	            	} else {
+	            		String desc = piDescMap.get(item.toString());
+	            		setText(item.toString()+" - "+Objects.toString(desc, ""));
+	            	}
+	            }
+			}
+		});
+
 	}    
+	
     
-	public void setPiCodes(List<String> items) {
+	//#592 - 在protocol formula中，picode下拉選項，加入description文字   
+	public void setPiCodes(List<String> items, Map<String, String> piDescMap) {
 		cbPiCode.getItems().clear();
+		Collections.sort(items);		
 		cbPiCode.getItems().addAll(items);
+		//#592 - 在protocol formula中，picode下拉選項，加入description文字    
+		this.piDescMap = piDescMap;
 	}
 	
 	public void setListener(IEventListener listener) {

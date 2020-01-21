@@ -12,8 +12,6 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.reactivex.rxjavafx.observables.JavaFxObservable;
-import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -23,22 +21,18 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.Pane;
 import javafx.util.StringConverter;
-import javafx.util.converter.DoubleStringConverter;
 import javafx.util.converter.LocalDateStringConverter;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.components.plate.SelectedItem;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
-import tirc.ma.dexipher2.components.table.ComboxCell;
-import tirc.ma.dexipher2.components.table.DatePickerCell;
+import tirc.ma.dexipher2.components.table.ComboxCell2;
+import tirc.ma.dexipher2.components.table.DatePickerCell2;
 import tirc.ma.dexipher2.components.table.EditCell;
 import tirc.ma.dexipher2.components.table.TableUtils;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.report.AssayHistoryRecord;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.AssayWell;
@@ -180,14 +174,17 @@ public class SampleMemoTableController {
 		tbcolPatName.setCellFactory(column-> EditCell.createStringEditCell());
 		tbcolDOB.setCellValueFactory(v->v.getValue().dayofbirthProperty());
 		//#551 - 所有時區統一美式顯示:”月/日/年,時間
-		tbcolDOB.setCellFactory(column-> DatePickerCell.createLocalDatePickerCell(localDateStringConverter, DeXipherSettings.getInstance().getDateFormatter()));
+		//#582 - Assay編輯畫面，加入日期提示 MM/DD/YYYY
+		tbcolDOB.setCellFactory(column-> DatePickerCell2.createLocalDatePickerCell(tbSample, DeXipherSettings.getInstance().getDateFormatter()));
 		tbcolCancerType.setCellValueFactory(v->v.getValue().cancertypeProperty());
-		tbcolCancerType.setCellFactory(column-> ComboxCell.createStringComboxCell(cancerItems));
+		//#581 - Assay編輯畫面，Cancel Type不允許使用者輸入
+		tbcolCancerType.setCellFactory(column-> ComboxCell2.createStringComboxCell(tbSample, cancerItems));
 		tbcolSpecimenType.setCellValueFactory(v->v.getValue().specimenProperty());
 		tbcolSpecimenType.setCellFactory(column-> EditCell.createStringEditCell());
 		//#360 -  dilution for RUO/MD quantitative
 		dilutionTableColumn.setCellValueFactory(v->v.getValue().dilutionProperty().asObject());
-		dilutionTableColumn.setCellFactory(column->EditCell.createDoubleEditCell(0,1));
+		//#578 - Dilution應為>=1的數字(可非整數倍)
+		dilutionTableColumn.setCellFactory(column->EditCell.createDoubleEditCell(1,999)); 
 		
 		tbSample.getSelectionModel().setCellSelectionEnabled(true);
 		tbSample.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
@@ -310,7 +307,7 @@ public class SampleMemoTableController {
 				
 		sampleMemo.descProperty().set(Objects.toString(sample.getSampleDesc(),""));		
 		sampleMemo.setSampleId(Objects.toString(sample.getId(),""));
-		sampleMemo.setSpecimenID(Objects.toString(sample.getSpecimenId(), ""));
+		sampleMemo.setSpecimenID(Objects.toString(sample.getSpecimenId(), ""));		
 		sampleMemo.setCancerType(Objects.toString(sample.getCancerType(),""));
 		sampleMemo.setParientName(Objects.toString(sample.getPatientName(),""));
 		

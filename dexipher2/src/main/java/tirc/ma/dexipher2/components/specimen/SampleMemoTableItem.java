@@ -2,12 +2,7 @@ package tirc.ma.dexipher2.components.specimen;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-
-import org.apache.poi.util.ArrayUtil;
-
-import com.graphhopper.jsprit.core.util.ArrayUtils;
 
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
@@ -36,7 +31,7 @@ public class SampleMemoTableItem {
 	private String sampleId;
 	private String last_desc = "";
 	private String last_patientname = "";
-	private LocalDate last_dayofbirth;
+	private LocalDate last_dayofbirth = LocalDate.MIN; //#582 - Assay編輯畫面，加入日期提示 MM/DD/YYYY
 	private String last_cancertype = "";
 	private String last_specimentype = "";
 	//#360 -  dilution for RUO/MD quantitative
@@ -119,6 +114,7 @@ public class SampleMemoTableItem {
 
 	
 	public boolean isChanged() {
+
 		return !desc.isEqualTo(last_desc).get() ||
 			   !patientname.isEqualTo(last_patientname).get() ||
 			   !dayofbirth.isEqualTo(last_dayofbirth).get() ||

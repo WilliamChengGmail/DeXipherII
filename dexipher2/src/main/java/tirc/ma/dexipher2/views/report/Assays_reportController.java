@@ -997,12 +997,15 @@ public class Assays_reportController implements IChildWindowContent{
 		//#362 - scope setting for protocol 
 		String msg = "";
 		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
-		if (this.viewScope<0) {
-			msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
-		} else {
-			msg = I18N.get("assays.report.title_radius", assay.getRawAssay().getAssayName(), String.valueOf(this.viewScope)); //#393: 多國語言修正
-		}
-
+		//if (this.viewScope<0) {
+		//	msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
+		//} else {
+		//	msg = I18N.get("assays.report.title_radius", assay.getRawAssay().getAssayName(), String.valueOf(this.viewScope)); //#393: 多國語言修正
+		//}
+		
+		//#583 - Assay Report畫面，移除well scope資訊，多重覆表格，欄位自動填滿寬度
+		msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
+		
 		titleLabel.setText(msg);		
 	}
 	
@@ -1335,25 +1338,29 @@ public class Assays_reportController implements IChildWindowContent{
         	tc_cancertype.setVisible(true);
         	tc_patname.setVisible(true);
         	tc_patDOB.setVisible(true);        	
-        	//#360 -  dilution for RUO/MD quantitative
-        	if (null!=this.assay) {
-        		EAnalyzerType type = this.assay.getAnalyzerType();
-        		switch(type) {
-    			case QUANTITATIVE_KIT:
-    			case QUANTITATIVE_PROTOCOL:
-    				dilutionTableColumn.setVisible(true);
-    				break;
-    			default:
-    		    	dilutionTableColumn.setVisible(false);
-    				break;        		
-        		}
-        	}    		
     	} else {
         	tc_cancertype.setVisible(false);
         	tc_patname.setVisible(false);
         	tc_patDOB.setVisible(false);        	
-	    	dilutionTableColumn.setVisible(false);		
+        	//#577 - 定量assay(AssayKit/RUO)時，Dilution欄位皆顯示
+	    	//dilutionTableColumn.setVisible(false);
     	}
+    	
+    	//#577 - 定量assay(AssayKit/RUO)時，Dilution欄位皆顯示
+    	//#360 -  dilution for RUO/MD quantitative
+    	if (null!=this.assay) {
+    		EAnalyzerType type = this.assay.getAnalyzerType();
+    		switch(type) {
+			case QUANTITATIVE_KIT:
+			case QUANTITATIVE_PROTOCOL:
+				dilutionTableColumn.setVisible(true);
+				break;
+			default:
+		    	dilutionTableColumn.setVisible(false);
+				break;        		
+    		}
+    	}    		
+
     }
     
 	//====================================================

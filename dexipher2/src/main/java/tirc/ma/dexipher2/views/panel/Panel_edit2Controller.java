@@ -262,6 +262,10 @@ public class Panel_edit2Controller implements IChildWindowContent {
     	//#573 - panel 編輯畫面中，picode號碼不應該重覆，且型態不可編輯
     	JavaFxObservable.valuesOf(cb_picode.getEditor().textProperty())
     	.doOnNext(s->{
+    		//#586 - 建立Panel時，PiCode可以手動輸入，並自動轉成大寫
+    		cb_picode.getEditor().setText(s.toUpperCase());
+    	})
+    	.doOnNext(s->{
     		btn_add.setDisable(true);
     		if (s.isEmpty()) {
     			cb_picode.getEditor().pseudoClassStateChanged(errorCss, true);

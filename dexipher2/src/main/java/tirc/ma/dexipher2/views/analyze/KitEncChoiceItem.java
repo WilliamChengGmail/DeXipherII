@@ -110,7 +110,12 @@ public class KitEncChoiceItem {
 				
 				//#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
 				this.options.add(checkDupName(enc.getKitName(), this.options));
-			});			
+			});
+			//#594 - KitConfirm畫面，在非多選kit的well，沒有顯示lot number
+			if (1==kitEncList.size()) {
+				KitEnc enc = kitEncList.get(0);
+				this.lotNumber.set(enc.getLotNumber());
+			}
 		}
 		
 		
