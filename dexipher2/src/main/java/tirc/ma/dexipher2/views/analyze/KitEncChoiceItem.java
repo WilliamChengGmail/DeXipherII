@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.sun.media.jfxmedia.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -22,6 +23,10 @@ import tirc.ma.dexipher_model.KitEncCandidate;
 import tirc.ma.reader.Plate96Info;
 
 public class KitEncChoiceItem {
+	
+	private static final Logger logger = LoggerFactory.getLogger(KitEncChoiceItem.class);
+
+	
 	private StringProperty name = new SimpleStringProperty();
 	private StringProperty wells = new SimpleStringProperty();
 	private IntegerProperty index = new SimpleIntegerProperty(-1);
@@ -33,6 +38,8 @@ public class KitEncChoiceItem {
 	private StringProperty lotNumber = new SimpleStringProperty();
 	
 	private String id;
+	
+	private KitEncCandidate kitEncCandidate;
 	
 	//for sort
 	private WellTypeDesc wellTypeDesc;
@@ -72,6 +79,8 @@ public class KitEncChoiceItem {
 	public void load(KitEncCandidate data) {
 		//ServerManager server = UICoordinator.getInstance().getServerManager();
 		
+		this.kitEncCandidate = data;
+		
 		id = data.getId();
 		
 		int wellType = AssayConvUtil.EAssayWellTypetransfer(data.getWellType());
@@ -93,29 +102,25 @@ public class KitEncChoiceItem {
 		options.clear();
 		
 		//根據順序，加入至清單中
-		if ("UNKNOWN".equalsIgnoreCase(this.id)) {
-			this.options.add(I18N.get("kit_confirm.unknown"));
-		} else if ("ERROR".equalsIgnoreCase(this.id)) {
-			this.options.add(I18N.get("kit_confirm.error"));  //#389: [CR20190104-8#5] Analyze Workspace畫面-MD type Assay， Submit規則改變
-		} else if (null==kitEncList || kitEncList.isEmpty()) {
-			this.options.add(I18N.get("kit_confirm.unknown"));
-		} else {
+		//#596 - CR20200206 - enhance kit mapping check
+		if (null==kitEncList || kitEncList.isEmpty()) {
+			this.options.add("UNKNOWN");
+		} else 	{
 			kitEncList.forEach(enc->{
-				//#418 - [CR20190417-1.6.2] 移除 Version列欄位
-				//String piCode = server.bead2PiCode(enc.getKitId(), data.getVersion());				
-				//this.options.add(String.format("%s(%s-%s)",
-				//		enc.getKitName(), 
-				//		piCode,
-				//		enc.getLotNumber()));
-				
-				//#514 - [CR20190417-1.6.4] Kit – Lot Number 拆為二個欄位，分別為Kit Name欄位 和lot number欄位
 				this.options.add(checkDupName(enc.getKitName(), this.options));
-			});
-			//#594 - KitConfirm畫面，在非多選kit的well，沒有顯示lot number
-			if (1==kitEncList.size()) {
-				KitEnc enc = kitEncList.get(0);
-				this.lotNumber.set(enc.getLotNumber());
-			}
+			});			
+			// set default value;
+			String kitEncId = data.getMappingKitEncId();
+			if (null!=kitEncId && !kitEncId.isEmpty()) {
+				for (int idx=0; idx<kitEncList.size(); idx++) {
+					KitEnc enc = kitEncList.get(idx);
+					if (kitEncId.equals(enc.getId())) {
+						this.index.set(idx);
+						this.lotNumber.set(enc.getLotNumber());
+						break;
+					}
+				}
+			}	
 		}
 		
 		
@@ -191,5 +196,9 @@ public class KitEncChoiceItem {
 		}
 		
 	}
-	
+
+	public KitEncCandidate getKitEncCandidate() {
+		return kitEncCandidate;
+	}
+
 }

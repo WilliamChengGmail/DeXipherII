@@ -35,6 +35,8 @@ import javafx.scene.layout.Pane;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.DeXipherException;
+import tirc.ma.dexipher2.DeXipherException.Reason;
 import tirc.ma.dexipher2.components.table.ComboxCell;
 import tirc.ma.dexipher2.components.table.EditCell;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
@@ -208,7 +210,7 @@ public class Panel_edit2Controller implements IChildWindowContent {
     	tc_desc.setCellFactory(column-> EditCell.createStringEditCell());
     	
     	//#573 - panel 編輯畫面中，picode號碼不應該重覆，且型態不可編輯
-    	tc_type.setCellFactory(ChoiceBoxTableCell.forTableColumn(PiCodeTypeList));
+    	tc_type.setCellFactory(ComboBoxTableCell.forTableColumn(PiCodeTypeList));
     	tc_type.setOnEditCommit((CellEditEvent<PanelInfo, String> event) -> {
              TablePosition<PanelInfo, String> pos = event.getTablePosition();
   
@@ -317,9 +319,30 @@ public class Panel_edit2Controller implements IChildWindowContent {
     	});
     }
     
-    //TODO - need to refactor
+    //#598 - CR20200206 - CreatePanel Blank數目檢查
+    private boolean isBlankCountValid() {
+    	int blankCount = 0;
+    	for(PanelInfo item : PanelInfoList) {
+    		EBeadType type = item.getTypeCode();
+    		if (type==EBeadType.BLANK) {
+    			blankCount++;
+    		}
+    	}
+    	if (blankCount<=1) {
+    		return true;
+    	} else {    	
+    		return false;
+    	}
+    }
+    
     private void registSaveBtn() {
     	JavaFxObservable.actionEventsOf(btn_save)
+        //#598 - CR20200206 - CreatePanel Blank數目檢查
+    	.doOnNext(i->{
+    		if (!isBlankCountValid()) {
+    			throw new DeXipherException(Reason.BLANK_COUNT_ERROR);
+    		}
+    	})
     	.observeOn(Schedulers.io())
     	.flatMap(resp-> {
     		if(Name_ExistFlag) {

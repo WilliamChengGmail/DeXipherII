@@ -1,10 +1,7 @@
 package tirc.ma.dexipher_server.service;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
@@ -17,8 +14,6 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,7 +38,9 @@ import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayStatus;
 import tirc.ma.dexipher_model.EAssayWellStatus;
 import tirc.ma.dexipher_model.ERecognitionVersion;
+import tirc.ma.dexipher_model.KitEncAnalysis;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.dexipher_model.LogModel;
 
 @RestController
@@ -428,14 +425,15 @@ public class AssayController {
 	    	}
 	    	return new ResponseEntity<>(rawAssayId, HttpStatus.OK);
 	    }
-		@RequestMapping(value = "/{id}/kitEncCandidate", method = RequestMethod.GET)
+		@RequestMapping(value = "/{id}/kitEncMappingSummary", method = RequestMethod.GET)
 		public @ResponseBody ResponseEntity<?> submitKitAssay(HttpServletRequest request,
-				@PathVariable("id") String id) {    	
+				@PathVariable("id") String id, @RequestParam("type") String type) {    	
 			JSONResult result = new JSONResult();
-			Map<Integer, KitEncCandidate> map = null;    	
+			KitEncMappingSummary summary = null;
 			try{
-				map = assayModel.submitKitAssay((Session)request.getAttribute("session"),id);
-
+				summary = assayModel.submitKitAssay((Session)request.getAttribute("session"),id, EAnalyzerType.valueOf(type));
+				Map<Integer, KitEncCandidate> map = summary.getCandidateMap();
+				
 				if (map.size() == 0) {
 					result.setErrorMsg("KitEncCandidate with assayId " + id + " not found.");
 					return new ResponseEntity<JSONResult>(result, HttpStatus.NOT_FOUND);
@@ -450,6 +448,28 @@ public class AssayController {
 	    		return new ResponseEntity<JSONResult>(util.generateJSONResult(e), HttpStatus.FORBIDDEN);
 	    	}
 
-			return new ResponseEntity<>(map, HttpStatus.OK);
-		}   
+			return new ResponseEntity<>(summary, HttpStatus.OK);
+		}  
+		
+		@RequestMapping(value = "/kitEncAnalysis", method = RequestMethod.POST)
+		public @ResponseBody ResponseEntity<?> analyzeKitAssay(HttpServletRequest request,
+				@RequestParam("autoMapping") String autoMapping, @RequestParam("type") String type,
+				@RequestBody Map<Integer, KitEncCandidate> kitEncCandidateMap) {    	
+			JSONResult result = new JSONResult();
+			List<KitEncAnalysis> list = null;	
+			try{
+				list = assayModel.analyzeKitAssay((Session)request.getAttribute("session"), kitEncCandidateMap, EAnalyzerType.valueOf(type),
+						Boolean.valueOf(autoMapping));
+			}
+	    	catch(DexipherModelException e1) {
+	    		util.logException((Session)request.getAttribute("session"),e1,UserController.class);
+	    		return new ResponseEntity<>(util.generateJSONResult(e1), HttpStatus.FORBIDDEN);
+	    	}
+	    	catch(Exception e){
+	    		util.logException((Session)request.getAttribute("session"),e,UserController.class);
+	    		return new ResponseEntity<JSONResult>(util.generateJSONResult(e), HttpStatus.FORBIDDEN);
+	    	}
+
+			return new ResponseEntity<>(list, HttpStatus.OK);
+		}  
 }

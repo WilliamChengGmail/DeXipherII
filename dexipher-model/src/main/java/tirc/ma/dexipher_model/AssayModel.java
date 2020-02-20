@@ -96,9 +96,9 @@ public interface AssayModel {
 	 * 查詢AssaySample對應KitEnc的map列表
 	 * @param assayId 指定的assay ID
 	 * @return AssaySample對應KitEnc的map列表，Map的key為AssaySample的index，value為該AssaySampe所對應的KitEnc候選組合
-	 * @see KitEncCandidate
+	 * @see KitEncMappingSummary
 	 */
-	Map<Integer, KitEncCandidate> submitKitAssay(Session session, String assayId);
+	KitEncMappingSummary submitKitAssay(Session session, String assayId, EAnalyzerType type);
 	
 	/**
 	 * 根據KitEncCandidateMap產生analyzer_type為定性或定量Kit的Assay
@@ -192,4 +192,7 @@ public interface AssayModel {
 	void abortProcess();
 	
 	void deleteTempAssay(Session session, String rawAssayId);
+	
+	List<KitEncAnalysis> analyzeKitAssay(Session session, Map<Integer, KitEncCandidate> candidateMap, EAnalyzerType type,
+			boolean bAutoMapping);
 }

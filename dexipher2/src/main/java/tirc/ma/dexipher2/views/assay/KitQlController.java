@@ -14,17 +14,21 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.AnchorPane;
+import tirc.ma.dexipher2.DeXipherException;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.DeXipherException.Reason;
 import tirc.ma.dexipher2.components.plate.InsertDirection;
 import tirc.ma.dexipher2.components.plate.PlateToolBarController;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
+import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_model.AssaySample;
 import tirc.ma.dexipher_model.EAnalyzerType;
+import tirc.ma.dexipher_model.EAssayWellType;
 import tirc.ma.dexipher_model.ECreateType;
 import tirc.ma.dexipher_model.RawAssay;
 import tirc.ui.controls.InputHelper;
@@ -219,6 +223,8 @@ public class KitQlController extends WorkspaceController implements IAssayEditOp
 		.subscribe();
 	}
 	
+	
+	
 	private void registerAction_createBtn() {
 		
 		JavaFxObservable.actionEventsOf(createBtn)		
@@ -230,14 +236,22 @@ public class KitQlController extends WorkspaceController implements IAssayEditOp
 			String analyzerId = "";
 			
 			RawAssay rawAssay = editorController.buildRawAssay(assayName, createType);
-			List<AssaySample> samples = editorController.buildAssaySamples();			
-			
+			List<AssaySample> samples = editorController.buildAssaySamples();
+
 			Object[] params = new Object[4];
 			params[0] = rawAssay;
 			params[1] = samples;
 			params[2] = analyzerType;
 			params[3] = analyzerId;
 			return params;
+		})
+		//#597 - CR20200206 - 修改定性畫面，NC/PC必需配對
+		.doOnNext(params->{			
+			List<AssaySample> samples = (List<AssaySample>) params[1];
+			if (!AssayConvUtil.isLegalQualityAssay(samples)) {
+				DeXipherException ex = new DeXipherException(Reason.PCNC_NOT_MATCH);
+				throw ex;
+			}
 		})
 		.observeOn(Schedulers.io())
 		.doOnNext(params->{

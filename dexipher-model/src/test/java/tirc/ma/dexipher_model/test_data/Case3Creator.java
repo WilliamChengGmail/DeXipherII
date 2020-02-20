@@ -16,6 +16,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.google.gson.Gson;
 
@@ -47,7 +48,11 @@ public class Case3Creator  {
 	@Autowired private TestDataCreator rawAssayE ;
 	@Autowired private TestDataCreator rawAssayF ;
 	@Autowired private TestDataCreator rawAssayG ;
+	@Autowired private TestDataCreator rawAssayH ;
+	@Autowired private TestDataCreator rawAssayI ;
 	@Autowired private KitEncA kitEnc ;
+	@Autowired private KitEncB kitEncB ;
+	
 	private Gson gson = new Gson(); 
 	private Session session ;
 
@@ -206,5 +211,36 @@ public class Case3Creator  {
 		session = accountModel.createSession( AccountModel.PLEXBIO_ADMIN, AccountModel.PLEXBIO_ADMIN, ELicense.RUO, null ) ;
 		rawAssayG.create(session, rawAssayId);
 	}
-
+	/*
+	kit定性mapping test
+	 */
+	@Test
+	public void TC005() throws Exception {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
+		String timestamp = sdf.format(new Date());		
+		String rawAssayId = "KitAssay" + timestamp;
+								
+		session = accountModel.createSession( AccountModel.PLEXBIO_ADMIN, AccountModel.PLEXBIO_ADMIN, ELicense.RUO, null ) ;
+		
+		//建立所需的KitEnc
+//		kitEncB.create(session, "");
+		//建立test data
+		rawAssayH.create(session, rawAssayId);
+	}
+	/*
+	kit定量mapping test
+	 */
+	@Test
+	public void TC006() throws Exception {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd_HHmmss");
+		String timestamp = sdf.format(new Date());		
+		String rawAssayId = "KitAssay" + timestamp;
+								
+		session = accountModel.createSession( AccountModel.PLEXBIO_ADMIN, AccountModel.PLEXBIO_ADMIN, ELicense.RUO, null ) ;
+		
+		//建立所需的KitEnc
+//		kitEncB.create(session, "");
+		//建立test data
+		rawAssayI.create(session, rawAssayId);
+	}
 }

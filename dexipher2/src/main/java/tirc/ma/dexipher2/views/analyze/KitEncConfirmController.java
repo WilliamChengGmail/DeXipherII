@@ -9,12 +9,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.poi.util.ArrayUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.gson.Gson;
+
+import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
@@ -26,7 +30,10 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar.ButtonData;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -45,7 +52,9 @@ import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.KitEnc;
+import tirc.ma.dexipher_model.KitEncAnalysis;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.reader.Plate96Info;
 import tirc.ui.controls.InputHelper;
 
@@ -128,18 +137,20 @@ public class KitEncConfirmController implements IChildWindowContent {
 	}
 	
 	// 移除不必要的lot number項目
+	//#596 - CR20200206 - enhance kit mapping check
 	private void prepareResultData() {
 		kitEncTableData.forEach(tbItem->{	
 			List<KitEnc> kitEncList = tbItem.getKitEncList(); 
 			if (null != kitEncList && kitEncList.size()>1) {
-				KitEnc enc = tbItem.getKitEncList(tbItem.indexProperty().get());			
+				KitEnc enc = tbItem.getKitEncList(tbItem.indexProperty().get());
+				/*
 				logger.debug("kitCandidate sample:{}, kitEnc:{}-{}",
 					tbItem.nameProperty().get(),
 					enc.getKitName(), 
 					enc.getLotNumber());			
-				//只保留選擇的項目
-				kitEncList.clear();
-				kitEncList.add(enc);
+				 */				
+				//#596 - CR20200206 - enhance kit mapping check
+				tbItem.getKitEncCandidate().setMappingKitEncId(enc.getId());
 			}
 		});
 	}
@@ -157,24 +168,38 @@ public class KitEncConfirmController implements IChildWindowContent {
 	}
 	
 	private void registerAction_btn_confirm() {
+		ServerManager server = UICoordinator.getInstance().getServerManager();
+
 		JavaFxObservable.actionEventsOf(btn_confirm)
-		.doOnNext(ae->workspace.removeChildWindow(this))
 		.doOnNext(ae->UICoordinator.getInstance().showWaitingMasker(null, -1))
 		.observeOn(Schedulers.io())
 		.doOnNext(ae->prepareResultData())
-		.doOnNext(ae->showResultData())
-		.doOnNext(ae->{			
-			ServerManager server = UICoordinator.getInstance().getServerManager();
-			server.createKitAssay(assayId, type, kitConfirmData);			
+		//.doOnNext(ae->showResultData())
+		.flatMap(ae->{			
+			//#596 - CR20200206 - enhance kit mapping check
+			List<KitEncAnalysis> list = server.analyzeKitAssay(kitConfirmData, type); 
+			return Observable.just(1)
+				.observeOn(JavaFxScheduler.platform())
+				.map(n->showWarnDialog(list, kitConfirmData, true))
+				.observeOn(Schedulers.io())
+				.doOnNext(bCreated->{
+					if (bCreated) {
+						server.createKitAssay(assayId, type, kitConfirmData);
+					}
+				});
 		})
 		.observeOn(JavaFxScheduler.platform())
-		.doOnNext(ae->UICoordinator.getInstance().hideWaitingMasker())
+		.doOnNext(bCreated->UICoordinator.getInstance().hideWaitingMasker())
 		.doOnError(ex->{
 			UICoordinator.getInstance().hideWaitingMasker();
 			DeXipherUtil.logAndShowErrorDialog(logger, null, ex);
 		})
-		.subscribe(ae->{
-			resultSubject.onNext(true);
+		.retry()
+		.subscribe(bCreated->{
+			if (bCreated) {
+				workspace.removeChildWindow(this);
+				resultSubject.onNext(true);
+			}
 		});		
 	}
 	
@@ -206,7 +231,8 @@ public class KitEncConfirmController implements IChildWindowContent {
 			is.close();			
     	})
     	// reload
-    	.map(file->server.checkKitAssayExisted(this.assayId))     	
+    	//#596 - CR20200206 - enhance kit mapping check
+    	.map(file->server.checkKitAssayExisted(this.assayId, this.type))     	
     	.observeOn(JavaFxScheduler.platform())
     	.doOnError(ex->DeXipherUtil.logAndShowErrorDialog(logger, "failed to import kit enc file", ex))
     	.retry()
@@ -246,22 +272,24 @@ public class KitEncConfirmController implements IChildWindowContent {
 		
 	}
 		
-	public void load(String assayId, EAnalyzerType type, Map<Integer,KitEncCandidate> kitConfirmData) {
+	//#596 - CR20200206 - enhance kit mapping check
+	public void load(String assayId, EAnalyzerType type, KitEncMappingSummary summary) {
 		this.assayId = assayId;
 		this.type = type;
-		this.kitConfirmData = kitConfirmData;
-		logger.debug("kitEncCandidate size:{}, map:{}", kitConfirmData.size(), kitConfirmData);
-		logger.debug("keys:{}", kitConfirmData.keySet());
-		logger.debug("values: {}", kitConfirmData.values());
+		//#596 - CR20200206 - enhance kit mapping check
+		this.kitConfirmData = summary.getCandidateMap(); 
+		//logger.debug("kitEncCandidate size:{}, map:{}", kitConfirmData.size(), kitConfirmData);
+		//.debug("keys:{}", kitConfirmData.keySet());
+		//logger.debug("values: {}", kitConfirmData.values());
 		
 		kitEncTableData.clear();
-		
+				
 		kitConfirmData.values().forEach(item->{
 			//logger.debug("mapItem: {}", item);
 			KitEncChoiceItem kitEncItem = new KitEncChoiceItem();
 			kitEncItem.load(item);
 			kitEncTableData.add(kitEncItem);
-			logger.debug("KitEncChoiceItem:{}", kitEncItem);
+			//logger.debug("KitEncChoiceItem:{}", kitEncItem);
 		});		
 		
 		kitEncTableData.sort((a, b)->{
@@ -273,27 +301,44 @@ public class KitEncConfirmController implements IChildWindowContent {
 		
 		//#595 - Kit Confirm畫面, 若有well沒有對到ENC時,跳出一個dialog提示User,避免若是well落在顯示範圍外時, User會沒有注意到
 		Platform.runLater(()->{
-			showWarnDialog(kitConfirmData);
+			showWarnDialog(summary); //#596 - CR20200206 - enhance kit mapping check
 		});
 	
 	}
 	
 	//#595 - Kit Confirm畫面, 若有well沒有對到ENC時,跳出一個dialog提示User,避免若是well落在顯示範圍外時, User會沒有注意到
-	private void showWarnDialog(Map<Integer,KitEncCandidate> kitConfirmData) {
+	//#596 - CR20200206 - enhance kit mapping check
+	private void showWarnDialog(KitEncMappingSummary summary ) {
+		showWarnDialog(summary.getAnalysisList(), summary.getCandidateMap(), false);		
+	}
+	//#596 - CR20200206 - enhance kit mapping check
+	private boolean showWarnDialog(List<KitEncAnalysis> kitMappingList, Map<Integer,KitEncCandidate> kitConfirmData, boolean confirmMode) {
+
 		List<Integer> unknownWells = new ArrayList<>();
 		List<Integer> errorWells = new ArrayList<>();
-
-		kitConfirmData.values().forEach(item->{			
-			if ("UNKNOWN".equalsIgnoreCase(item.getId())) {
-				unknownWells.addAll(item.getWellIdxSet());
-			} else if ("ERROR".equalsIgnoreCase(item.getId())) {
-				errorWells.addAll(item.getWellIdxSet());
-			} else if (null==item.getKitEncList() || item.getKitEncList().isEmpty()) {
-				unknownWells.addAll(item.getWellIdxSet());
-			}
-		});		
+				
+		if (confirmMode) {
+			kitConfirmData.values().forEach(item->{					
+				if ("UNKNOWN".equalsIgnoreCase(item.getMappingKitEncId())) {
+					unknownWells.addAll(item.getWellIdxSet());
+				} else if ("ERROR".equalsIgnoreCase(item.getMappingKitEncId())) {
+					errorWells.addAll(item.getWellIdxSet());			
+				} 		
+			});		
+		} else {
+			kitConfirmData.values().forEach(item->{			
+				if ("UNKNOWN".equalsIgnoreCase(item.getId())) {
+					unknownWells.addAll(item.getWellIdxSet());
+				} else if ("ERROR".equalsIgnoreCase(item.getId())) {
+					errorWells.addAll(item.getWellIdxSet());			
+				} else if (null==item.getKitEncList() || item.getKitEncList().isEmpty()) {
+					unknownWells.addAll(item.getWellIdxSet());				
+				} 			
+			});		
+		}
 		
-		if (!unknownWells.isEmpty() || !errorWells.isEmpty()) { 	
+		//#596 - CR20200206 - enhance kit mapping check
+		if (0!=kitMappingList.size() || !unknownWells.isEmpty() || !errorWells.isEmpty()) { 	
 			Collections.sort(unknownWells);
 			Collections.sort(errorWells);
 			
@@ -305,16 +350,21 @@ public class KitEncConfirmController implements IChildWindowContent {
 			.map(idx->Plate96Info.Index2Name(idx))
 			.collect(Collectors.toList());
 
-			KitMappingWarnDialog dialog = new KitMappingWarnDialog();
-			dialog.init(unknownWellNames, errorWellNames);
-			dialog.show();
+			KitMappingWarnDialog dialog = new KitMappingWarnDialog(confirmMode);
+			//#596 - CR20200206 - enhance kit mapping check
+			dialog.init(this.type, kitMappingList, unknownWellNames, errorWellNames);
+			return dialog.show();
 		}	
+		
+		return false;
+		
 	}
 	
 	class LotNumbersValueCell extends TableCell<KitEncChoiceItem, Integer> {
 		private KitEncConfirmController controller;
 		
-		private final ChoiceBox<String> cbList = new ChoiceBox<>();
+		//private final ChoiceBox<String> cbList = new ChoiceBox<>();
+		private final ComboBox<String> cbList = new ComboBox<>();
 		{
 			cbList.setMaxWidth(Double.MAX_VALUE);
 			cbList.setMaxHeight(Double.MAX_VALUE);
@@ -437,7 +487,6 @@ public class KitEncConfirmController implements IChildWindowContent {
 	//
 	//====================================================	
 	private Workspace workspace;
-        
 //	@Override
 //	public void setWorkspace(Workspace workspace) {
 //		this.workspace = workspace;
@@ -452,7 +501,6 @@ public class KitEncConfirmController implements IChildWindowContent {
 	@Override
 	public void onWindowAdded(Workspace workspace, ChildWindow owner) {
 		this.workspace = workspace;
-		
 	}
 
 	@Override

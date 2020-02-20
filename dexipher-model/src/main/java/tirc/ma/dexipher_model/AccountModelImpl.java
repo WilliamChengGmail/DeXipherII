@@ -458,8 +458,12 @@ public class AccountModelImpl implements AccountModel {
 		String objectName = null;
 		if(or.getType().equals("Assay")) {
 			Assay assay = assayModel.findAssayByID(session, or.getId());
-			if(assay != null)
+			if(assay != null) {
+				//#20200212 user can't change assay permission before confirm.
+				if(assay.getStatus() != EAssayStatus.FINISHED)
+					throw new DexipherModelException(Reason.CHANGE_PERMISSION_ERROR);
 				objectName = assay.getRawAssay().getAssayName()+", analyzerType:"+assay.getAnalyzerType().toString();
+			}
 		}else if(or.getType().equals("Protocol")) {
 			Protocol protocol = protocolModel.findByID(session, or.getId());
 			if(protocol != null)

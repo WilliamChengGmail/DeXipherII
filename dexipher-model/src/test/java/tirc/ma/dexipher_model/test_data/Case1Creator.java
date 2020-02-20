@@ -49,7 +49,7 @@ public class Case1Creator  {
 	@Autowired private UserB userB ;
 	@Autowired private ManagerA managerA ;
 	@Autowired private ManagerB managerB ;
-	@Autowired private KitEncA kitEnc ;
+	@Autowired private KitEncB kitEnc ;
 	@Autowired private JdbcTemplate jdbcTemplate ;
 	@Autowired private PiMaskImport piMaskImport ;
 	@Autowired private PiMaskModel piMaskModel ;
@@ -117,7 +117,7 @@ public class Case1Creator  {
 		rawAssayC.create(session, "assay_C1" );
 		rawAssayE.create(session, "assay_E1" );
 		
-		createDataForV7("assay_D1");
+//		createDataForV7("assay_D1");
 	}
 	public void createDataForV7(String rawAssayId) {	
 		//create PiMask

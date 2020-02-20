@@ -402,11 +402,12 @@ public class AssaysController extends WorkspaceController {
 	private void registerAction_moreBtn() {
 		JavaFxObservable.actionEventsOf(btn_more)
     	.doOnNext(ae->{
+    		vb_popupbtn.getChildren().get(0).requestFocus();
     		popup.show(btn_more,  
     				PopupVPosition.TOP,
                     PopupHPosition.RIGHT,
                     -30,
-                    15);
+                    15);    		
     	})
     	.subscribe();
 	}
@@ -450,7 +451,13 @@ public class AssaysController extends WorkspaceController {
 			
 			btn_more.setPrefHeight(btnHeight);
 			vb_ctrlbtn.getChildren().add(btn_more);
-						
+			
+			//as default focus object
+			Button dummybtn = new Button("");
+			dummybtn.setMaxSize(0, 0);
+			dummybtn.setMinSize(0, 0);
+			dummybtn.setPrefSize(0, 0);
+			vb_popupbtn.getChildren().add(0,dummybtn);						
 		});
 		
 	}
@@ -781,7 +788,10 @@ public class AssaysController extends WorkspaceController {
     private void updateAssayButtonsState(AssayHistoryRecord item) {
 		setCtrlButtonsDisable(true);
 		
-		btn_permission.setDisable(false);
+		//#599 - 未Confirm的定性定量Assay在修改group後會發生錯誤
+		if (EAssayStatus.FINISHED==item.getAssayStatus()) {
+			btn_permission.setDisable(false);
+		}
 		
 		//#544 - History Assay狀態為"Edit_Complete"時，”Data”改為不可點擊(目前為點進去頁面空白)
 		if (EAssayStatus.EDIT_COMPLETED!=item.getAssayStatus()) {

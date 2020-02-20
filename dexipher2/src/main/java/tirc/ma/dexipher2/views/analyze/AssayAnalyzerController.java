@@ -95,6 +95,7 @@ import tirc.ma.dexipher_model.ELogType;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.dexipher_model.RawAssay;
 import tirc.ma.dexipher_model.ServerSettings;
 import tirc.ma.modules.reader.bmb.intf.RBGetHealthDone;
@@ -922,7 +923,11 @@ public class AssayAnalyzerController  {
 			//#379: [CR20190104-7#1] Analyze Workspace畫面-MD type Assay，程式檢查specimen id欄位是否輸入
 			.filter(n->isAllSpecimenIdWithValue()) 
 			.observeOn(Schedulers.io())
-			.map(n->server.checkKitAssayExisted(curAssay.getId()))
+			//#596 - CR20200206 - enhance kit mapping check
+			.map(n->{
+				EAnalyzerType analyzerType = getAnalyzerType(curAssay.getRawAssay().getCreateType());
+				return server.checkKitAssayExisted(curAssay.getId(),analyzerType);
+			})
 			.observeOn(JavaFxScheduler.platform())
 			.doOnNext(this::showKitEncConfirmDialog)
 			// fix issue - add error handling for submitting a kit assay
@@ -1931,13 +1936,15 @@ public class AssayAnalyzerController  {
     }
     
     private Disposable kitEncConfirmResultDisp = null;
-	private void showKitEncConfirmDialog(Map<Integer, KitEncCandidate> kitConfirmData) {
+	//#596 - CR20200206 - enhance kit mapping check
+	private void showKitEncConfirmDialog(KitEncMappingSummary summary) {
 
 		if (null != kitEncConfirmResultDisp && !kitEncConfirmResultDisp.isDisposed()) kitEncConfirmResultDisp.dispose();
 		
 		KitEncConfirmController controller = KitEncConfirmController.create();
 		EAnalyzerType analyzerType = getAnalyzerType(curAssay.getRawAssay().getCreateType()); //TODO
-		controller.load(curAssay.getId(), analyzerType, kitConfirmData);
+		
+		controller.load(curAssay.getId(), analyzerType, summary);
 		
 		// register result subject 
 		kitEncConfirmResultDisp = controller.getResultSubject()

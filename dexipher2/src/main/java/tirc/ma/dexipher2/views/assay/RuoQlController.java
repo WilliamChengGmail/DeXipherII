@@ -16,12 +16,15 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.AnchorPane;
+import tirc.ma.dexipher2.DeXipherException;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.DeXipherException.Reason;
 import tirc.ma.dexipher2.components.plate.InsertDirection;
 import tirc.ma.dexipher2.components.plate.PlateToolBarController;
 import tirc.ma.dexipher2.components.plate.WellTypeDesc;
+import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.protocol.ProtocolEditorFactory;
 import tirc.ma.dexipher2.views.protocol.ProtocolDetailController.ProtocolSaveResult;
@@ -295,6 +298,14 @@ public class RuoQlController extends WorkspaceController implements IAssayEditOp
 			params[2] = analyzerType;
 			params[3] = analyzerId;
 			return params;
+		})
+		//#597 - CR20200206 - 修改定性畫面，NC/PC必需配對
+		.doOnNext(params->{			
+			List<AssaySample> samples = (List<AssaySample>) params[1];
+			if (!AssayConvUtil.isLegalQualityAssay(samples)) {
+				DeXipherException ex = new DeXipherException(Reason.PCNC_NOT_MATCH);
+				throw ex;
+			}
 		})
 		.observeOn(Schedulers.io())
 		.doOnNext(params->{

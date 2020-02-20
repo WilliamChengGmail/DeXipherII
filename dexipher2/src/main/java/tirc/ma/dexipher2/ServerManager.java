@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.google.gson.Gson;
+
 import io.reactivex.Observable;
 import tirc.authority.DataObject;
 import tirc.authority.Session;
@@ -45,7 +47,9 @@ import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.ESourceType;
 import tirc.ma.dexipher_model.FunctionPrivilege;
 import tirc.ma.dexipher_model.KitEnc;
+import tirc.ma.dexipher_model.KitEncAnalysis;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.dexipher_model.KitEncModel;
 import tirc.ma.dexipher_model.Log;
 import tirc.ma.dexipher_model.LogModel;
@@ -343,14 +347,19 @@ public class ServerManager {
 		assayModel.updateAssayStatus(loginUserSession, assayId, status);
 	}
 	
-	public Map<Integer, KitEncCandidate> checkKitAssayExisted(String assayId) {
-		return assayModel.submitKitAssay(loginUserSession, assayId);
+	//#596 - CR20200206 - enhance kit mapping check
+	public KitEncMappingSummary checkKitAssayExisted(String assayId, EAnalyzerType type) {		
+		return assayModel.submitKitAssay(loginUserSession, assayId, type);
 	}
 	
 	public void createKitAssay(String assayId, EAnalyzerType type, Map<Integer, KitEncCandidate> kitEncCandidateMap) {
 		assayModel.createKitAssay(loginUserSession, assayId, type, kitEncCandidateMap);		
 	}
-
+	
+	//#596 - CR20200206 - enhance kit mapping check
+	public List<KitEncAnalysis> analyzeKitAssay( Map<Integer, KitEncCandidate> candidateMap, EAnalyzerType type) {
+		return assayModel.analyzeKitAssay(loginUserSession, candidateMap, type, false);		
+	}
 	
 	public void exportAssay(boolean bExportImage, String outputPath, String[] assayIds) throws Exception {
 		assayModel.exportAssay(loginUserSession, bExportImage, outputPath, assayIds);

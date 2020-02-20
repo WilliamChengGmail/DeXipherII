@@ -25,6 +25,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -40,6 +41,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.collect.Iterators;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
@@ -56,6 +58,9 @@ import tirc.tool.rdbasst.ValueObject;
 
 public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 	private static final Logger logger = LoggerFactory.getLogger(AssayModelImpl.class);
+	private static final String ERROR_ID = "ERROR";
+	private static final String UNKNOWN_ID = "UNKNOWN";
+	
 	@Autowired
 	private GenericsDAO rawAssayDAO;
 	@Autowired
@@ -423,7 +428,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 
 	@Override
 	@Transactional
-	public Map<Integer, KitEncCandidate> submitKitAssay(Session session, String assayId) {
+	public KitEncMappingSummary submitKitAssay(Session session, String assayId, EAnalyzerType type) {
 		ServerSettings settings = accountModel.getServerSettings(session);
 		int lowBeadCount = settings.getLowBeadCount();
 		int matchRate = settings.getKitEncMatchRate();		
@@ -474,12 +479,270 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		}
 		compareMatchScore(candidateMap);
 		
-		logger.debug("candidateMap : " + gson.toJson(candidateMap));
+		setMappingId(candidateMap );
+		
+//		logger.debug("candidateMap(b) : " + gson.toJson(candidateMap));
+		
+		//auto mapping unknown/error assay sample
+		List<KitEncAnalysis> kitEncAnalysises = analyzeKitAssay(session, candidateMap, type, true);
+//		logger.debug("KitEncAnalysis : " + gson.toJson(kitEncAnalysises));
+//		logger.debug("candidateMap(a) : " + gson.toJson(candidateMap));
 		
 		setKitEncList(candidateMap);
-
-		return candidateMap;
+		
+		KitEncMappingSummary summary = new KitEncMappingSummary();
+		summary.setAnalysisList(kitEncAnalysises);
+		summary.setCandidateMap(candidateMap);
+		
+		return summary;
 	}
+	
+	@Override
+	public List<KitEncAnalysis> analyzeKitAssay(Session session, Map<Integer, KitEncCandidate> candidateMap, EAnalyzerType type, boolean bAutoMapping){
+		List<KitEncAnalysis> retList = new ArrayList<KitEncAnalysis>();
+		Map<String, KitEncAnalysis> analysisMap = new HashMap<String, KitEncAnalysis>();
+		Set<String> allKitIds = new HashSet<String>();
+		Set<String> incompleteKitIds = new HashSet<String>();
+
+		//先將所有配對一組ENC的candidate 加至 map
+		for(Integer i : candidateMap.keySet()) {
+			KitEncCandidate kc = candidateMap.get(i);
+			String mappingId = kc.getMappingKitEncId();
+			allKitIds.addAll(kc.getKitEncIdSet());
+			
+			if(!bAutoMapping && mappingId == null)
+				throw new DexipherModelException(Reason.SUBMIT_KIT_ERROR, "User must select mapping KitEnc id.");
+			else if(mappingId != null) {
+				KitEncAnalysis ka = analysisMap.get(mappingId);
+				if(ka == null) {
+					ka = new KitEncAnalysis();
+					ka.setId(mappingId);
+					analysisMap.put(mappingId, ka);
+				}
+				ka.getWellIdxSet().addAll(kc.getWellIdxSet());
+				setWellTypeCount(ka, kc);
+			}
+		}
+		if(type == EAnalyzerType.QUALITATIVE_KIT) {
+			//檢查完整性，並將缺少PC/NC的KitEncAnalysis記錄下
+			List<KitEncAnalysis> lackPCs = new ArrayList<KitEncAnalysis>();
+			List<KitEncAnalysis> lackNCs = new ArrayList<KitEncAnalysis>();
+			List<KitEncAnalysis> onlyOnePCs = new ArrayList<KitEncAnalysis>();
+			List<KitEncAnalysis> onlyOneNCs= new ArrayList<KitEncAnalysis>();
+			
+			for(String encId : analysisMap.keySet()) {
+				KitEncAnalysis ka = analysisMap.get(encId);
+				retList.add(ka);
+				
+				if(isKitAssayComplete(ka)) {
+					ka.setComplete(true);
+				}else{
+					if(isLackPC(ka)) lackPCs.add(ka);
+					if(isLackNC(ka)) lackNCs.add(ka);
+					if(isOnlyOnePC(ka)) onlyOnePCs.add(ka);
+					if(isOnlyOneNC(ka)) onlyOneNCs.add(ka);
+					if(!ka.getId().equals(UNKNOWN_ID) && !ka.getId().equals(ERROR_ID))
+						incompleteKitIds.add(ka.getId());
+				}
+			}
+			if(bAutoMapping) {
+				//自動配對  缺PC或NC的KC 與 僅有PC或NC的KC
+				if(onlyOnePCs.size() == 1 && lackPCs.size() == 1) {
+					KitEncAnalysis ka = lackPCs.get(0);
+					KitEncAnalysis mappingka = onlyOnePCs.get(0);
+					ka.setPcCount(1);
+					setAutoMapping(mappingka, ka);
+
+					if(retList.contains(mappingka))	retList.remove(mappingka);
+				}
+				if(onlyOneNCs.size() == 1 && lackNCs.size() == 1) {
+					KitEncAnalysis ka = lackNCs.get(0);
+					KitEncAnalysis mappingka = onlyOneNCs.get(0);
+					ka.setNcCount(1);
+					setAutoMapping(mappingka, ka);
+
+					if(retList.contains(mappingka))	retList.remove(mappingka);
+				}
+				//設定mapping選單中，candidate可選的kitEnc list
+				for(Integer i : candidateMap.keySet()) {
+					KitEncCandidate kc = candidateMap.get(i);
+
+					//根據自動配對結果指定mapping id
+					for(KitEncAnalysis ka :retList) {
+						if(ka.getWellIdxSet().containsAll(kc.getWellIdxSet())) {
+							kc.setMappingKitEncId(ka.getId());
+							//判斷此candidate是否屬於不完整kit的一員
+							if(!ka.isComplete() || !ka.getAutoMappingWellIdxSet().isEmpty()) {
+								//所有選項皆可選UNKNOWN
+								kc.getKitEncIdSet().add(UNKNOWN_ID);
+								//將不完整/unknown/error 的 Sample encId list 設為所有出現過的encId
+								if(kc.getWellType() == EAssayWellType.SAMPLE)
+									kc.getKitEncIdSet().addAll(allKitIds);
+								//將不完整/unknown/error 的 PC/NC  encId list 設為所有不合法的endId
+								else if(kc.getWellType() == EAssayWellType.POS_CTRL || kc.getWellType() == EAssayWellType.NEG_CTRL)
+									kc.getKitEncIdSet().addAll(incompleteKitIds);
+								//若kc本身為error，則多了error可選
+								if(kc.getId().equals(ERROR_ID))
+									kc.getKitEncIdSet().add(ERROR_ID);
+							}
+						}
+					}
+				}	
+			}
+		}
+		//若該盤僅有一組Kit，主動配對unknown/error的standard/control
+		else if(type == EAnalyzerType.QUANTITATIVE_KIT) {
+			//判斷是否加入incompleteList
+			//判斷所有存在的kitId是否為1
+			if(bAutoMapping) {
+				//出現不只一組enc，不自動配對
+				if(allKitIds.size() != 1) {
+					for(String encId : analysisMap.keySet()) {
+						retList.add(analysisMap.get(encId));
+					}
+					//所有的candidate 皆能自由作選擇所出現的encId
+					for(Integer i: candidateMap.keySet()) {
+						KitEncCandidate kc = candidateMap.get(i);
+						kc.getKitEncIdSet().addAll(allKitIds);
+						kc.getKitEncIdSet().add(UNKNOWN_ID);
+						//若kc本身為error，則多了error可選
+						if(kc.getId().equals(ERROR_ID))
+							kc.getKitEncIdSet().add(ERROR_ID);
+					}
+				}
+				//僅有一組enc出現，則自動配對unknown或error的well
+				else {
+					String encId = new ArrayList<>(allKitIds).get(0);
+					KitEncAnalysis ka = analysisMap.get(encId);
+					ka.setComplete(true);
+					retList.add(ka);
+					
+					for(Integer i: candidateMap.keySet()) {
+						KitEncCandidate kc = candidateMap.get(i);
+						//所有kc的mapping皆設為唯一enc
+						if(!kc.getMappingKitEncId().equals(encId)) {
+							kc.setMappingKitEncId(encId);
+							kc.getKitEncIdSet().add(encId);
+							kc.getKitEncIdSet().add(UNKNOWN_ID);
+							ka.getAutoMappingWellIdxSet().addAll(kc.getWellIdxSet());
+							ka.getWellIdxSet().addAll(kc.getWellIdxSet());
+							
+							if(kc.getWellType() == EAssayWellType.SAMPLE)
+								ka.setSampleCount(ka.getSampleCount()+1);
+							else if(kc.getWellType() == EAssayWellType.STANDARD)
+								ka.setStandardCount(ka.getStandardCount()+1);
+							else if(kc.getWellType() == EAssayWellType.CONTROL)
+								ka.setControlCount(ka.getControlCount()+1);
+							//若kc本身為error，則多了error可選
+							if(kc.getId().equals(ERROR_ID))
+								kc.getKitEncIdSet().add(ERROR_ID);
+						}						
+					}
+				}
+			}
+			//若所有存在的mappingId僅有一組則ka為complete，反之則全部的ka皆為incomplete
+			else {				
+				//移除 unknown及error ka ，檢查是否僅存一組kitEnc
+				for(Iterator<Map.Entry<String, KitEncAnalysis>> it = analysisMap.entrySet().iterator(); it.hasNext(); ) {
+				    Map.Entry<String, KitEncAnalysis> entry = it.next();
+				    if(entry.getKey().equals(UNKNOWN_ID) || entry.getKey().equals(ERROR_ID)) {
+				        it.remove();
+				    }
+				}
+				for(String encId : analysisMap.keySet()) {
+					KitEncAnalysis ka = analysisMap.get(encId);
+					ka.setComplete(analysisMap.size()==1);
+					retList.add(ka);
+				}
+			}			
+		}
+		Iterator<KitEncAnalysis> iterators = retList.iterator();
+		//remove unknown/error ka and set KitEnc to every KitEncAnalysis object 
+		while(iterators.hasNext()) {
+			KitEncAnalysis ka = iterators.next();
+			if(ka.getId().equals(UNKNOWN_ID) || ka.getId().equals(ERROR_ID))
+				iterators.remove();
+			
+			ka.setKitEnc(kitEncDAO.findByPK(KitEnc.class, ka.getId()));	
+		}
+		return retList;
+	}
+	private KitEnc buildKitEnc(String id) {
+		KitEnc enc = new KitEnc();
+		enc.setId(id);
+		enc.setKitName(id);
+		return enc;
+	}
+	private String getMappingKitEncId(KitEncCandidate kc) {
+		String encId = null;
+		if(kc.getKitEncIdSet().size() == 1) {
+			for(String id:kc.getKitEncIdSet()) {
+				encId = id;
+			}
+		}
+		return encId;
+	}
+	private void setWellTypeCount(KitEncAnalysis ka, KitEncCandidate kc) {
+		if(kc.getWellType()==EAssayWellType.CONTROL)
+			ka.setControlCount(ka.getControlCount() + 1);
+		else if(kc.getWellType()==EAssayWellType.SAMPLE)
+			ka.setSampleCount(ka.getSampleCount() + 1);
+		else if(kc.getWellType()==EAssayWellType.STANDARD)
+			ka.setStandardCount(ka.getStandardCount() + 1);
+		else if(kc.getWellType()==EAssayWellType.POS_CTRL)
+			ka.setPcCount(ka.getPcCount() + 1);
+		else if(kc.getWellType()==EAssayWellType.NEG_CTRL)
+			ka.setNcCount(ka.getNcCount() + 1);
+	}
+	
+	private boolean isKitAssayComplete(KitEncAnalysis ka) {
+			return (!ka.getId().equals(UNKNOWN_ID) &&
+					!ka.getId().equals(ERROR_ID) &&
+					ka.getSampleCount() > 0 &&
+					ka.getPcCount() == 1 &&
+					ka.getNcCount() == 1);
+	}
+	private KitEncCandidate getCandidate(Map<Integer, KitEncCandidate> map, String kitId) {
+		for(Integer i:map.keySet()) {
+			KitEncCandidate kc = map.get(i);
+			String encId = kc.getMappingKitEncId();
+			if(encId != null && encId.equals(kitId))
+				return kc;
+		}
+		return null;
+	}
+	private boolean isOnlyOnePC(KitEncAnalysis ka) {
+		return (ka.getSampleCount() == 0 && ka.getPcCount() == 1 && ka.getNcCount() == 0);
+	}
+	private boolean isOnlyOneNC(KitEncAnalysis ka) {
+		return (ka.getSampleCount() == 0 && ka.getPcCount() == 0 && ka.getNcCount() == 1);
+	}
+	
+	private boolean isLackPC(KitEncAnalysis ka) {
+		return (!ka.getId().equals(UNKNOWN_ID) && !ka.getId().equals(ERROR_ID) && 
+				ka.getSampleCount() > 0 && ka.getPcCount() == 0);
+	}
+	
+	private boolean isLackNC(KitEncAnalysis ka) {
+		return (!ka.getId().equals(UNKNOWN_ID) && !ka.getId().equals(ERROR_ID) &&
+				ka.getSampleCount() > 0 && ka.getNcCount() == 0);
+	}
+	
+	private void setAutoMapping(KitEncAnalysis mappingka, KitEncAnalysis ka) {
+		ka.getWellIdxSet().addAll(mappingka.getWellIdxSet());
+		ka.getAutoMappingWellIdxSet().addAll(mappingka.getWellIdxSet());
+		ka.setComplete(isKitAssayComplete(ka));
+	}
+	
+	private KitEncAnalysis getAnalysis(Map<String, KitEncAnalysis> analysisMap, String encId) {
+		for(String id :analysisMap.keySet()) {
+			KitEncAnalysis ka = analysisMap.get(id);
+			if(ka.getId().equals(encId))
+				return ka;
+		}
+		return null;
+	}
+	
 	private boolean verifyBeadCodeComponent(AssaySample as) {
 		Set<String> verifyBeadCodeSet = null;
 		ERecognitionVersion verifyVersion = null;
@@ -520,29 +783,23 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			}
 		}
 	}
-
 	private KitEncCandidate createCandidate(int sampleIdx, AssaySample assaySample) {		
 		return createCandidate(UUID.randomUUID().toString(), sampleIdx, assaySample);
 	}
 	private KitEncCandidate createErrorCandidate(int sampleIdx, AssaySample assaySample) {
-		return createCandidate("ERROR", sampleIdx, assaySample);
+		return createCandidate(ERROR_ID, sampleIdx, assaySample);
 	}
 	private KitEncCandidate createUnknownCandidate(int sampleIdx, AssaySample assaySample) {
-		return createCandidate("UNKNOWN", sampleIdx, assaySample);
+		return createCandidate(UNKNOWN_ID, sampleIdx, assaySample);
 	}
 
 	private KitEncCandidate createCandidate( String id, int sampleIdx, AssaySample assaySample) {
 		KitEncCandidate candidate = new KitEncCandidate();
 		candidate.setId(id);
-		candidate.setKitEncIdSet(new HashSet<String>());
-		candidate.setSampleIdxSet(new HashSet<Integer>());
-		candidate.setWellIdxSet(new HashSet<Integer>());
-		candidate.setKitEncList(new ArrayList<KitEnc>());
 		candidate.setWellSN(assaySample.getWellSN());
 		candidate.setWellType(assaySample.getWellType());
 		candidate.setSpecimenId(assaySample.getSpecimenId());
 		candidate.setVersion(assaySample.getAssayWells().get(0).getVersion());
-		candidate.setScoreMap(new HashMap<String, Integer>());
 		
 		candidate.getSampleIdxSet().add(sampleIdx);
 		for (AssayWell aw : assaySample.getAssayWells()) {
@@ -611,7 +868,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 	private void compareMatchScore(Map<Integer, KitEncCandidate> candidateMap) {
 		for (Integer sampleIdx : candidateMap.keySet()) {
 			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-			if (candidate.getId().equals("UNKNOWN") || candidate.getId().equals("ERROR"))
+			if (candidate.getId().equals(UNKNOWN_ID) || candidate.getId().equals(ERROR_ID))
 				continue;
 
 			Map<String, Integer> scoreMap = candidate.getScoreMap();
@@ -627,21 +884,33 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				if(minScore == scoreMap.get(key))
 					newKitEncIdSet.add(key);
 			}
-		
 			candidate.setKitEncIdSet(newKitEncIdSet);
 		}
 	}
-	
+	private void setMappingId(Map<Integer, KitEncCandidate> candidateMap) {
+		for(Integer i : candidateMap.keySet()) {
+			KitEncCandidate kc = candidateMap.get(i);
+
+			if(kc.getId().equals(UNKNOWN_ID))
+				kc.setMappingKitEncId(UNKNOWN_ID);
+			else if(kc.getId().equals(ERROR_ID))
+				kc.setMappingKitEncId(ERROR_ID);
+			else
+				kc.setMappingKitEncId(getMappingKitEncId(kc));
+		}
+	}
 	private void setKitEncList(Map<Integer, KitEncCandidate> candidateMap) {
 		for (Integer sampleIdx : candidateMap.keySet()) {
-			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-			if (candidate.getId().equals("UNKNOWN") || candidate.getId().equals("ERROR"))
-				continue;
+			KitEncCandidate candidate = candidateMap.get(sampleIdx);;
 
 			List<KitEnc> kitEncList = new ArrayList<KitEnc>();
 			for (String kitEncId : candidate.getKitEncIdSet()) {
-				KitEnc kitEnc = kitEncDAO.findByPK(KitEnc.class, kitEncId);
-				kitEncList.add(kitEnc);
+				if(kitEncId.equals(UNKNOWN_ID))
+					kitEncList.add(buildKitEnc(UNKNOWN_ID));
+				else if(kitEncId.equals(ERROR_ID))
+					kitEncList.add(buildKitEnc(ERROR_ID));
+				else
+					kitEncList.add(kitEncDAO.findByPK(KitEnc.class, kitEncId));
 			}
 			candidate.setKitEncList(kitEncList);
 		}
@@ -654,30 +923,34 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		// check KitEncCandidate kitId set size = 0 (若非0，則代表有多組kitId要選擇)
 		for (Integer sampleIdx : candidateMap.keySet()) {
 			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-
-			if (!candidate.getId().equals("UNKNOWN") && !candidate.getId().equals("ERROR") && 
-					candidate.getKitEncList().size() != 1)
-				throw new DexipherModelException(Reason.CREATE_KIT_ERROR, "One Assay Sample contains more than one kit enc.");
+			
+			if (candidate.getMappingKitEncId() == null)
+				throw new DexipherModelException(Reason.CREATE_KIT_ERROR, "One Assay Sample must select one kit enc or unknown.");
 		}
+		//檢查PC/NC數量不能大於1組
+		for(KitEncAnalysis ka : analyzeKitAssay(session, candidateMap, type, false)) {
+			if(ka.getPcCount() > 1 || ka.getNcCount() > 1)
+				throw new DexipherModelException(Reason.CREATE_KIT_ERROR, "PC or NC well count more than one.");
+		}		
+
 		// 將KitEncCandidate歸類至candidateList
 		List<KitEncCandidate> candidateList = new ArrayList<KitEncCandidate>();
 		Set<Integer> attachSampleIdxSet = new HashSet<Integer>();
 		
 		for (Integer sampleIdx : candidateMap.keySet()) {
 			KitEncCandidate candidate = candidateMap.get(sampleIdx);
-
-			if (candidate.getId().equals("UNKNOWN") || candidate.getId().equals("ERROR")) {
-				attachSampleIdxSet.addAll(candidate.getSampleIdxSet());
+			
+			if(candidate.getMappingKitEncId().equals(UNKNOWN_ID) || candidate.getMappingKitEncId().equals(ERROR_ID)) {
+				if (candidate.getWellType() == EAssayWellType.SAMPLE)
+					attachSampleIdxSet.addAll(candidate.getSampleIdxSet());
 				continue;
 			}
-			// just only one data
-			String kitId = candidate.getKitEncList().get(0).getId();
-
-			// check exist in candidateList
+			String kitId = candidate.getMappingKitEncId();
 			boolean bExist = false;
+			// check exist in candidateList
 			for (KitEncCandidate kitEncCandidate : candidateList) {
 				// exist
-				if (kitEncCandidate.getKitEncList().get(0).getId().equals(kitId)) {
+				if (kitEncCandidate.getMappingKitEncId().equals(kitId)) {
 					bExist = true;
 					kitEncCandidate.getSampleIdxSet().addAll(candidate.getSampleIdxSet());
 					kitEncCandidate.getWellIdxSet().addAll(candidate.getWellIdxSet());
@@ -692,15 +965,15 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		for (KitEncCandidate kitEncCandidate : candidateList) {
 			kitEncCandidate.getSampleIdxSet().addAll(attachSampleIdxSet);
 		}
+		
 		logger.debug("candidateList : " + new Gson().toJson(candidateList));
 
 		createKitAssay(session, assayId, type, candidateList);
 
 		// set raw assay status to finish
 		updateAssayStatus(session, assayId, EAssayStatus.FINISHED);
-
 	}
-
+	
 	private void createKitAssay(Session session, String assayId, EAnalyzerType type,
 			List<KitEncCandidate> candidateList) {
 		Assay assay = findAssayResult(session, assayId, -1, 4);
@@ -712,7 +985,7 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 			newAssay.setRawAssayId(assay.getRawAssayId());
 			newAssay.setSn(findNextSN(assay.getRawAssayId()));
 			newAssay.setAnalyzerType(type);
-			newAssay.setAnalyzerID(kitEncCandidate.getKitEncList().get(0).getId());
+			newAssay.setAnalyzerID(kitEncCandidate.getMappingKitEncId());
 			newAssay.setStatus(EAssayStatus.FINISHED);
 			newAssay.setCreatorID(session.getAccount());
 			newAssay.setCreatorName(session.getUserName());
@@ -746,14 +1019,13 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 					} else if (assaySample.getWellType() == EAssayWellType.RAW) {
 						assaySample.setWellSN(rawIdx++);
 					}
-
 					for (AssayWell assayWell : assaySample.getAssayWells()) {
 						assayWell.setId(UUID.randomUUID().toString());
 						assayWell.setAssayId(newAssayId);
 					}
 					assaySampleList.add(assaySample);
 				}
-			}
+			}			
 			logger.info("createAssay : {}", new Gson().toJson(newAssay));
 			assayModel.createAssay2(session, newAssay);
 		}

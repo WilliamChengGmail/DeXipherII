@@ -1,5 +1,8 @@
 package tirc.ma.dexipher_model;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -7,16 +10,17 @@ import java.util.Set;
 import tirc.tool.rdbasst.ValueObject;
 
 public class KitEncCandidate extends ValueObject{
-	String id;
+	private String id;
 	private EAssayWellType wellType ;
 	private int wellSN ;
 	private ERecognitionVersion version;
-	Set<String> kitEncIdSet;
-	Set<Integer> sampleIdxSet;
-	Set<Integer> wellIdxSet;
-	List<KitEnc> kitEncList;
-	String specimenId;
-	Map<String, Integer> scoreMap;
+	private Set<String> kitEncIdSet = new HashSet<String>();
+	private Set<Integer> sampleIdxSet = new HashSet<Integer>();
+	private Set<Integer> wellIdxSet = new HashSet<Integer>();
+	private List<KitEnc> kitEncList = new ArrayList<KitEnc>();
+	private Map<String, Integer> scoreMap = new HashMap<String, Integer>();
+	private String specimenId;
+	private String mappingKitEncId;
 	
 	public Map<String, Integer> getScoreMap() {
 		return scoreMap;
@@ -77,5 +81,11 @@ public class KitEncCandidate extends ValueObject{
 	}
 	public void setSpecimenId(String specimenId) {
 		this.specimenId = specimenId;
+	}
+	public String getMappingKitEncId() {
+		return mappingKitEncId;
+	}
+	public void setMappingKitEncId(String mappingKitEncId) {
+		this.mappingKitEncId = mappingKitEncId;
 	}
 }

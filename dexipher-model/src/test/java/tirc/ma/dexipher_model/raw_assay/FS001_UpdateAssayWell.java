@@ -28,15 +28,16 @@ import tirc.ma.dexipher_model.AssayModel;
 import tirc.ma.dexipher_model.Bead;
 import tirc.ma.dexipher_model.DexipherModelConfig;
 import tirc.ma.dexipher_model.DexipherModelException;
+import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayWellStatus;
 import tirc.ma.dexipher_model.ELicense;
 import tirc.ma.dexipher_model.ERecognitionVersion;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.dexipher_model.KitEncModel;
 import tirc.ma.dexipher_model.PiMaskModel;
 import tirc.ma.dexipher_model.RawAssayModel;
 import tirc.ma.dexipher_model.TestConfig;
-import tirc.ma.dexipher_model.test_data.TestDataCreator;
 import tirc.tool.rdbasst.GenericsDAO;
 import tirc.tool.rdbasst.SQLWhere;
 import tirc.tool.test_tool.TestCaseInfo;
@@ -361,7 +362,8 @@ public class FS001_UpdateAssayWell extends TestMethodCollector {
 		where.and("sn=?", 0 ) ;
 		List<String> ids = assayDAO.findIDsByFilter(where);
 		
-		Map<Integer, KitEncCandidate> map = assayModel.submitKitAssay(session, ids.get(0));
+		KitEncMappingSummary summary = assayModel.submitKitAssay(session, ids.get(0), EAnalyzerType.QUALITATIVE_KIT);
+		Map<Integer, KitEncCandidate> map = summary.getCandidateMap(); 
 		System.out.println("MAP : "+new Gson().toJson(map));		
 	}
 //	@Test //Upload well data for test timeout

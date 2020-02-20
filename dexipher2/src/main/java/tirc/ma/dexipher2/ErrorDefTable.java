@@ -282,6 +282,15 @@ public class ErrorDefTable {
 		add(new ErrorDef(ScriptCheckException.class.getName(), ScriptCheckException.Reason.SYNTAX_ERROR.name(), 50013, 
 				"formula error({0}), syntax error at column number {1}.{2}", "error.formula.syntax_error"));
 		
+		 //#597 - CR20200206 - 修改定性畫面，NC/PC必需配對
+		add(new ErrorDef(DeXipherException.class.getName(), DeXipherException.Reason.PCNC_NOT_MATCH.name(), 50014, 
+				"operation error({0}), PC/NC not matched", "error.app.pcnc_not_matched"));
+
+		//#598 - CR20200206 - CreatePanel Blank數目檢查
+		add(new ErrorDef(DeXipherException.class.getName(), DeXipherException.Reason.BLANK_COUNT_ERROR.name(), 50015, 
+				"operation error({0}), incorrect blank count", "error.app.blank_count_error"));
+
+		
 		//======================================
 		//
 		// Reader Operation Error

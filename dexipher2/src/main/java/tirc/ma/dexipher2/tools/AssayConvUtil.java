@@ -459,8 +459,31 @@ public class AssayConvUtil {
 		}
 		public void setWell(AssayWell well) {
 			this.well = well;
-		} 
-    	
+		}     	
     }
     
+    //#597 - CR20200206 - 修改定性畫面，NC/PC必需配對
+    public static boolean isLegalQualityAssay(List<AssaySample> samples) {
+    	int pcCount = 0;
+    	int ncCount = 0;
+    	
+		for (int i=0; i<samples.size(); i++) {
+			AssaySample sample = samples.get(i);
+			EAssayWellType type = sample.getWellType();
+			switch (type) {
+			case NEG_CTRL:
+				ncCount++;
+				break;
+			case POS_CTRL:
+				pcCount++;
+				break;
+			}
+		}
+		
+		if ((0==pcCount)||(0==ncCount)) {
+			return false;
+		}
+		
+    	return (pcCount==ncCount);
+    }
 }

@@ -35,7 +35,9 @@ public class DexipherModelException extends RuntimeException{
 		RAW_ASSAY_NOT_FOUND("RawAssay not found.(id:{0})"),
 		SERVER_ERROR("Server error. (status:{0},error:{1},message:{2})"),
 		SPECIMEN_ID_EMPTY("Specimen id is empty."),
-		DELETE_ASSAY_ERROR("Delete assay error. {0}");
+		DELETE_ASSAY_ERROR("Delete assay error. {0}"),
+		CHANGE_PERMISSION_ERROR("User can't change assay permission before confirm.");
+		
 		private String messageFormat;
 		
 		Reason(String fmt) {
