@@ -285,8 +285,10 @@ public class SettingUserController extends WorkspaceController {
     				tf_newpw1.pseudoClassStateChanged(errorCss, false);
     				if(tf_newpw2.getText().equals(tf_newpw1.getText())) {
     					tf_newpw2.pseudoClassStateChanged(errorCss, false);
-    					if(ShowDialog.ComfirmDialog("Password Change", null, "Do you sure to change password ?")) {
-    						
+    					//#602 - 視窗多國語系修改
+    					String title   = I18N.get("dialog.title.confirm");
+    					String content = I18N.get("common.change_pwd_msg");
+    					if(ShowDialog.ComfirmDialog(title, null, content)) {						
     						// set to change the password
     						changeNewPassword(tf_newpw1.getText());
     					}

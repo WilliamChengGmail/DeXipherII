@@ -415,6 +415,8 @@ public class SettingUserManagerController extends WorkspaceController {
     		.observeOn(Schedulers.io())
     	    .doOnNext(ae->UserInfoList.clear())
     		.flatMap(n->Observable.fromIterable(server.getAllUserCollection()))
+    		//#603 - 在user manager畫面下，不論登入者身份為何，表格中一律不顯示root
+    		.filter(resp->!(resp.getAccount().equals("root")))
     		.map(resp->addUsertoRecord(resp))
     		.observeOn(JavaFxScheduler.platform())
     		.doOnNext(record->{

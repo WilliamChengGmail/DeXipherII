@@ -1,8 +1,6 @@
 package tirc.ma.dexipher2.views.info;
 
 import tirc.ma.dexipher2.DeXipherUtil;
-import tirc.ma.dexipher2.ErrorDef;
-import tirc.ma.dexipher2.ErrorDefTable;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.table.TableUtils;
@@ -13,7 +11,6 @@ import tirc.ma.dexipher2.tools.LocalLicense;
 import tirc.ma.dexipher2.tools.LocalLicenseCheck;
 import tirc.ma.dexipher2.tools.LogSummary;
 import tirc.ma.dexipher2.views.UICoordinator;
-import tirc.ma.dexipher2.views.panel.PanelRecord;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_config.VersionInfo;
@@ -33,23 +30,18 @@ import tirc.tool.rdbasst.ObjectConverter;
 
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyStoreSpi;
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
-
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.slf4j.Logger;
@@ -61,20 +53,19 @@ import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
 import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import io.reactivex.schedulers.Schedulers;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
-import javafx.geometry.Orientation;
-import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollBar;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -88,7 +79,6 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
-import net.lingala.zip4j.exception.ZipException;
 
 public class SystemLogController extends WorkspaceController {
 	
@@ -107,14 +97,13 @@ public class SystemLogController extends WorkspaceController {
     private ObservableList<LogInfo> LogInfoRecord = FXCollections.observableArrayList();
     private ObservableList<ErrorInfo> ErrorInfoRecord = FXCollections.observableArrayList();
     private ObservableList<PreLicense> LicenseInfoRecord = FXCollections.observableArrayList(); //#363 - new pre-license flow 
-	
-	private ObservableList<String> Type_list = FXCollections.observableArrayList();
-    private ObservableList<String> Action_list = FXCollections.observableArrayList();
+    //#602 - 視窗多國語系修改
+	private ObservableList<StringProperty> Type_list = FXCollections.observableArrayList(e -> new  javafx.beans.Observable[] {e});
+    private ObservableList<StringProperty> Action_list = FXCollections.observableArrayList(e -> new  javafx.beans.Observable[] {e});
     private ObservableList<String> DexipherSN_list = FXCollections.observableArrayList();
     private ObservableList<String> InstrumentSN_list = FXCollections.observableArrayList();
     private ObservableList<String> UserName_list = FXCollections.observableArrayList();
     
-    private String[] Type_Items = new String[] {"Operation", "Hardware Error", "Software Error"};
 
     private String LocalLicensePath = DeXipherSettings.HOME_PATH + File.separator + "license" + File.separator + "dexipher2.lic";
     private String LicenseFolderPath = DeXipherSettings.HOME_PATH + File.separator + "license";
@@ -247,7 +236,7 @@ public class SystemLogController extends WorkspaceController {
     private HBox hb_bardown;
 
     @FXML
-    private ComboBox<String> cb_type;
+    private ComboBox<StringProperty> cb_type; //#602 - 視窗多國語系修改
 
     @FXML
     private ComboBox<String> cb_username;
@@ -259,7 +248,7 @@ public class SystemLogController extends WorkspaceController {
     private TextField tf_sourceid;
 
     @FXML
-    private ComboBox<String> cb_action;
+    private ComboBox<StringProperty> cb_action; //#602 - 視窗多國語系修改
 
     @FXML
     private TextField tf_detail;
@@ -364,6 +353,12 @@ public class SystemLogController extends WorkspaceController {
     private Button btn_generate;
     
     private ClientMonitorController clientMonitorController;
+    
+    //#602 - 視窗多國語系修改
+    private List<ELogType> logTypeCbItemIdxList = new ArrayList<>();
+    private Map<ELogType, StringProperty> logTypeStringPropertyMap = new HashMap<>();
+    private List<EAction> actionCbItemIdxList = new ArrayList<>();
+    private Map<EAction, StringProperty> actionStringPropertyMap = new HashMap<>();
     
     
     @FXML
@@ -595,9 +590,20 @@ public class SystemLogController extends WorkspaceController {
     	
     	BufferedWriter writer = Files.newBufferedWriter(csvFilePath);
 
+    	//#602 - 視窗多國語系修改
     	CSVPrinter csvPrinter = new CSVPrinter(writer, CSVFormat.DEFAULT
-            .withHeader("Time", "DeXipher Name", "DeXipher SN", "Instrument SN", "Type", 
-            		"User Name", "Source", "Source ID", "Action", "Detail"));
+            .withHeader(
+            		I18N.get("systemlog.time_tablecolumn"), // "Time", 
+            		I18N.get("systemlog.id_tablecolumn"), //"DeXipher Name",
+            		I18N.get("systemlog.dexipher_sw_sn_tablecolumn"), //"DeXipher SN", 
+            		I18N.get("systemlog.read_sn_tablecolumn"), //"Instrument SN", 
+            		I18N.get("systemlog.type_tablecolumn"), //"Type", 
+            		I18N.get("systemlog.user_name_tablecolumn"), //"User Name", 
+            		I18N.get("systemlog.source_tablecolumn"), //"Source", 
+            		I18N.get("systemlog.source_id_tablecolumn"), //"Source ID", 
+            		I18N.get("systemlog.action_tablecolumn"), //"Action", 
+            		I18N.get("systemlog.detail_tablecolumn"))
+            ); //"Detail"
     	
     	for (int i=0; i<this.LogInfoRecord.size(); i++) {
     		LogInfo log = LogInfoRecord.get(i);
@@ -634,17 +640,133 @@ public class SystemLogController extends WorkspaceController {
     	tf_id.getStyleClass().add("input-check");
     	tf_id.pseudoClassStateChanged(errorCss, false);
     	
-    	//
-    	cb_type.setItems(Type_list);
-    	Type_list.addAll(Type_Items);
+    	//#602 - 視窗多國語系修改
+    	cb_type.setCellFactory(lv -> new StringPropertyCell());
+    	cb_type.setButtonCell(new StringPropertyCell());
+    	cb_type.setItems(Type_list); 
     	
-    	cb_action.setItems(Action_list);
+    	ELogType[] logTypes = ELogType.values();
+    	for (int i=0; i<logTypes.length; i++) {
+    		ELogType type = logTypes[i];
+    		
+    		StringProperty sp = new SimpleStringProperty("");
+    		Type_list.add(sp);
+
+    		// build cache info
+    		logTypeCbItemIdxList.add(type);        		
+    		logTypeStringPropertyMap.put(type, sp);
+    		
+    		switch(type) {
+			case HARDWARE_ERR:
+				sp.bind(I18N.createStringBinding("log.type.hw_err"));				
+				break;
+			case OPERATION:
+				sp.bind(I18N.createStringBinding("log.type.oper"));
+				break;
+			case SOFTWARE_ERR:
+				sp.bind(I18N.createStringBinding("log.type.sw_err"));
+				break;
+			default:
+				break;    			
+    		}    	
+    	}
+       	
+    	//#602 - 視窗多國語系修改
+    	cb_action.setCellFactory(lv -> new StringPropertyCell());
+    	cb_action.setButtonCell(new StringPropertyCell());
+    	cb_action.setItems(Action_list); 
     	
+
     	EAction[] actions = EAction.values();
     	for (int i=0; i<actions.length; i++) {
-    		Action_list.addAll(actions[i].name());
+    		EAction action = actions[i];
+    		
+    		StringProperty sp = new SimpleStringProperty("");
+    		Action_list.add(sp);
+
+    		// build cache info
+    		actionCbItemIdxList.add(action);        		
+    		actionStringPropertyMap.put(action, sp);
+    		
+    		switch(action) {
+			case APPLY_PROTOCOL:
+				sp.bind(I18N.createStringBinding("log.action.apply_protocol"));
+				break;
+			case BACKUP:
+				sp.bind(I18N.createStringBinding("log.action.backup"));
+				break;
+			case CALIBRATE:
+				sp.bind(I18N.createStringBinding("log.action.calibrate"));
+				break;
+			case CANCEL:
+				sp.bind(I18N.createStringBinding("log.action.cancel"));
+				break;
+			case CHANGE:
+				sp.bind(I18N.createStringBinding("log.action.change"));
+				break;
+			case CLONE:
+				sp.bind(I18N.createStringBinding("log.action.clone"));
+				break;
+			case CREATE:
+				sp.bind(I18N.createStringBinding("log.action.create"));
+				break;
+			case DELETE:
+				sp.bind(I18N.createStringBinding("log.action.delete"));
+				break;
+			case ERROR:
+				sp.bind(I18N.createStringBinding("log.action.error"));
+				break;
+			case EXPORT:
+				sp.bind(I18N.createStringBinding("log.action.export"));
+				break;
+			case EXPORT_EXCEL:
+				sp.bind(I18N.createStringBinding("log.action.export_excel"));
+				break;
+			case IMPORT:
+				sp.bind(I18N.createStringBinding("log.action.import"));
+				break;
+			case INSERT:
+				sp.bind(I18N.createStringBinding("log.action.insert"));
+				break;
+			case LOGIN:
+				sp.bind(I18N.createStringBinding("log.action.login"));
+				break;
+			case LOGOUT:
+				sp.bind(I18N.createStringBinding("log.action.logout"));
+				break;
+			case MODIFY:
+				sp.bind(I18N.createStringBinding("log.action.modify"));
+				break;
+			case PAUSE:
+				sp.bind(I18N.createStringBinding("log.action.pause"));
+				break;
+			case PERMISSION:
+				sp.bind(I18N.createStringBinding("log.action.permission"));
+				break;
+			case REPORT:
+				sp.bind(I18N.createStringBinding("log.action.report"));
+				break;
+			case RESUME:
+				sp.bind(I18N.createStringBinding("log.action.resume"));
+				break;
+			case RUN:
+				sp.bind(I18N.createStringBinding("log.action.run"));
+				break;
+			case SAVE:
+				sp.bind(I18N.createStringBinding("log.action.save"));
+				break;
+			case STOP:
+				sp.bind(I18N.createStringBinding("log.action.stop"));
+				break;
+			case UPDATE:
+				sp.bind(I18N.createStringBinding("log.action.update"));
+				break;
+			default:
+				break;
+    			
+    		}    	
     	}
-    	
+    	    	
     	
     	cb_username.setItems(UserName_list);
     	//initUserList();
@@ -900,9 +1022,9 @@ public class SystemLogController extends WorkspaceController {
 		String userName = cb_username.getValue();
 		String sourceID = tf_sourceid.getText().isEmpty()?null:tf_sourceid.getText();
 		String detail = tf_detail.getText().isEmpty()?null:tf_detail.getText();
-		String type = cb_type.getValue();
+		ELogType type =  transtoELogType(cb_type.getSelectionModel().getSelectedIndex()); //#602 - 視窗多國語系修改
 		String source = tf_source.getText(); //cb_source.getValue();
-		String action = cb_action.getValue();
+		EAction action = transtoEAction(cb_action.getSelectionModel().getSelectedIndex()); //#602 - 視窗多國語系修改
 
 		// Assign to Search
 		logger.info("=== log search conditions ===");
@@ -927,9 +1049,10 @@ public class SystemLogController extends WorkspaceController {
     	Observable.just(1)
     	.doOnNext(n->UICoordinator.getInstance().showWaitingMasker(null, -1))
     	.observeOn(Schedulers.io())
-    	.map(n->server.findByFilterLog(readerSN, dexipherSN, transtoELogType(type), 
+    	//#602 - 視窗多國語系修改
+    	.map(n->server.findByFilterLog(readerSN, dexipherSN, type, 
     			  "", source,
-    			  transtoEAction(action), detail, userName, 
+    			  action, detail, userName, 
     			  dp_datefrom.getValue(), dp_dateto.getValue(), nickname, sourceID))
     	.flatMap(Observable::fromIterable)
 		.observeOn(JavaFxScheduler.platform())
@@ -1109,58 +1232,27 @@ public class SystemLogController extends WorkspaceController {
     	CryptoUtil.encrypt(msg, this.LocalLicensePath);
     }
 
-    //
-    private ELogType transtoELogType(String type) {
-    	if(type!=null) {
-	    	if(type.equals(Type_Items[0])) {
-	    		return ELogType.OPERATION;
-	    	}
-	    	else if(type.equals(Type_Items[1])) {
-	    		return ELogType.HARDWARE_ERR;
-	    	}
-	    	else if (type.equals(Type_Items[2])) {
-	    		return ELogType.SOFTWARE_ERR;
-	    	}
-	    	else {
-	    		return null;
-	    	}
-    	}
-    	else
-    		return null;
-    }
-    
-    private String transfromELogType(ELogType logtype) {
-    	if(logtype==ELogType.OPERATION) {
-    		return Type_Items[0];
-    	}
-    	else if(logtype==ELogType.HARDWARE_ERR) {
-    		return Type_Items[1];
-    	}
-    	else if(logtype==ELogType.SOFTWARE_ERR) {
-    		return Type_Items[2];
-    	} else {
-    		return new String("");
-    	}
-    }
-    
-    private EAction transtoEAction(String action) {
-    	if (null==action || action.isEmpty()) return null;
-    	try {
-    		EAction eAction = EAction.valueOf(action);
-    		return eAction;
-    	} catch (Exception e) {
-    		return null;
-    	}
-    }
-    
-    private String transfromEAction(EAction actiontype) {
-    	String result = "";
+    //#602 - 視窗多國語系修改
+    private ELogType transtoELogType(int idx) {
     	
-    	if (null!=actiontype) {
-    		result = actiontype.name();
-    	}
+    	if (idx<0) return null;    	
+    	return logTypeCbItemIdxList.get(idx);
     	
-    	return result;
+    }
+    //#602 - 視窗多國語系修改
+    private StringProperty transfromELogType(ELogType logtype) {    	
+    	return this.logTypeStringPropertyMap.get(logtype);
+    }
+    //#602 - 視窗多國語系修改
+    private EAction transtoEAction(int idx) {
+    	
+    	if (idx<0) return null;
+    	return this.actionCbItemIdxList.get(idx);
+    	
+    }
+    //#602 - 視窗多國語系修改
+    private StringProperty transfromEAction(EAction actiontype) {
+    	return this.actionStringPropertyMap.get(actiontype);
     }
 
     private void prepareErrorTable() {
@@ -1234,6 +1326,17 @@ public class SystemLogController extends WorkspaceController {
 		super.onClosed();
 		clientMonitorController.stopUpdateTimer();			
 	}
-    
-   
+	//#602 - 視窗多國語系修改
+	public static class StringPropertyCell extends ListCell<StringProperty> {
+
+	    @Override
+	    protected void updateItem(StringProperty item, boolean empty) {
+	        super.updateItem(item, empty);
+	        textProperty().unbind();
+	        if (item != null && ! empty) {
+	            textProperty().bind(item);
+	        }
+	    }
+
+	}
 }

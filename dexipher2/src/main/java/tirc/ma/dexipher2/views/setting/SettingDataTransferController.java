@@ -174,7 +174,8 @@ public class SettingDataTransferController  extends WorkspaceController{
     	.observeOn(JavaFxScheduler.platform())
     	.doOnNext(ae->UICoordinator.getInstance().hideWaitingMasker())
     	// fix #351: 8/17CR(#3)  - Change Object owner/group時,動作完成要做提示
-    	.doOnNext(ae->DialogUtil.showGenericDialog(AlertType.INFORMATION, I18N.get("setting.datatransfer.transfer_btn"), null, "done"))
+    	//#602 - 視窗多國語系修改
+    	.doOnNext(ae->DialogUtil.showGenericDialog(AlertType.INFORMATION, I18N.get("setting.datatransfer.transfer_btn"), null, I18N.get("common.done")))
     	.doOnError(e->{
     		UICoordinator.getInstance().hideWaitingMasker();
     		DeXipherUtil.logAndShowErrorDialog(logger, "failed to transfer data", e);

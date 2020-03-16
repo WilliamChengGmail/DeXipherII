@@ -1,5 +1,6 @@
 package tirc.ma.dexipher2.views.analyze;
 
+import java.io.File;
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +19,11 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundImage;
+import javafx.scene.layout.BackgroundPosition;
+import javafx.scene.layout.BackgroundRepeat;
+import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import tirc.ma.dexipher2.I18N;
@@ -139,6 +144,32 @@ public class PlateScanLayoutController {
 	    lbCompleted.textProperty().bind(I18N.createStringBinding("plate.legend.completed"));  //#393: 多國語言修正
 	    lbSelected.textProperty().bind(I18N.createStringBinding("plate.legend.selected"));  //#393: 多國語言修正
 	    lbGuide.textProperty().bind(I18N.createStringBinding("plate.guide"));  //#393: 多國語言修正
+	    
+	    //#605 - 隨多國語系變更更新"提示放置盤子圖檔"
+	    JavaFxObservable.valuesOf(lbGuide.textProperty())
+	    .doOnNext(v->{
+	    	try {
+		    	Pane pane = (Pane) guidePane.lookup( ".plate-guide-image" );
+		    	if (null != pane) {
+		    		String localStr = I18N.getLocale().toString();
+		    		
+		    		File f = new File(System.getProperty("user.dir"), "locale/guide_"+localStr+".png");
+		    		logger.info("update guide image:{}",f.toURI().toString());
+		    		if (f.exists()) {
+		    			logger.info("guide image found");
+		    			pane.setStyle("-fx-background-image: url('"+f.toURI().toString()+"')");
+		    		} else {
+		    			logger.info("guide image not found, use default");
+			    		pane.setStyle("-fx-background-image: url(\"images/analyze/guide.png\")");		    			
+		    		}
+		    	} else {
+		    		logger.error("failed to find pane with the guide image");
+		    	}
+	    	} catch (Exception ex) {
+	    		logger.error("failed to update guide image.", ex);
+	    	}
+	    })
+	    .subscribe();
 	}
 
 	private void init_guide() {

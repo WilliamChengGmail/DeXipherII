@@ -515,7 +515,9 @@ public class UICoordinator {
 	public void showWaitingMasker(String text, double progress) {
 		if (null==this.waitingMasker) return;		
 		waitingMasker.setVisible(true);
-		if (null==text) text = "Please Wait...";
+		//#602 - 視窗多國語系修改
+		//if (null==text) text = "Please Wait...";
+		if (null==text) text = I18N.get("common.please_wait");
 		waitingMasker.setText(text);
 		waitingMasker.setProgress(progress);
 	}

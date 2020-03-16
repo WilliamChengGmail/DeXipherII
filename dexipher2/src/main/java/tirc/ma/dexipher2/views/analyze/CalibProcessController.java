@@ -307,6 +307,8 @@ public class CalibProcessController {
 		backBtn.textProperty().bind(I18N.createStringBinding("common.back"));
 		a1CalibStatusLabel.textProperty().bind(I18N.createStringBinding("calib.a1.status"));
 		fluorCalibStatusLabel.textProperty().bind(I18N.createStringBinding("calib.fluor.status"));
+		//#602 - 視窗多國語系修改
+		stopBtn.textProperty().bind(I18N.createStringBinding("run.calib_stop_button"));
 		
 		a1CalibTitledPane.textProperty().bind(I18N.createStringBinding("calib.a1.title"));
 		
@@ -1021,23 +1023,31 @@ public class CalibProcessController {
 	private void init_fluorCalibResultTable() {
 		//level
 		TableColumn<FluorCalibLevel, String> levelCol = new TableColumn<>();
-		levelCol.textProperty().setValue("Level");
+		//#602 - 視窗多國語系修改
+		levelCol.textProperty().bind(I18N.createStringBinding("common.level"));
 		levelCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().index)));
 		//current
 		TableColumn<FluorCalibLevel, String> currentCol = new TableColumn<>();
-		currentCol.textProperty().setValue("Current");
+		//#602 - 視窗多國語系修改
+		currentCol.textProperty().bind(I18N.createStringBinding("calib.current_value"));
 		currentCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().currentValue)));
 		//expected
 		TableColumn<FluorCalibLevel, String> expectedCol = new TableColumn<>();
-		expectedCol.textProperty().setValue("Expected");
+		//#602 - 視窗多國語系修改
+		//expectedCol.textProperty().setValue("Expected");
+		expectedCol.textProperty().bind(I18N.createStringBinding("calib.expected_value"));
 		expectedCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().expectedValue)));
 		//calibrate
 		TableColumn<FluorCalibLevel, String> calibrateCol = new TableColumn<>();
-		calibrateCol.textProperty().setValue("Calibrated");
+		//#602 - 視窗多國語系修改
+		//calibrateCol.textProperty().setValue("Calibrated");
+		calibrateCol.textProperty().bind(I18N.createStringBinding("calib.calibrated_value"));
 		calibrateCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().calibValue)));
 		//cv
 		TableColumn<FluorCalibLevel, String> cvCol = new TableColumn<>();
-		cvCol.textProperty().setValue("CV(%)");
+		//#602 - 視窗多國語系修改
+		//cvCol.textProperty().setValue("CV(%)");
+		cvCol.textProperty().bind(I18N.createStringBinding("calib.cv"));
 		cvCol.setCellValueFactory(v->new SimpleStringProperty(String.valueOf(v.getValue().cv)));
 		
 		fluorCalibResultTable.setPlaceholder(new Label(""));

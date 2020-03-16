@@ -445,7 +445,7 @@ public class AssayAnalyzerController  {
 		//#380: [CR20190104-7#2] DexipherII 程式出現V7字樣改為V8，V6字樣改為V5
 		//#413- [CR20190417-1.3.2] 移除 顯示Bead 資訊的Version 列欄位
 		String desc = String.format("%s", Plate96Info.Index2Name(wellIdx));
-		childWindow.getTitleLabel().setText(I18N.get("well_detail.title", desc));
+		childWindow.getTitleLabel().textProperty().bind(I18N.createStringBinding("well_detail.title", desc));
 		
 		childWindow.setContent(wellDetailController);
 		childWindow.setMarginRule(MarginRule.TOP, 10);

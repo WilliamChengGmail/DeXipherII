@@ -13,6 +13,7 @@ import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -63,8 +64,9 @@ public class PlateScanProgressController {
 	private void initialize() {
 		topText1.setText("");
 		topText2.setText("");
-		bottomText1.setText("");
-		bottomText2.setText("");
+		//#602 - 視窗多國語系修改
+		bottomText1.textProperty().bind(new SimpleStringProperty(""));
+		bottomText2.textProperty().bind(new SimpleStringProperty(""));
 		
 		progressBar.setProgress(0.0);				
 
@@ -87,8 +89,9 @@ public class PlateScanProgressController {
 	public void clearAllText() {
 		topText1.setText("");
 		topText2.setText("");
-		bottomText1.setText("");
-		bottomText2.setText("");		
+		//#602 - 視窗多國語系修改
+		bottomText1.textProperty().bind(new SimpleStringProperty(""));
+		bottomText2.textProperty().bind(new SimpleStringProperty(""));		
 	}
 	
 	public void initAssayText(int totalWellNum) {
@@ -99,9 +102,13 @@ public class PlateScanProgressController {
 		//topText1.setAlignment(Pos.CENTER_LEFT);
 		topText2.setText(MessageFormat.format("0/{0}", totalWellNum));
 		//topText2.setAlignment(Pos.CENTER_RIGHT);
-		bottomText1.setText(I18N.get("progress.time_left","00:00:00"));
+		//#602 - 視窗多國語系修改
+		//bottomText1.setText(I18N.get("progress.time_left","00:00:00"));
+		bottomText1.textProperty().bind(I18N.createStringBinding("progress.time_left","00:00:00"));
 		//bottomText1.setAlignment(Pos.CENTER_LEFT);
-		bottomText2.setText(I18N.get("progress.time_elapsed","00:00:00"));
+		//#602 - 視窗多國語系修改
+		//bottomText2.setText(I18N.get("progress.time_elapsed","00:00:00"));
+		bottomText2.textProperty().bind(I18N.createStringBinding("progress.time_elapsed","00:00:00"));
 		//bottomText2.setAlignment(Pos.CENTER_RIGHT);
 	}
 	
@@ -132,8 +139,10 @@ public class PlateScanProgressController {
 	}
 	
 	public void setRemainingTimeText(String text) {
-		remainingTime = -1;		
-		bottomText1.setText(I18N.get("progress.time_left", text));		
+		remainingTime = -1;	
+		//#602 - 視窗多國語系修改
+		//bottomText1.setText(I18N.get("progress.time_left", text));
+		bottomText1.textProperty().bind(I18N.createStringBinding("progress.time_left", text));
 	}
 	
 	public void updateRemaingTime(int time) {
@@ -151,8 +160,10 @@ public class PlateScanProgressController {
 		}
 		String sz = "";
 		if (remainingTime>=0) {
-			sz = String.format("%02d:%02d:%02d", hour, min, sec);		
-			bottomText1.setText(I18N.get("progress.time_left", sz));
+			sz = String.format("%02d:%02d:%02d", hour, min, sec);	
+			//#602 - 視窗多國語系修改
+			//bottomText1.setText(I18N.get("progress.time_left", sz));
+			bottomText1.textProperty().bind(I18N.createStringBinding("progress.time_left", sz));
 		}
 		
 		long executeTime = (System.currentTimeMillis() - this.startTime) /1000;  //second
@@ -161,7 +172,9 @@ public class PlateScanProgressController {
 		sec = (int) (executeTime%60);
 		
 		sz = String.format("%02d:%02d:%02d", hour, min, sec);
-		bottomText2.setText(I18N.get("progress.time_elapsed", sz));
+		//#602 - 視窗多國語系修改
+		//bottomText2.setText(I18N.get("progress.time_elapsed", sz));
+		bottomText2.textProperty().bind(I18N.createStringBinding("progress.time_elapsed", sz));
 		
 	}	
 	

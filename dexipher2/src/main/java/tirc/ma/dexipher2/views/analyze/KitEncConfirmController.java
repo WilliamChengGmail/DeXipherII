@@ -4,19 +4,14 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.apache.poi.util.ArrayUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.google.gson.Gson;
 
 import io.reactivex.Observable;
 import io.reactivex.rxjavafx.observables.JavaFxObservable;
@@ -30,17 +25,12 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar.ButtonData;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
-import javafx.util.Pair;
 import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
@@ -401,8 +391,18 @@ public class KitEncConfirmController implements IChildWindowContent {
 	        
 	        if (empty || idx == null || kitItem==null) {
 	            setGraphic(null);
-	        } else {	        	
+	        } else {	    
 	        	List<String> options = kitItem.getOptions();
+	        	//#602 - 視窗多國語系修改
+	        	for (int i=0; i<options.size(); i++) {
+	        		String v = options.get(i);
+	        		if ("UNKNOWN".equals(v)) {
+	        			options.set(i, I18N.get("kit_confirm.unknown"));
+	        		} else if ("ERROR".equals(v)) {
+	        			options.set(i, I18N.get("dialog.title.error"));
+	        		}
+	        	}
+	        	
 	        	int size = options.size();
 	        	switch(size) {
 	        	case 0:

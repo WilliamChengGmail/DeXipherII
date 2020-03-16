@@ -3,7 +3,6 @@ package tirc.ma.dexipher2.views;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -37,6 +36,7 @@ import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import tirc.ma.dexipher2.DeXipherPrefs;
 import tirc.ma.dexipher2.DeXipherUtil;
+import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.components.PhotoGridPane;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
@@ -121,8 +121,14 @@ public class WellDetailController implements IChildWindowContent {
 
 		init_ThumbPane();
 		init_BeadPane();		
-				
+		
 		registerAction_exportBtn();
+
+		//#602 - 視窗多國語系修改
+		codeCol.textProperty().bind(I18N.createStringBinding("assays.report.ncode_number_tablecolumn"));		
+		countCol.textProperty().bind(I18N.createStringBinding("common.count"));
+		mfiCol.textProperty().bind(I18N.createStringBinding("assays.report.mfi_tablecolumn"));
+		exportWell_button.textProperty().bind(I18N.createStringBinding("assays.report.export_btn"));
 		
 	}
 	
@@ -417,9 +423,8 @@ public class WellDetailController implements IChildWindowContent {
 
 		ChildWindow childWindow = new ChildWindow(workspace);
 
-		// TODO: I18N
-		String title = MessageFormat.format("Frame #{0}", frameIdx);
-		childWindow.getTitleLabel().textProperty().set(title);
+		//#602 - 視窗多國語系修改
+		childWindow.getTitleLabel().textProperty().bind(I18N.createStringBinding("common.frame_title", frameIdx));
 
 		childWindow.setContent(pictureDetailController);
 		childWindow.setMarginRule(MarginRule.TOP, 10);

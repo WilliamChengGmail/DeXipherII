@@ -117,9 +117,11 @@ public class QRCodeImportController implements IChildWindowContent {
 	
 	private void updateScannerStatus(boolean connected) {
 		if (connected) {
-			scannerStatusValueLabel.setText("Connected");
+			//#602 - 視窗多國語系修改
+			scannerStatusValueLabel.setText(I18N.get("common.connected"));
 		} else {
-			scannerStatusValueLabel.setText("Disconnected");
+			//#602 - 視窗多國語系修改
+			scannerStatusValueLabel.setText(I18N.get("common.disconnected"));
 		}
 	}
 	
@@ -145,7 +147,9 @@ public class QRCodeImportController implements IChildWindowContent {
 					if (0==parseResult) {
 						
 						kitEncNameValueLabel.setText( this.getEncName());
-						messageValueLabel.setText(String.format("OK, %s Part %d", this.getEncName(), payloadIdx+1));
+						//#602 - 視窗多國語系修改
+						//messageValueLabel.setText(String.format("OK, %s Part %d", this.getEncName(), payloadIdx+1));
+						messageValueLabel.setText(I18N.get("qrcode.import.ok_part", this.getEncName(), payloadIdx+1));
 						progressValueLabel.setText(String.format("%d/%d", this.getCompletedNum(), this.getTotalCount()));
 						
 						progressBar.setProgress((double)this.getCompletedNum() / (double)this.getTotalCount());
@@ -170,13 +174,21 @@ public class QRCodeImportController implements IChildWindowContent {
 						}
 
 						if (QREncConst.ERROR_CODE_DATA_FORMAT==parseResult) {
-							messageValueLabel.setText("ERROR, incorrect data format");
+							//#602 - 視窗多國語系修改
+							//messageValueLabel.setText("ERROR, incorrect data format");
+							messageValueLabel.setText(I18N.get("qrcode.import.err_data_fmt"));
 						} else if  (QREncConst.ERROR_CODE_INDEX_OUT_OF_RANGE==parseResult) {
-							messageValueLabel.setText("ERROR, index out of range");
+							//#602 - 視窗多國語系修改
+							//messageValueLabel.setText("ERROR, index out of range");
+							messageValueLabel.setText(I18N.get("qrcode.import.err_index"));
 						} else if  (QREncConst.ERROR_CODE_CHECKSUM==parseResult) {
-							messageValueLabel.setText("ERROR, incorrect checksum");
+							//#602 - 視窗多國語系修改
+							//messageValueLabel.setText("ERROR, incorrect checksum");
+							messageValueLabel.setText(I18N.get("qrcode.import.err_checksum"));
 						} else {
-							messageValueLabel.setText("ERROR");
+							//#602 - 視窗多國語系修改
+							//messageValueLabel.setText("ERROR");							
+							messageValueLabel.setText(I18N.get("dialog.title.error"));
 						}
 						
 					}

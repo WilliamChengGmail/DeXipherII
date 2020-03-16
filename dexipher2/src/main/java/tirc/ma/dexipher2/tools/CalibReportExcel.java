@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import tirc.ma.dexipher2.DeXipherUtil;
+import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.tools.CalibDetail.CalibState;
 import tirc.ma.dexipher_model.Calibration;
 import tirc.tool.rdbasst.ObjectConverter;
@@ -91,8 +92,63 @@ public class CalibReportExcel {
 
 		pos = new int[]{0,1,4};
 		cs_fail = xssbook.getSheetAt(pos[0]).getRow(pos[1]).getCell(pos[2]).getCellStyle();
-		xssbook.getSheetAt(pos[0]).getRow(pos[1]).createCell(pos[2]);		
+		xssbook.getSheetAt(pos[0]).getRow(pos[1]).createCell(pos[2]);	
+		
+		//#604 - Calibration Report 支援多國語系
+		for (ColumnEnum colType: ColumnEnum.values()) {
+			int row = 0;
+			int col = colType.getIdx();
+			String msg = "";
+			switch(colType) {
+			case A1_RESULT:
+				msg = "calib.report.a1_result";
+				break;
+			case A1_X:
+				msg = "calib.report.a1_x";
+				break;
+			case A1_Y:
+				msg = "calib.report.a1_y";
+				break;
+			case A1_Z:
+				msg = "calib.report.a1_z";
+				break;
+			case CALIB_KIT_EXPIRED_DATE:
+				msg = "calib.report.kit_expired_date";				
+				break;
+			case CALIB_KIT_SN:
+				msg = "calib.report.kit_sn";				
+				break;
+			case CALIB_SW_VER:
+				msg = "calib.report.lib_ver";				
+				break;
+			case D2_SW_VER:
+				msg = "calib.report.d2_ver";				
+				break;
+			case DATE:
+				msg = "calib.report.date";
+				break;
+			case FLUOR_RESULT:
+				msg = "calib.report.fluor_result";
+				break;
+			case READER_MODEL:
+				msg = "calib.report.reader_model";
+				break;
+			case READER_SN:
+				msg = "calib.report.reader_sn";
+				break;
+			default:
+				break;	
+			}
+			setI18nText(xssbook.getSheetAt(0), row, col, msg);
+		}
+		
 	}
+	
+	//#601 - Raw Data Excel Report 支援多國語系
+	private void setI18nText(XSSFSheet sheet, int row, int col, String key, Object...args) {
+		CellStyle style = sheet.getRow(row).getCell(col).getCellStyle();
+		excelProc.setCellValueasStyle(sheet.getRow(row), col, I18N.get(key, args), style);		
+	}	
 	
 	public void addCalibRecord(Calibration record) {
 		
@@ -122,9 +178,11 @@ public class CalibReportExcel {
 
 			if (CalibState.NONE!=detail.getA1CalibState()) {
 				if (CalibState.SUCCESS==detail.getA1CalibState()) {
-					excelProc.setCellValueasStyle(row, ColumnEnum.A1_RESULT.getIdx(), "Pass", cs_pass);				
+					//#604 - Calibration Report 支援多國語系
+					excelProc.setCellValueasStyle(row, ColumnEnum.A1_RESULT.getIdx(), I18N.get("common.pass"), cs_pass);				
 				} else {
-					excelProc.setCellValueasStyle(row, ColumnEnum.A1_RESULT.getIdx(), "Fail", cs_fail);									
+					//#604 - Calibration Report 支援多國語系
+					excelProc.setCellValueasStyle(row, ColumnEnum.A1_RESULT.getIdx(), I18N.get("common.fail"), cs_fail);									
 				}
 				
 				if (detail.getA1HomeX()>0) {
@@ -140,9 +198,11 @@ public class CalibReportExcel {
 
 			if (CalibState.NONE!=detail.getFluorCalibState()) {
 				if (CalibState.SUCCESS==detail.getFluorCalibState()) {
-					excelProc.setCellValueasStyle(row, ColumnEnum.FLUOR_RESULT.getIdx(), "Pass", cs_pass);				
+					//#604 - Calibration Report 支援多國語系
+					excelProc.setCellValueasStyle(row, ColumnEnum.FLUOR_RESULT.getIdx(), I18N.get("common.pass"), cs_pass);				
 				} else {
-					excelProc.setCellValueasStyle(row, ColumnEnum.FLUOR_RESULT.getIdx(), "Fail", cs_fail);									
+					//#604 - Calibration Report 支援多國語系
+					excelProc.setCellValueasStyle(row, ColumnEnum.FLUOR_RESULT.getIdx(), I18N.get("common.fail"), cs_fail);									
 				}
 			}
 			

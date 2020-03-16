@@ -24,6 +24,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TitledPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.image.Image;
@@ -33,6 +34,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
 import tirc.ma.dexipher2.tools.BeadConvUtil;
@@ -77,6 +79,9 @@ public class PictureDetailController implements IChildWindowContent {
 	private TableColumn<BeadInfoWrapper, String> versionTableColumn; //#364 - v6/v7 coexistence
     @FXML
     private Pane frameImagePane;
+    @FXML
+    private TitledPane imgPane;
+    
     
     private ObservableList<BeadInfoWrapper> beadWrapperList;
     private CheckBox selectAllChkBox = new CheckBox();
@@ -99,6 +104,17 @@ public class PictureDetailController implements IChildWindowContent {
 		registerAction_imageTypeGroup();
 		
 		piCodeTable.setPlaceholder(new Label(""));
+				
+		//#602 - 視窗多國語系修改
+		idCol.textProperty().bind(I18N.createStringBinding("assays.report.ncode_number_tablecolumn"));
+		posCol.textProperty().bind(I18N.createStringBinding("common.position"));
+		mfiCol.textProperty().bind(I18N.createStringBinding("assays.report.mfi_tablecolumn"));
+		imgPane.textProperty().bind(I18N.createStringBinding("common.image"));
+		brImageButton.textProperty().bind(I18N.createStringBinding("common.bright_image"));
+		fluImage1Button.textProperty().bind(I18N.createStringBinding("common.mfi_image", 1));
+		fluImage2Button.textProperty().bind(I18N.createStringBinding("common.mfi_image", 2));
+		
+		
 	}
 
 	public void resizeMark(BeadInfoWrapper wrapper) {

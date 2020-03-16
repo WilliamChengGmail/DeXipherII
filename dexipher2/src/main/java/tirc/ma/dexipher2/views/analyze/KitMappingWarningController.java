@@ -149,13 +149,14 @@ public class KitMappingWarningController {
 		String wellInfo = String.join(", ", wellList.toArray(new String[0])) + "\n";
 		details += wellInfo;
 		if (type==EAnalyzerType.QUALITATIVE_KIT) {
-			details += String.format("Sampe(%d)/PC(%d)/NC(%d)", 
+			//#602 - 視窗多國語系修改
+			details += I18N.get("kit_mappin.ql_kit_details", 
 					analysis.getSampleCount(),
 					analysis.getPcCount(),
 					analysis.getNcCount());
 		} 
 		if (type==EAnalyzerType.QUANTITATIVE_KIT) {
-			details += String.format("Sampe(%d)/Standard(%d)/Control(%d)", 
+			details += I18N.get("kit_mappin.qn_kit_details", 
 					analysis.getSampleCount(),
 					analysis.getStandardCount(),
 					analysis.getControlCount());			

@@ -72,8 +72,9 @@ public class LogInfo {
 	public String getType() {
 		return Type.get();
 	}
-	public void setType(String type) {
-		Type.set(type);
+	//#602 - 視窗多國語系修改
+	public void setType(StringProperty type) {
+		this.Type = type;
 	}
 	public StringProperty TypeProperty() {
 		return Type;
@@ -112,8 +113,9 @@ public class LogInfo {
 	public String getAction() {
 		return Action.get();
 	}
-	public void setAction(String action) {
-		Action.set(action);
+	//#602 - 視窗多國語系修改
+	public void setAction(StringProperty action) {
+		this.Action = action;
 	}
 	public StringProperty ActionProperty() {
 		return Action;

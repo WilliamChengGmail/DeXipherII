@@ -5,12 +5,15 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Optional;
 
+import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Alert.AlertType;
@@ -19,6 +22,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import tirc.ma.dexipher2.DeXipherPrefs;
+import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.views.UICoordinator;
 
 public class DialogUtil {
@@ -158,7 +162,8 @@ public class DialogUtil {
 			ex.printStackTrace(pw);
 			String exceptionText = sw.toString();
 
-			Label label = new Label("The exception stacktrace was:");
+			 //#602 - 視窗多國語系修改
+			Label label = new Label(I18N.get("errordialog.stacktrace"));
 
 			TextArea textArea = new TextArea(exceptionText);
 			textArea.setEditable(false);
@@ -176,6 +181,30 @@ public class DialogUtil {
 
 			// Set expandable Exception into the dialog pane.
 			alert.getDialogPane().setExpandableContent(expContent);
+				
+			 //#602 - 視窗多國語系修改
+			Platform.runLater(() ->
+			{
+				Hyperlink detailsButton = ( Hyperlink ) alert.getDialogPane().lookup( ".details-button" );
+				
+				if (null != detailsButton) {
+					detailsButton.textProperty().bind(I18N.createStringBinding("errordialog.show_details"));
+					detailsButton.textProperty().unbind();
+				}
+
+				alert.getDialogPane().expandedProperty().addListener(( ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue ) ->
+				{
+					if (null != detailsButton) {
+						if (newValue) {
+							detailsButton.setText(I18N.get("errordialog.hide_details"));							
+						} else {
+							detailsButton.setText(I18N.get("errordialog.show_details"));							
+						}
+					}
+				});				
+			});
+			
+			
 		}
 		
 		if (wait) 
@@ -184,6 +213,7 @@ public class DialogUtil {
 			alert.show();
 	}	
 
+	
     static public Optional<File> showSaveFileDialog(String title, String defaultName, String extName, String desc) {
     	
     	FileChooser fileChooser = new FileChooser();

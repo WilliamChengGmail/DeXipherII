@@ -209,11 +209,15 @@ public class AssayIO {
         		
             	if (0==process.getTotalWell()) {
             		updateProgress(-1, 99);
-                    updateMessage("Please wait...");                		
+            		//#602 - 視窗多國語系修改
+                    //updateMessage("Please wait...");
+            		updateMessage(I18N.get("common.please_wait"));
             	} else {
             		int progress = process.getFinishWell() * 100 /process.getTotalWell();
             		updateProgress(progress, 99);
-                    updateMessage("Progress: " + progress +"%");
+            		//#602 - 視窗多國語系修改
+                    //updateMessage("Progress: " + progress +"%");
+            		updateMessage(I18N.get("common.progress_pecent", progress));
             	}
                 
             	if (EProcessStatus.FINISH==process.getStatus()) break;
@@ -247,7 +251,10 @@ public class AssayIO {
     	.subscribe();
     	
         ProgressDialog dlg = new ProgressDialog(worker);
-        configureProgressDialog(dlg, "Export Assay", assayName);
+        //#602 - 視窗多國語系修改
+        //configureProgressDialog(dlg, "Export Assay", assayName);
+        configureProgressDialog(dlg, I18N.get("filedialog.title.export_assay"), assayName);
+        
         
         dlg.setOnCloseRequest(e->{
         	if (!worker.isDone()) {
@@ -283,7 +290,8 @@ public class AssayIO {
     	.subscribe();
 
         ProgressDialog dlg = new ProgressDialog(worker);
-        configureProgressDialog(dlg, "Import Assay", "");
+        //#602 - 視窗多國語系修改
+        configureProgressDialog(dlg, I18N.get("filedialog.title.import_assay"), "");
         
         dlg.setOnCloseRequest(e->{
         	if (!worker.isDone()) {

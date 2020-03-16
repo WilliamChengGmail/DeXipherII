@@ -995,7 +995,7 @@ public class Assays_reportController implements IChildWindowContent{
 		if (null==assay) return;
 		
 		//#362 - scope setting for protocol 
-		String msg = "";
+		//String msg = "";
 		//#504 - [CR20190417-2.10.26] 新增 View 欄位，此值設定Quick Read ，定性，定量對well 範圍之設定
 		//if (this.viewScope<0) {
 		//	msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
@@ -1004,9 +1004,9 @@ public class Assays_reportController implements IChildWindowContent{
 		//}
 		
 		//#583 - Assay Report畫面，移除well scope資訊，多重覆表格，欄位自動填滿寬度
-		msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
-		
-		titleLabel.setText(msg);		
+		//#602 - 視窗多國語系修改
+		//msg = I18N.get("assays.report.title_all_frame", assay.getRawAssay().getAssayName()); //#393: 多國語言修正
+		titleLabel.textProperty().bind(I18N.createStringBinding("assays.report.title_all_frame", assay.getRawAssay().getAssayName())); //#393: 多國語言修正		
 	}
 	
 	/**

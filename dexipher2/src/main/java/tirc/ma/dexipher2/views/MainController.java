@@ -217,7 +217,7 @@ public class MainController {
 				fluLedStatus.setText("0 C");	
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				readerStatus.getTooltip().setText(I18N.get("reader.status.connected"));
+				readerStatus.getTooltip().textProperty().bind(I18N.createStringBinding("reader.status.connected"));
 				
 			} else {
 				readerIcon.setIconIndex(STATUS_IDX_DISABLE);
@@ -226,7 +226,7 @@ public class MainController {
 				fluLedIcon.setIconIndex(STATUS_IDX_DISABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				readerStatus.getTooltip().setText(I18N.get("reader.status.disconnected"));
+				readerStatus.getTooltip().textProperty().bind(I18N.createStringBinding("reader.status.disconnected"));
 				
 
 				
@@ -242,12 +242,12 @@ public class MainController {
 				cameraIcon.setIconIndex(STATUS_IDX_ENABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				cameraStatus.getTooltip().setText(I18N.get("camera.status.online"));		
+				cameraStatus.getTooltip().textProperty().bind(I18N.createStringBinding("camera.status.online"));		
 			} else {
 				cameraIcon.setIconIndex(STATUS_IDX_DISABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				cameraStatus.getTooltip().setText(I18N.get("camera.status.offline"));		
+				cameraStatus.getTooltip().textProperty().bind(I18N.createStringBinding("camera.status.offline"));		
 			}
 		});
 		disposableList.add(d);
@@ -265,7 +265,7 @@ public class MainController {
 				readerIcon.setIconIndex(STATUS_IDX_ENABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				readerStatus.getTooltip().setText(I18N.get("reader.status.connected"));				
+				readerStatus.getTooltip().textProperty().bind(I18N.createStringBinding("reader.status.connected"));				
 			} else {
 				readerIcon.setIconIndex(STATUS_IDX_ERROR);
 				
@@ -273,7 +273,7 @@ public class MainController {
 				String[] errors = unhealthItems.keySet().stream()
 				.map(type->type.name())			
 				.toArray(String[]::new);				
-				readerStatus.getTooltip().setText(I18N.get("reader.status.error", String.join(", ", errors)));				
+				readerStatus.getTooltip().textProperty().bind(I18N.createStringBinding("reader.status.error", String.join(", ", errors)));				
 			}
 			
 			
@@ -284,17 +284,17 @@ public class MainController {
 				brLedIcon.setIconIndex(STATUS_IDX_ERROR);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				brLedStatus.getTooltip().setText(I18N.get("brled.status.error"));	
+				brLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("brled.status.error"));	
 			} else if (0==state.intValue()) {
 				brLedIcon.setIconIndex(STATUS_IDX_DISABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				brLedStatus.getTooltip().setText(I18N.get("brled.status.off"));					
+				brLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("brled.status.off"));					
 			} else {
 				brLedIcon.setIconIndex(STATUS_IDX_ENABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				brLedStatus.getTooltip().setText(I18N.get("brled.status.on"));		
+				brLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("brled.status.on"));		
 			}			
 			
 			// fluLed status 
@@ -304,37 +304,37 @@ public class MainController {
 				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
 
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.led_error"));
+				fluLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("fluorled.status.led_error"));
 
 			} else if (null != unhealthItems.get(RBHealthType.FLUOR_SHUTTER)) {
 				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.shutter_error"));
+				fluLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("fluorled.status.shutter_error"));
 				
 			} else if (null != unhealthItems.get(RBHealthType.FLUOR_LED_ISOLATION)) {
 				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.isolation_error"));	
+				fluLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("fluorled.status.isolation_error"));	
 				
 			} else if (null != unhealthItems.get(RBHealthType.FLUOR_LED_TEMPERATURE)) {
 				fluLedIcon.setIconIndex(STATUS_IDX_ERROR);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.temperature_error"));
+				fluLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("fluorled.status.temperature_error"));
 				
 			} else if (0==fluState.intValue() || 0==fluShutter.intValue()) {
 				fluLedIcon.setIconIndex(STATUS_IDX_DISABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.off"));
+				fluLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("fluorled.status.off"));
 				
 			} else {
 				fluLedIcon.setIconIndex(STATUS_IDX_ENABLE);
 				
 				//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-				fluLedStatus.getTooltip().setText(I18N.get("fluorled.status.on"));	
+				fluLedStatus.getTooltip().textProperty().bind(I18N.createStringBinding("fluorled.status.on"));	
 			}
 			
 			// fluled temperature status
@@ -451,8 +451,10 @@ public class MainController {
 		cameraIcon.setSize(DEFAULT_STATUS_ICON_SIZE);
 		cameraStatus.setGraphic(cameraIcon);
 		
-		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-		cameraStatus.setTooltip(new Tooltip(I18N.get("camera.status.offline")));
+		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明	
+		Tooltip tooltip = new Tooltip();
+		tooltip.textProperty().bind(I18N.createStringBinding("camera.status.offline"));
+		cameraStatus.setTooltip(tooltip);
 
 	}
 	
@@ -469,7 +471,9 @@ public class MainController {
 		readerStatus.setGraphic(readerIcon);
 		
 		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-		readerStatus.setTooltip(new Tooltip(I18N.get("reader.status.disconnected")));
+		Tooltip tooltip = new Tooltip();
+		tooltip.textProperty().bind(I18N.createStringBinding("reader.status.disconnected"));
+		readerStatus.setTooltip(tooltip);
 		
 	}
 	
@@ -486,7 +490,9 @@ public class MainController {
 		brLedStatus.setGraphic(brLedIcon);
 		
 		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-		brLedStatus.setTooltip(new Tooltip(I18N.get("brled.status.off")));					
+		Tooltip tooltip = new Tooltip();
+		tooltip.textProperty().bind(I18N.createStringBinding("brled.status.off"));
+		brLedStatus.setTooltip(tooltip);					
 
 	}
 	
@@ -504,7 +510,9 @@ public class MainController {
 		fluLedStatus.setGraphic(fluLedIcon);
 		
 		//#532 - [MainScreen] 相機、燈泡溫度等圖示加跳出式說明
-		fluLedStatus.setTooltip(new Tooltip(I18N.get("fluorled.status.off")));
+		Tooltip tooltip = new Tooltip();
+		tooltip.textProperty().bind(I18N.createStringBinding("fluorled.status.off"));
+		fluLedStatus.setTooltip(tooltip);
 
 	}
 	
