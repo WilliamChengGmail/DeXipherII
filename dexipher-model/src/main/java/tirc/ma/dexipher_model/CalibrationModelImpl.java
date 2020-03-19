@@ -20,8 +20,18 @@ public class CalibrationModelImpl implements CalibrationModel {
 		calibrationEncDAO.create( calibrationEnc );
 
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,CalibrationEnc.class,calibrationEnc.getId(),"calibrationEnc",
-				"instrumentModel:"+calibrationEnc.getInstrumentModel()+", lotId1:"+calibrationEnc.getLotId1()+", lotId2:"+calibrationEnc.getLotId2());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,CalibrationEnc.class,calibrationEnc.getId(),"calibrationEnc",
+		//		"instrumentModel:"+calibrationEnc.getInstrumentModel()+", lotId1:"+calibrationEnc.getLotId1()+", lotId2:"+calibrationEnc.getLotId2());
+	
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create calibrationEnc(instrumentModel:{1}, lotId1:{2}, lotId2:{3})"
+		String note = String.format("@@auditlog.create_calibenc,%s,%s,%s,%s", session.getAccount(),
+				calibrationEnc.getInstrumentModel(),
+				calibrationEnc.getLotId1(),
+				calibrationEnc.getLotId2());		
+		logModel.create(session,null,EAction.CREATE,CalibrationEnc.class,calibrationEnc.getId(),"calibrationEnc",note);
+	
 	}
 
 	@Override
@@ -67,7 +77,14 @@ public class CalibrationModelImpl implements CalibrationModel {
 		calibrationDAO.create(calibration);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,Calibration.class,calibration.getId(),"calibration",
-				"blank:"+calibration.getCalibrationBlank()+", factor:"+calibration.getCalibrationFactor());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,Calibration.class,calibration.getId(),"calibration",
+		//		"blank:"+calibration.getCalibrationBlank()+", factor:"+calibration.getCalibrationFactor());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create calibration(blank:{1}, factor:{2})"
+		String note = String.format("@@auditlog.create_calib,%s,%s,%s", session.getAccount(),calibration.getCalibrationBlank(),calibration.getCalibrationFactor());		
+		logModel.create(session,null,EAction.CREATE,Calibration.class,calibration.getId(),"calibration",note);
+	
 	}
 }

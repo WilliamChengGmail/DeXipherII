@@ -5,7 +5,7 @@
 
 	<groupId>tirc.ma</groupId>
 	<artifactId>dexipher2</artifactId>
-	<version>1.7.10.15.1516</version>
+	<version>1.7.10.15.1519</version>
 	<packaging>jar</packaging>
 
 	<name>DeXipher2</name>

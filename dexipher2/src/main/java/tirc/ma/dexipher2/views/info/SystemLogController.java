@@ -38,6 +38,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -986,11 +987,33 @@ public class SystemLogController extends WorkspaceController {
 		.subscribe();
     }
     
+    //#606 - Log訊息及Report支援多國語系
+    private StringProperty getI18NLogDetail(String detail) {    	
+    	if (null==detail) {
+    		detail = "";
+    	}    	
+    	final String mark = "@@"; 
+    	StringProperty detailSp = new SimpleStringProperty(detail);
+    	
+    	if (detail.startsWith(mark)) {
+    		detail = detail.substring(mark.length());
+    		String[] values = detail.split(",");
+ 
+    		if (values.length>0) {
+    			String msgKey = values[0].trim();
+    			Object[] args = new String[values.length-1];    			
+    			for (int i=0; i<args.length; i++) { args[i] = values[i+1].trim(); }
+    			detailSp.bind(I18N.createStringBinding(msgKey, args));
+    		}	
+    	} 
+    	return detailSp;
+    }
     //
     private void logInfoRecord_Add(Log log) {
     	LogInfo data = new LogInfo();
     	data.setAction(transfromEAction(log.getAction()));
-    	data.setDetail(log.getDetail());
+    	//#606 - Log訊息及Report支援多國語系
+    	data.setDetail(getI18NLogDetail(log.getDetail()));
     	data.setID(log.getNickname());
     	data.setReaderSN(log.getInstrumentSn());
     	data.setSoftwareSN(log.getDexipherSn());

@@ -22,8 +22,14 @@ public class KitEncModelImpl implements KitEncModel {
 		kitEncDAO.create( kitEnc );
 		
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,KitEnc.class,kitEnc.getId(),"kitEnc",
-				"kitId:"+kitEnc.getKitId()+", lotId1:"+kitEnc.getLotId1()+", lotId2:"+kitEnc.getLotId2());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,KitEnc.class,kitEnc.getId(),"kitEnc",
+		//		"kitId:"+kitEnc.getKitId()+", lotId1:"+kitEnc.getLotId1()+", lotId2:"+kitEnc.getLotId2());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create kitEnc (kitId:{1}, lotId1:{2}, lotId2:{3})"
+		String note = String.format("@@auditlog.create_kitenc,%s,%s,%s,%s", session.getAccount(),kitEnc.getKitId(),kitEnc.getLotId1(),kitEnc.getLotId2());				
+		logModel.create(session,null,EAction.CREATE,KitEnc.class,kitEnc.getId(),"kitEnc",note);
 	}
 
 	@Override
@@ -40,8 +46,15 @@ public class KitEncModelImpl implements KitEncModel {
 	public void deleteById( Session session, String id ) {
 		//*********log*********
 		KitEnc kitEnc = findByID(session, id);
-		logModel.create(session,null,EAction.DELETE,KitEnc.class,null,"kitEnc",
-				"kitId:"+kitEnc.getKitId()+", lotId1:"+kitEnc.getLotId1()+", lotId2:"+kitEnc.getLotId2());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.DELETE,KitEnc.class,null,"kitEnc",
+		//		"kitId:"+kitEnc.getKitId()+", lotId1:"+kitEnc.getLotId1()+", lotId2:"+kitEnc.getLotId2());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} delete kitEnc(kitId:{1}, lotId1:{2}, lotId2:{3})"
+		String note = String.format("@@auditlog.delete_kitenc,%s,%s,%s,%s", session.getAccount(),
+				kitEnc.getKitId(),kitEnc.getLotId1(),kitEnc.getLotId2());
+		logModel.create(session,null,EAction.DELETE,KitEnc.class,null,"kitEnc",note);
 
 		kitEncDAO.deleteByPK(id);		
 	}

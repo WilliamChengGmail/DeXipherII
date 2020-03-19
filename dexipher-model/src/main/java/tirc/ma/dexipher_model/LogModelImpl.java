@@ -212,10 +212,17 @@ public class LogModelImpl implements LogModel {
 			log.setAction(action);
 			log.setSourceType(sourceType==null?null:sourceType.getSimpleName());
 			log.setSourceId(sourceId);
-			if(note != null)
-				log.setDetail(log.getAccount()+" "+log.getAction().toString().toLowerCase()+" "+object+"("+note+")");
-			else
+			
+			//#606 - Log訊息及Report支援多國語系			
+			if(note != null) {
+				if (note.startsWith("@@")) {
+					log.setDetail(note);
+				} else {
+					log.setDetail(log.getAccount()+" "+log.getAction().toString().toLowerCase()+" "+object+"("+note+")");
+				}
+			} else {
 				log.setDetail(log.getAccount()+" "+log.getAction().toString().toLowerCase());
+			}
 			
 			create(log);
 		}catch(Exception e) {

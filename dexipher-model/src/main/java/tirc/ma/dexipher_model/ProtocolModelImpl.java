@@ -120,7 +120,13 @@ public class ProtocolModelImpl implements ProtocolModel {
 		protocolBeadDefDAO.create( protocol.getBeadDefs() ) ;
 		
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+		
+		//#606 - Log訊息及Report支援多國語系
+		String note = String.format("@@auditlog.create_protocol,%s,%s",session.getAccount(), protocol.getProtocolName());				
+		logModel.create(session,null,EAction.CREATE,Protocol.class,protocol.getId(),"protocol",note);
+		
 	}
 
 	@Override
@@ -134,7 +140,13 @@ public class ProtocolModelImpl implements ProtocolModel {
 			throw new DexipherModelException(Reason.PROTOCOL_APPLIED_ERROR);
 
 		//*********log*********
-		logModel.create(session,null,EAction.DELETE,Protocol.class,null,"protocol",protocol.getProtocolName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.DELETE,Protocol.class,null,"protocol",protocol.getProtocolName());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} delete protocol({1})"
+		String note = String.format("@@auditlog.delete_protocol,%s,%s", session.getAccount(),protocol.getProtocolName());				
+		logModel.create(session,null,EAction.DELETE,Protocol.class,null,"protocol",note);
 				
 		protocolDAO.deleteByPK(id);
 		SQLWhere where = new SQLWhere() ;
@@ -169,7 +181,14 @@ public class ProtocolModelImpl implements ProtocolModel {
 		protocolBeadDefDAO.create( protocol.getBeadDefs() );
 		
 		//*********log*********
-		logModel.create(session,null,EAction.UPDATE,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.UPDATE,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update protocol({1})"
+		String note = String.format("@@auditlog.update_protocol,%s,%s", session.getAccount(),protocol.getProtocolName());		
+		logModel.create(session,null,EAction.UPDATE,Protocol.class,protocol.getId(),"protocol",note);
+		
 	}
 
 	@Override
@@ -292,8 +311,14 @@ public class ProtocolModelImpl implements ProtocolModel {
 		}
 		
 		//*********log*********
-		logModel.create(session,null,EAction.EXPORT,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
-		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.EXPORT,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} export protocol({1})"
+		String note = String.format("@@auditlog.export_protocol,%s,%s", session.getAccount(),protocol.getProtocolName());				
+		logModel.create(session,null,EAction.EXPORT,Protocol.class,protocol.getId(),"protocol",note);
+
 		return is;
 	}
 	@Override
@@ -383,7 +408,14 @@ public class ProtocolModelImpl implements ProtocolModel {
 			}
 			
 			//*********log*********
-			logModel.create(session,null,EAction.IMPORT,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+			//#606 - Log訊息及Report支援多國語系
+			//logModel.create(session,null,EAction.IMPORT,Protocol.class,protocol.getId(),"protocol",protocol.getProtocolName());
+			
+			//#606 - Log訊息及Report支援多國語系
+			//message: "{0} import protocol({1})"
+			String note = String.format("@@auditlog.import_protocol,%s,%s", session.getAccount(),protocol.getProtocolName());				
+			logModel.create(session,null,EAction.IMPORT,Protocol.class,protocol.getId(),"protocol",note);
+			
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

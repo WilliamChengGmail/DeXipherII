@@ -37,8 +37,15 @@ public class PiMaskModelImpl implements PiMaskModel {
 		} catch (org.springframework.dao.DuplicateKeyException ex) {}
 		
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,PiMask.class,piMask.getId(),"piMask",
-				"piCode:"+piMask.getId()+", beadCode:"+piMask.getBeadCode());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,PiMask.class,piMask.getId(),"piMask",
+		//		"piCode:"+piMask.getId()+", beadCode:"+piMask.getBeadCode());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create πCode(πCode:{1}, beadCode:{2})"
+		String note = String.format("@@auditlog.create_picode,%s,%s,%s", session.getAccount(),piMask.getId(),piMask.getBeadCode());						
+		logModel.create(session,null,EAction.CREATE,PiMask.class,piMask.getId(),"piMask",note);
+		
 	}
 
 	@Override
@@ -51,7 +58,14 @@ public class PiMaskModelImpl implements PiMaskModel {
 		piMaskDAO.update(piMask);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.UPDATE,PiMask.class,piMask.getId(),"piMask",
-				"piCode:"+piMask.getId()+", beadCode:"+piMask.getBeadCode());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.UPDATE,PiMask.class,piMask.getId(),"piMask",
+		//		"piCode:"+piMask.getId()+", beadCode:"+piMask.getBeadCode());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update πCode(πCode:{1}, beadCode:{2})"
+		String note = String.format("@@auditlog.update_picode,%s,%s,%s", session.getAccount(),piMask.getId(),piMask.getBeadCode());						
+		logModel.create(session,null,EAction.UPDATE,PiMask.class,piMask.getId(),"piMask", note);
+		
 	}
 }

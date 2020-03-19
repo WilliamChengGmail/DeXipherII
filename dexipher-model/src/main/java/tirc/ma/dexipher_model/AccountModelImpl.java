@@ -312,7 +312,14 @@ public class AccountModelImpl implements AccountModel {
 		authModel.create(user);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,User.class,user.getID(),"user",user.getAccount());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,User.class,user.getID(),"user",user.getAccount());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create user({1})"
+		String note = String.format("@@auditlog.create_user,%s,%s", session.getAccount(),user.getAccount());		
+		logModel.create(session,null,EAction.CREATE,User.class,user.getID(),"user",note);
+
 	}
 	@Override
 	public void updateUser(Session session, User user) {
@@ -346,7 +353,15 @@ public class AccountModelImpl implements AccountModel {
 		authModel.update(user);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.UPDATE,User.class,user.getID(),"user",user.getAccount());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.UPDATE,User.class,user.getID(),"user",user.getAccount());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update user({1})"
+		String note = String.format("@@auditlog.update_user,%s,%s", session.getAccount(),user.getAccount());
+		logModel.create(session,null,EAction.UPDATE,User.class,user.getID(),"user",note);
+		
+
 	}
 	
 	@Override
@@ -380,7 +395,14 @@ public class AccountModelImpl implements AccountModel {
     		}
     	}
 		//*********log*********
-		logModel.create(session,null,EAction.DELETE,User.class,null,"user",user.getAccount());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.DELETE,User.class,null,"user",user.getAccount());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} delete user({1})"
+		String note = String.format("@@auditlog.delete_user,%s,%s", session.getAccount(),user.getAccount());		
+		logModel.create(session,null,EAction.DELETE,User.class,null,"user",note);
+
 		
 		authModel.remove( user ) ;
 	}
@@ -469,7 +491,16 @@ public class AccountModelImpl implements AccountModel {
 			if(protocol != null)
 				objectName = protocol.getProtocolName();
 		}
-		logModel.create(session,null,EAction.UPDATE,DataObject.class,or.getId(),"permission","type:"+or.getType()+", name:"+objectName);
+		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.UPDATE,DataObject.class,or.getId(),"permission","type:"+or.getType()+", name:"+objectName);
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update permission(type:{1},name:{2})"
+		String note = String.format("@@auditlog.update_permission,%s,%s,%s", session.getAccount(),or.getType(),objectName);
+		logModel.create(session,null,EAction.UPDATE,DataObject.class,or.getId(),"permission",note);
+
+		
 		
 		authModel.updateDataObject(or);
 	}
@@ -540,7 +571,13 @@ public class AccountModelImpl implements AccountModel {
 		authModel.transferUserGrantedObjects(sourceUserAccount,destUserAccount);
 
 		//*********log*********
-		logModel.create(session,null,EAction.CHANGE,DataObject.class,null,"object owner","sourceUser:"+sourceUserAccount+", destUser:"+destUserAccount);
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CHANGE,DataObject.class,null,"object owner","sourceUser:"+sourceUserAccount+", destUser:"+destUserAccount);
+	
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} change object owner(sourceUser:{1},destUser:{2})"
+		String note = String.format("@@auditlog.change_obj_owner,%s,%s,%s", session.getAccount(),sourceUserAccount,destUserAccount);				
+		logModel.create(session,null,EAction.CHANGE,DataObject.class,null,"object owner",note);
 	}
 
 	@Override
@@ -548,7 +585,14 @@ public class AccountModelImpl implements AccountModel {
 		authModel.transferGroupGrantedObjects(sourceGroup,destGroup);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.CHANGE,DataObject.class,null,"object group","sourceGroup:"+sourceGroup+", destGroup:"+destGroup);
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CHANGE,DataObject.class,null,"object group","sourceGroup:"+sourceGroup+", destGroup:"+destGroup);
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} change object group(sourceGroup:{1},destGroup:{2})"
+		String note = String.format("@@auditlog.change_obj_group,%s,%s,%s", session.getAccount(),sourceGroup,destGroup);				
+		logModel.create(session,null,EAction.CHANGE,DataObject.class,null,"object group",note);
+
 	}
 
 	@Override
@@ -601,7 +645,13 @@ public class AccountModelImpl implements AccountModel {
 		rawAssayModel.checkAssaySuspend();
 		
 		//*********log*********
-		logModel.create(session,null,EAction.UPDATE,ServerSettings.class,null,"settings",null);
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.UPDATE,ServerSettings.class,null,"settings",null);
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update settings"
+		String note = String.format("@@auditlog.update_settings,%s", session.getAccount());
+		logModel.create(session,null,EAction.UPDATE,ServerSettings.class,null,"settings",note);
 	}
 
 	@Override

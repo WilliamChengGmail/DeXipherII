@@ -124,8 +124,8 @@ public class LogInfo {
 	public String getDetail() {
 		return Detail.get();
 	}
-	public void setDetail(String detail) {
-		Detail.set(detail);
+	public void setDetail(StringProperty detail) {
+		this.Detail = detail;
 	}
 	public StringProperty DetailProperty() {
 		return Detail;

@@ -81,7 +81,8 @@ public class LogSummary {
 				User.class.getSimpleName(),
 				EAction.IMPORT, 
 				loginuser.getID(),
-				String.format("%s imported a pre-license(%s, %s, %s)", 
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.import_prelicense,%s,%s,%s,%s", 
 						loginuser.getAccount(), 
 						prelic.getCreator(),
 						prelic.getCompany(),
@@ -95,7 +96,8 @@ public class LogSummary {
 				User.class.getSimpleName(),
 				EAction.LOGIN, 
 				loginuser.getID(),
-				String.format("%s login", loginuser.getAccount()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.login,%s", loginuser.getAccount()));
 	}
 	
 	public void loginFail(String name) {
@@ -104,7 +106,8 @@ public class LogSummary {
 				User.class.getSimpleName(),
 				EAction.LOGIN, 
 				"", 
-				String.format("%s failed to login", name));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.login_error,%s", name));
 	}
 	
 	// Assays
@@ -115,7 +118,8 @@ public class LogSummary {
 				Assay.class.getSimpleName(),
 				EAction.EXPORT_EXCEL, 
 				assay.getId(), 
-				String.format("%s export assay(name:%s)", user.getAccount(), assay.getRawAssay().getAssayName())); 
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.export_assay,%s,%s", user.getAccount(), assay.getRawAssay().getAssayName())); 
 	}
 	
 	/*
@@ -135,7 +139,8 @@ public class LogSummary {
 				Assay.class.getSimpleName(),
 				EAction.RUN, 
 				assay.getId(), 
-				String.format("%s run assay(name:%s)", user.getAccount(), assay.getRawAssay().getAssayName()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.run_assay,%s,%s", user.getAccount(), assay.getRawAssay().getAssayName()));
 	}
 	
 	public void runPauseLog(Assay assay) {
@@ -145,7 +150,8 @@ public class LogSummary {
 				Assay.class.getSimpleName(),
 				EAction.PAUSE, 
 				assay.getId(), 
-				String.format("%s pause assay(name:%s)", user.getAccount(), assay.getRawAssay().getAssayName()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.pause_assay,%s,%s", user.getAccount(), assay.getRawAssay().getAssayName()));
 	}
 	
 	public void runResumeLog(Assay assay) {
@@ -155,7 +161,8 @@ public class LogSummary {
 				Assay.class.getSimpleName(), 
 				EAction.RESUME, 
 				assay.getId(), 
-				String.format("%s resume assay(name:%s)", user.getAccount(), assay.getRawAssay().getAssayName()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.resume_assay,%s,%s", user.getAccount(), assay.getRawAssay().getAssayName()));
 	}
 	/*
 	public void runErrorLog(Assay assay, String Err) {
@@ -169,7 +176,8 @@ public class LogSummary {
 				Assay.class.getSimpleName(), 
 				EAction.RUN, 
 				assay.getId(),
-				String.format("%s failed to run assay(name:%s, error:%s)", user.getAccount(), assay.getRawAssay().getAssayName(), errmsg));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.run_assay_error,%s,%s,%s", user.getAccount(), assay.getRawAssay().getAssayName(), errmsg));
 	}
 	
 	public void runCompleteLog(Assay assay) {
@@ -179,7 +187,8 @@ public class LogSummary {
 				Assay.class.getSimpleName(), 
 				EAction.RUN, 
 				assay.getId(), 
-				String.format("%s finished to run assay(name:%s)", user.getAccount(), assay.getRawAssay().getAssayName()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.run_assay_finish,%s,%s", user.getAccount(), assay.getRawAssay().getAssayName()));
 	}
 		
 	// Calibrate
@@ -190,8 +199,9 @@ public class LogSummary {
 				Calibration.class.getPackage().getName(),
 				Calibration.class.getSimpleName(),
 				EAction.CALIBRATE, 
-				readerSN, 
-				String.format("%s run calibration", user.getAccount()));
+				readerSN,
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.run_calib,%s", user.getAccount()));
 	}
 	
 	/*
@@ -207,7 +217,8 @@ public class LogSummary {
 				Calibration.class.getSimpleName(),
 				EAction.CALIBRATE, 
 				readerSN, 
-				String.format("%s failed to run calibration", user.getAccount()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.run_calib_error,%s", user.getAccount()));
 	}
 	
 	public void calibrationCompleteLog() {
@@ -217,6 +228,7 @@ public class LogSummary {
 				Calibration.class.getSimpleName(),
 				EAction.CALIBRATE, 
 				readerSN, 
-				String.format("%s finished to run calibration", user.getAccount()));
+				//#606 - Log訊息及Report支援多國語系
+				String.format("@@auditlog.run_calib_finish,%s", user.getAccount()));
 	}
 }

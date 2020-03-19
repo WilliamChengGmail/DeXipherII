@@ -126,8 +126,19 @@ public class RawAssayModelImpl implements RawAssayModel {
 		Session session = accountModel.createSession(AccountModel.PLEXBIO_ADMIN, AccountModel.PLEXBIO_ADMIN,ELicense.RUO, null);
 		for(String id:ids) {
 			RawAssay rawAssay = findRawAssayById(session, id);
-			logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",
-					"name:"+rawAssay.getAssayName()+", status:"+wellStatus.toString()+", desc:"+desc);
+			
+			//#606 - Log訊息及Report支援多國語系
+			//logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",
+			//		"name:"+rawAssay.getAssayName()+", status:"+wellStatus.toString()+", desc:"+desc);
+			
+			//#606 - Log訊息及Report支援多國語系
+			//message: "{0} update assayWell(name:{1},status:{2},desc:{3})"
+			String note = String.format("@@auditlog.update_rawassay_well,%s,%s,%s,%s", session.getAccount(),
+					rawAssay.getAssayName(),
+					wellStatus.toString(),
+					desc);
+			logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",note);
+			
 		}
 		accountModel.releaseSession(session);
 	}
@@ -589,9 +600,19 @@ public class RawAssayModelImpl implements RawAssayModel {
 		//refresh assay status after well status changed
 		refreshAssayStatus(rawAssayID);
 
-		//*********log*********
-		logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",
-				"name:"+rawAssay.getAssayName()+", wellIdx:"+wellIdx+", status:"+status.toString()+", version:"+version.toString());
+		//*********log*********		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",
+		//		"name:"+rawAssay.getAssayName()+", wellIdx:"+wellIdx+", status:"+status.toString()+", version:"+version.toString());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update assayWell(name:{1},wellIdx:{2},status:{3},version:{4})"
+		String note = String.format("@@auditlog.update_assay_well,%s,%s,%s,%s,%s", session.getAccount(),
+				rawAssay.getAssayName(),
+				wellIdx,
+				status.toString(),
+				version.toString());
+		logModel.create(session,rawAssay.getInstrumentSN(),EAction.UPDATE,RawAssay.class,rawAssay.getId(),"assayWell",note);
 	}
 
 	@Override

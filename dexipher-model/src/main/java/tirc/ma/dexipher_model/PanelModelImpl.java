@@ -56,7 +56,13 @@ public class PanelModelImpl implements PanelModel {
 		panelBeadDAO.create(panel.getPanelBeads());
 
 		//*********log*********
-		logModel.create(session,null,EAction.CREATE,Panel.class,panel.getId(),"panel",panel.getPanelName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.CREATE,Panel.class,panel.getId(),"panel",panel.getPanelName());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create panel({1})"
+		String note = String.format("@@auditlog.create_panel,%s,%s", session.getAccount(),panel.getPanelName());						
+		logModel.create(session,null,EAction.CREATE,Panel.class,panel.getId(),"panel",note);
 	}
 
 	@Override
@@ -81,7 +87,14 @@ public class PanelModelImpl implements PanelModel {
 		panelBeadDAO.create(panel.getPanelBeads());
 		
 		//*********log*********
-		logModel.create(session,null,EAction.UPDATE,Panel.class,panel.getId(),"panel",panel.getPanelName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.UPDATE,Panel.class,panel.getId(),"panel",panel.getPanelName());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update panel({1})"
+		String note = String.format("@@auditlog.update_panel,%s,%s", session.getAccount(),panel.getPanelName());
+		logModel.create(session,null,EAction.UPDATE,Panel.class,panel.getId(),"panel",note);
+
 	}
 
 	@Override
@@ -95,7 +108,14 @@ public class PanelModelImpl implements PanelModel {
 			throw new DexipherModelException(Reason.PANEL_APPLIED_ERROR);
 		
 		//*********log*********
-		logModel.create(session,null,EAction.DELETE,Panel.class,null,"panel",panel.getPanelName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session,null,EAction.DELETE,Panel.class,null,"panel",panel.getPanelName());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} delete panel({1})"
+		String note = String.format("@@auditlog.delete_panel,%s,%s", session.getAccount(),panel.getPanelName());		
+		logModel.create(session,null,EAction.DELETE,Panel.class,null,"panel",note);
+		
 		
 		panelDAO.deleteByPK(panelID);
 		SQLWhere where = new SQLWhere() ;

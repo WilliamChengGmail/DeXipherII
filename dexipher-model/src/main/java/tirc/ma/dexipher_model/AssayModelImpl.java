@@ -187,8 +187,16 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		rawAssayDAO.update(rawAssay);
 
 		// *********log*********
-		logModel.create(session, rawAssay.getInstrumentSN(), EAction.UPDATE, RawAssay.class, rawAssay.getId(),
-				"rawAssay", rawAssay.getAssayName());
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session, rawAssay.getInstrumentSN(), EAction.UPDATE, RawAssay.class, rawAssay.getId(),
+		//		"rawAssay", rawAssay.getAssayName());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update rawAssay({1})"
+		String note = String.format("@@auditlog.update_rawassay,%s,%s", session.getAccount(),rawAssay.getAssayName());	
+		logModel.create(session, rawAssay.getInstrumentSN(), EAction.UPDATE, RawAssay.class, rawAssay.getId(), "rawAssay", note);
+
+	
 	}
 	@Transactional
 	private void updateAssayWell(Session session, String assayID, AssaySample sample, String desc, Collection<Bead> beads,
@@ -411,8 +419,16 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 
 		// *********log*********
 		RawAssay rawAssay = rawAssayModel.findRawAssayById(session, assay.getRawAssayId());
-		logModel.create(session, rawAssay.getInstrumentSN(), EAction.CREATE, Assay.class, assay.getId(), "assay",
-				"name:" + rawAssay.getAssayName() + ", analyzerType:" + assay.getAnalyzerType().toString());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session, rawAssay.getInstrumentSN(), EAction.CREATE, Assay.class, assay.getId(), "assay",
+		//		"name:" + rawAssay.getAssayName() + ", analyzerType:" + assay.getAnalyzerType().toString());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} create assay(name:{1}, analyzerType:{2})"
+		String note = String.format("@@auditlog.create_assay2,%s,%s,%s", session.getAccount(),rawAssay.getAssayName(),assay.getAnalyzerType().toString());		
+		logModel.create(session, rawAssay.getInstrumentSN(), EAction.CREATE, Assay.class, assay.getId(), "assay", note);
+	
 	}
 	
 	private List<PiMask> piMaskList;
@@ -1270,9 +1286,20 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 
 		// *********log*********
 		RawAssay rawAssay = assay.getRawAssay();
-		logModel.create(session, rawAssay.getInstrumentSN(), EAction.UPDATE, Assay.class, assayId, "assay",
-				"name:" + rawAssay.getAssayName() + ", status:" + status.toString() + ", analyzerType:"
-						+ assay.getAnalyzerType().toString());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session, rawAssay.getInstrumentSN(), EAction.UPDATE, Assay.class, assayId, "assay",
+		//		"name:" + rawAssay.getAssayName() + ", status:" + status.toString() + ", analyzerType:"
+		//				+ assay.getAnalyzerType().toString());
+
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} update assay(name:{1},status:{2},analyzerType:{3})"
+		String note = String.format("@@auditlog.update_assay,%s,%s,%s,%s", session.getAccount(),
+				rawAssay.getAssayName(),
+				status.toString(),
+				assay.getAnalyzerType().toString());				
+		logModel.create(session, rawAssay.getInstrumentSN(), EAction.UPDATE, Assay.class, assayId, "assay", note);
+
 	}
 
 	@AuthorityObjectExecute(type = "Assay", action = EAction.UPDATE)
@@ -1510,9 +1537,16 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		where.and("raw_assay_id = ?", rawAssayId);
 		where.and("sn = ?", 0);
 		List<String> ids = assayDAO.findIDsByFilter(where);
-		logModel.create(session, rawAssay.getInstrumentSN(), EAction.IMPORT, Assay.class, ids.get(0), "assay",
-				rawAssay.getAssayName());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session, rawAssay.getInstrumentSN(), EAction.IMPORT, Assay.class, ids.get(0), "assay",
+		//		rawAssay.getAssayName());
 
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} import assay({1})"
+		String note = String.format("@@auditlog.import_assay,%s,%s", session.getAccount(),rawAssay.getAssayName());				
+		logModel.create(session, rawAssay.getInstrumentSN(), EAction.IMPORT, Assay.class, ids.get(0), "assay",note);
+		
 		return rawAssayId;
 	}
 
@@ -1640,9 +1674,16 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 		where.and("raw_assay_id = ?", rawAssay.getId());
 		where.and("sn = ?", 0);
 		List<String> ids = assayDAO.findIDsByFilter(where);
-		logModel.create(session, rawAssay.getInstrumentSN(), EAction.EXPORT, Assay.class, ids.get(0), "assay",
-				rawAssay.getAssayName());
+		
+		//#606 - Log訊息及Report支援多國語系
+		//logModel.create(session, rawAssay.getInstrumentSN(), EAction.EXPORT, Assay.class, ids.get(0), "assay",
+		//		rawAssay.getAssayName());
 
+		//#606 - Log訊息及Report支援多國語系
+		//message: "{0} export assay({1})"
+		String note = String.format("@@auditlog.export_assay,%s,%s", session.getAccount(),rawAssay.getAssayName());		
+		logModel.create(session, rawAssay.getInstrumentSN(), EAction.EXPORT, Assay.class, ids.get(0), "assay",note);
+		
 		return is;
 	}
 
@@ -1801,8 +1842,15 @@ public class AssayModelImpl implements AssayModel, AssayModelPrivate {
 				where.and("raw_assay_id = ?", id);
 				where.and("sn = ?", 0);
 				List<String> assayIds = assayDAO.findIDsByFilter(where);
+				
+				//#606 - Log訊息及Report支援多國語系
+				//logModel.create(session, rawAssay.getInstrumentSN(), EAction.BACKUP, Assay.class, assayIds.get(0),
+				//		"assay", rawAssay.getAssayName());
+				
+				//#606 - Log訊息及Report支援多國語系
+				String note = String.format("@@auditlog.assay_backup,%s,%s", session.getAccount(), rawAssay.getAssayName());				
 				logModel.create(session, rawAssay.getInstrumentSN(), EAction.BACKUP, Assay.class, assayIds.get(0),
-						"assay", rawAssay.getAssayName());
+						"assay", note);
 			}
 
 			// export assay and remove assay....
