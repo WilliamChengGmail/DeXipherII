@@ -78,7 +78,7 @@ public class LogSummary {
 	public void importPreLicense(User loginuser, PreLicense prelic) {
 		createLog(ELogType.OPERATION, 
 				User.class.getPackage().getName(),
-				User.class.getSimpleName(),
+				"@@auditlog.src."+User.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.IMPORT, 
 				loginuser.getID(),
 				//#606 - Log訊息及Report支援多國語系
@@ -93,7 +93,7 @@ public class LogSummary {
 	public void loginSuccess(User loginuser) {
 		createLog(ELogType.OPERATION, 
 				User.class.getPackage().getName(),
-				User.class.getSimpleName(),
+				"@@auditlog.src."+User.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.LOGIN, 
 				loginuser.getID(),
 				//#606 - Log訊息及Report支援多國語系
@@ -103,7 +103,7 @@ public class LogSummary {
 	public void loginFail(String name) {
 		createLog(ELogType.OPERATION, 
 				User.class.getPackage().getName(),
-				User.class.getSimpleName(),
+				"@@auditlog.src."+User.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.LOGIN, 
 				"", 
 				//#606 - Log訊息及Report支援多國語系
@@ -115,7 +115,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Assay.class.getPackage().getName(),
-				Assay.class.getSimpleName(),
+				"@@auditlog.src."+Assay.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.EXPORT_EXCEL, 
 				assay.getId(), 
 				//#606 - Log訊息及Report支援多國語系
@@ -136,7 +136,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Assay.class.getPackage().getName(),
-				Assay.class.getSimpleName(),
+				"@@auditlog.src."+Assay.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.RUN, 
 				assay.getId(), 
 				//#606 - Log訊息及Report支援多國語系
@@ -147,7 +147,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Assay.class.getPackage().getName(),
-				Assay.class.getSimpleName(),
+				"@@auditlog.src."+Assay.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.PAUSE, 
 				assay.getId(), 
 				//#606 - Log訊息及Report支援多國語系
@@ -158,7 +158,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Assay.class.getPackage().getName(),
-				Assay.class.getSimpleName(), 
+				"@@auditlog.src."+Assay.class.getSimpleName(),   //#602 - 視窗多國語系修改
 				EAction.RESUME, 
 				assay.getId(), 
 				//#606 - Log訊息及Report支援多國語系
@@ -173,7 +173,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(type, 
 				Assay.class.getPackage().getName(),
-				Assay.class.getSimpleName(), 
+				"@@auditlog.src."+Assay.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.RUN, 
 				assay.getId(),
 				//#606 - Log訊息及Report支援多國語系
@@ -184,7 +184,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Assay.class.getPackage().getName(),
-				Assay.class.getSimpleName(), 
+				"@@auditlog.src."+Assay.class.getSimpleName(),   //#602 - 視窗多國語系修改
 				EAction.RUN, 
 				assay.getId(), 
 				//#606 - Log訊息及Report支援多國語系
@@ -197,7 +197,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Calibration.class.getPackage().getName(),
-				Calibration.class.getSimpleName(),
+				"@@auditlog.src."+Calibration.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.CALIBRATE, 
 				readerSN,
 				//#606 - Log訊息及Report支援多國語系
@@ -214,7 +214,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(type, 
 				Calibration.class.getPackage().getName(),
-				Calibration.class.getSimpleName(),
+				"@@auditlog.src."+Calibration.class.getSimpleName(), //#602 - 視窗多國語系修改
 				EAction.CALIBRATE, 
 				readerSN, 
 				//#606 - Log訊息及Report支援多國語系
@@ -225,7 +225,7 @@ public class LogSummary {
 		User user = server.getLoginUser();
 		createLog(ELogType.OPERATION, 
 				Calibration.class.getPackage().getName(),
-				Calibration.class.getSimpleName(),
+				"@@auditlog.src."+Calibration.class.getSimpleName(),  //#602 - 視窗多國語系修改
 				EAction.CALIBRATE, 
 				readerSN, 
 				//#606 - Log訊息及Report支援多國語系

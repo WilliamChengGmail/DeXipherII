@@ -102,7 +102,7 @@
                                                    <children>
                                                       <ComboBox fx:id="cb_type" prefWidth="150.0" promptText="Type" HBox.hgrow="SOMETIMES" />
                                                       <ComboBox fx:id="cb_username" prefWidth="150.0" promptText="User Name" HBox.hgrow="SOMETIMES" />
-                                                      <TextField fx:id="tf_source" promptText="Source" HBox.hgrow="SOMETIMES" />
+                                                      <ComboBox fx:id="cb_source" prefWidth="150.0" HBox.hgrow="SOMETIMES" />
                                                       <TextField fx:id="tf_sourceid" promptText="Source ID" HBox.hgrow="SOMETIMES" />
                                                       <ComboBox fx:id="cb_action" prefWidth="150.0" promptText="Action" HBox.hgrow="SOMETIMES" />
                                                       <TextField fx:id="tf_detail" promptText="Detail" HBox.hgrow="SOMETIMES" />

@@ -93,8 +93,9 @@ public class LogInfo {
 	public String getSource() {
 		return Source.get();
 	}
-	public void setSource(String source) {
-		Source.set(source);
+	//#602 - 視窗多國語系修改
+	public void setSource(StringProperty source) {
+		this.Source = source;
 	}
 	public StringProperty SourceProperty() {
 		return Source;

@@ -105,7 +105,10 @@ public class SystemLogController extends WorkspaceController {
     private ObservableList<String> InstrumentSN_list = FXCollections.observableArrayList();
     private ObservableList<String> UserName_list = FXCollections.observableArrayList();
     
+    //#602 - 視窗多國語系修改
+    private ObservableList<StringProperty> source_list = FXCollections.observableArrayList(e -> new  javafx.beans.Observable[] {e});
 
+    
     private String LocalLicensePath = DeXipherSettings.HOME_PATH + File.separator + "license" + File.separator + "dexipher2.lic";
     private String LicenseFolderPath = DeXipherSettings.HOME_PATH + File.separator + "license";
 	
@@ -242,8 +245,8 @@ public class SystemLogController extends WorkspaceController {
     @FXML
     private ComboBox<String> cb_username;
 
-    @FXML
-    private TextField tf_source; //private ComboBox<String> cb_source;
+    //@FXML
+    //private TextField tf_source; //private ComboBox<String> cb_source;
 
     @FXML
     private TextField tf_sourceid;
@@ -353,6 +356,11 @@ public class SystemLogController extends WorkspaceController {
     @FXML
     private Button btn_generate;
     
+    //#606 - Log訊息及Report支援多國語系
+    @FXML
+    private ComboBox<StringProperty> cb_source; //#602 - 視窗多國語系修改
+
+    
     private ClientMonitorController clientMonitorController;
     
     //#602 - 視窗多國語系修改
@@ -360,6 +368,22 @@ public class SystemLogController extends WorkspaceController {
     private Map<ELogType, StringProperty> logTypeStringPropertyMap = new HashMap<>();
     private List<EAction> actionCbItemIdxList = new ArrayList<>();
     private Map<EAction, StringProperty> actionStringPropertyMap = new HashMap<>();
+    //#606 - Log訊息及Report支援多國語系
+    private String[] sourceCbItemIdxList = {
+    		"Assay",
+    		"KitEnc",
+    		"Panel",
+    		"PiMask",
+    		"Protocol",
+    		"Calibration",
+    		"CalibrationEnc",
+    		"User",
+    		"ServerSettings",
+    		"DataObject",
+    		"RawAssay",
+    		"Exception"
+    		//"Others"
+    };
     
     
     @FXML
@@ -426,7 +450,11 @@ public class SystemLogController extends WorkspaceController {
     	cb_dexiphersn.promptTextProperty().bind(I18N.createStringBinding("systemlog.dexipher_sn_combobox"));
     	cb_type.promptTextProperty().bind(I18N.createStringBinding("systemlog.type_combobox"));
     	cb_username.promptTextProperty().bind(I18N.createStringBinding("systemlog.user_name_combobox"));
-    	tf_source.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_combobox")); //#393: 多國語言修正
+
+    	//#602 - 視窗多國語系修改
+    	//tf_source.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_combobox")); //#393: 多國語言修正
+    	this.cb_source.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_combobox")); //#393: 多國語言修正
+    	
     	tf_sourceid.promptTextProperty().bind(I18N.createStringBinding("systemlog.source_id_textfeild"));
     	tf_detail.promptTextProperty().bind(I18N.createStringBinding("systemlog.detail_textfeild"));
     	this.cb_action.promptTextProperty().bind(I18N.createStringBinding("systemlog.action_tablecolumn")); //#393: 多國語言修正
@@ -767,7 +795,19 @@ public class SystemLogController extends WorkspaceController {
     			
     		}    	
     	}
-    	    	
+    	    	    	
+    	//#602 - 視窗多國語系修改
+    	cb_source.setCellFactory(lv -> new StringPropertyCell());
+    	cb_source.setButtonCell(new StringPropertyCell());
+    	cb_source.setItems(source_list);
+    	
+    	for (int i=0; i<sourceCbItemIdxList.length; i++) {
+    		StringProperty sp = new SimpleStringProperty("");
+    		source_list.add(sp);
+    		sp.bind(I18N.createStringBinding("auditlog.src."+sourceCbItemIdxList[i]));
+    	}
+    	
+    	
     	
     	cb_username.setItems(UserName_list);
     	//initUserList();
@@ -945,7 +985,10 @@ public class SystemLogController extends WorkspaceController {
     		tf_id.setText("");
     		tf_sourceid.setText("");
     		tf_detail.setText("");
-    		tf_source.setText(""); 
+    		
+    		//#602 - 視窗多國語系修改
+    		//tf_source.setText("");
+    		this.cb_source.getSelectionModel().clearSelection();
     		
     		dp_datefrom.setValue(null);
     		dp_dateto.setValue(null);
@@ -988,7 +1031,7 @@ public class SystemLogController extends WorkspaceController {
     }
     
     //#606 - Log訊息及Report支援多國語系
-    private StringProperty getI18NLogDetail(String detail) {    	
+    private StringProperty getI18NLogMsg(String detail) {    	
     	if (null==detail) {
     		detail = "";
     	}    	
@@ -1008,16 +1051,20 @@ public class SystemLogController extends WorkspaceController {
     	} 
     	return detailSp;
     }
+
+
+    
     //
     private void logInfoRecord_Add(Log log) {
     	LogInfo data = new LogInfo();
     	data.setAction(transfromEAction(log.getAction()));
     	//#606 - Log訊息及Report支援多國語系
-    	data.setDetail(getI18NLogDetail(log.getDetail()));
+    	data.setDetail(getI18NLogMsg(log.getDetail()));
     	data.setID(log.getNickname());
     	data.setReaderSN(log.getInstrumentSn());
     	data.setSoftwareSN(log.getDexipherSn());
-    	data.setSource(log.getSourceType());
+    	//#606 - Log訊息及Report支援多國語系
+    	data.setSource(getI18NLogMsg(log.getSourceType()));
     	data.setSourceID(log.getSourceId());
     	//#551 - 所有時區統一美式顯示:”月/日/年,時間
     	data.timeProperty().set(ObjectConverter.convert(log.getCreatedTs(),LocalDateTime.class));
@@ -1046,7 +1093,8 @@ public class SystemLogController extends WorkspaceController {
 		String sourceID = tf_sourceid.getText().isEmpty()?null:tf_sourceid.getText();
 		String detail = tf_detail.getText().isEmpty()?null:tf_detail.getText();
 		ELogType type =  transtoELogType(cb_type.getSelectionModel().getSelectedIndex()); //#602 - 視窗多國語系修改
-		String source = tf_source.getText(); //cb_source.getValue();
+		//#606 - Log訊息及Report支援多國語系
+		String source = (cb_source.getSelectionModel().getSelectedIndex()<0)?null:sourceCbItemIdxList[cb_source.getSelectionModel().getSelectedIndex()]; //#602 - 視窗多國語系修改
 		EAction action = transtoEAction(cb_action.getSelectionModel().getSelectedIndex()); //#602 - 視窗多國語系修改
 
 		// Assign to Search
@@ -1055,13 +1103,13 @@ public class SystemLogController extends WorkspaceController {
     	logger.info("TimeTo : " + dp_dateto.getValue());
     	logger.info("NickName : " + nickname);
     	logger.info("Reader SN : " + readerSN);
-    	logger.info("Dexipher SE SN : " + dexipherSN);
-    	logger.info("User Name : " + userName);
-    	logger.info("Source ID : " + sourceID);
+    	logger.info("DexipherSN : " + dexipherSN);
+    	logger.info("UserName : " + userName);
+    	logger.info("SourceID : " + sourceID);
     	logger.info("Detail : " + detail);
     	logger.info("Type : " + type);
-    	logger.info("Owner : " + source);
-    	logger.info("Group : " + action);
+    	logger.info("Source : " + source);
+    	logger.info("Action : " + action);
     	
     	//
     	LogInfoRecord.clear();

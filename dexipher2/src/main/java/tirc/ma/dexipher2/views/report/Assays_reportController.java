@@ -1242,8 +1242,11 @@ public class Assays_reportController implements IChildWindowContent{
 
 		ChildWindow childWindow = new ChildWindow(workspace);
 
-		String title = MessageFormat.format("Frame #{0}", frameIdx);
-		childWindow.getTitleLabel().textProperty().set(title);
+		//String title = MessageFormat.format("Frame #{0}", frameIdx);
+		//childWindow.getTitleLabel().textProperty().set(title);
+		//#602 - 視窗多國語系修改
+		childWindow.getTitleLabel().textProperty().bind(I18N.createStringBinding("common.frame_title", frameIdx));
+
 
 		childWindow.setContent(pictureDetailController);
 		childWindow.setMarginRule(MarginRule.TOP, 10);
