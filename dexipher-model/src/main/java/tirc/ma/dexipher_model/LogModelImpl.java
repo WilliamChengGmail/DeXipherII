@@ -210,7 +210,13 @@ public class LogModelImpl implements LogModel {
 			
 			log.setInstrumentSn(instrumentSn);
 			log.setAction(action);
-			log.setSourceType(sourceType==null?null:sourceType.getSimpleName());
+
+			//#606 - Log訊息及Report支援多國語系			
+			//log.setSourceType(sourceType==null?null:sourceType.getSimpleName());
+			if (null != sourceType) {
+				log.setSourceType("@@auditlog.src."+sourceType.getSimpleName());
+			}
+			
 			log.setSourceId(sourceId);
 			
 			//#606 - Log訊息及Report支援多國語系			
@@ -242,7 +248,11 @@ public class LogModelImpl implements LogModel {
 			log.setAccount(session.getAccount());
 			log.setNickname(getNickname(session, session.getSn()));
 			log.setInstrumentSn(null);
-			log.setSourceType(exception.getClass().getSimpleName());
+			
+			//#606 - Log訊息及Report支援多國語系	
+			//log.setSourceType(exception.getClass().getSimpleName());
+			log.setSourceType("@@auditlog.src.Exception");		
+			
 			log.setSourceId(null);
 			log.setDetail(exception.getMessage());
 			create(log);
