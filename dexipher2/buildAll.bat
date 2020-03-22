@@ -1,5 +1,13 @@
 cd ..
 
+cd test_tool
+call mvn -Dmaven.test.skip=true clean install
+if errorlevel 1 (
+   echo Failure Reason Given is %errorlevel%
+   exit /b %errorlevel%
+)
+cd ..
+
 cd ooerror
 call mvn -Dmaven.test.skip=true clean install
 if errorlevel 1 (
@@ -25,14 +33,6 @@ if errorlevel 1 (
 cd ..
 
 cd dexipher-config
-call mvn -Dmaven.test.skip=true clean install
-if errorlevel 1 (
-   echo Failure Reason Given is %errorlevel%
-   exit /b %errorlevel%
-)
-cd ..
-
-cd test_tool
 call mvn -Dmaven.test.skip=true clean install
 if errorlevel 1 (
    echo Failure Reason Given is %errorlevel%

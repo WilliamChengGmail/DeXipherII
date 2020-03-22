@@ -38,7 +38,9 @@ import tirc.ma.dexipher_model.EAnalyzerType;
 import tirc.ma.dexipher_model.EAssayStatus;
 import tirc.ma.dexipher_model.EAssayWellStatus;
 import tirc.ma.dexipher_model.ERecognitionVersion;
+import tirc.ma.dexipher_model.KitEncAnalysis;
 import tirc.ma.dexipher_model.KitEncCandidate;
+import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.dexipher_model.RawAssay;
 import tirc.ma.dexipher_model.RawAssayModel;
 import tirc.ma.dexipher_model.RawAssayWell;
@@ -570,31 +572,6 @@ public class AssayAdapterModelImpl implements AssayModel{
 	}
 
 	@Override
-	public Map<Integer, KitEncCandidate> submitKitAssay(Session session, String assayId) {
-		//OBJECT RETURNED
-		Map<Integer, KitEncCandidate> map = null;
-		
-		try {		
-			//SEND POST REQUEST AND GET RESPONSE
-			
-			String response = Util.sendRequest(session,"GET","api/assay/"+assayId.trim()+"/kitEncCandidate",null,null);
-			
-			if(response != null) {
-				map =  gson.fromJson(response, new TypeToken<Map<Integer, KitEncCandidate>>(){}.getType());
-			}			
-		} 
-		catch(RuntimeException e) {
-			throw e;
-		} 
-		catch (Exception e1) {
-			e1.printStackTrace();
-			logger.error(e1.getMessage(),e1);
-		}
-		
-		return map;
-	}
-
-	@Override
 	public Set<String> findAllCancerTypes(Session session) {
 		//OBJECT RETURNED
 		Set<String> set = null;
@@ -637,5 +614,58 @@ public class AssayAdapterModelImpl implements AssayModel{
 			e1.printStackTrace();
 			logger.error(e1.getMessage(),e1);
 		}
+	}
+	@Override
+	public KitEncMappingSummary submitKitAssay(Session session, String assayId, EAnalyzerType type) {
+		//OBJECT RETURNED
+		KitEncMappingSummary summary = null;
+		
+		try {		
+			//SEND POST REQUEST AND GET RESPONSE
+			Map<String,String> params = new HashMap<String,String>();
+			params.put("type", type.toString());
+			String response = Util.sendRequest(session,"GET","api/assay/"+assayId.trim()+"/kitEncMappingSummary",params,null);
+			
+			if(response != null) {
+				summary =  gson.fromJson(response, KitEncMappingSummary.class);
+			}			
+		} 
+		catch(RuntimeException e) {
+			throw e;
+		} 
+		catch (Exception e1) {
+			e1.printStackTrace();
+			logger.error(e1.getMessage(),e1);
+		}
+		
+		return summary;
+	}
+	@Override
+	public List<KitEncAnalysis> analyzeKitAssay(Session session, Map<Integer, KitEncCandidate> candidateMap, EAnalyzerType type,
+			boolean bAutoMapping) {	
+
+		//OBJECT RETURNED
+		List<KitEncAnalysis> list = null;
+		
+		try {		
+			//SEND POST REQUEST AND GET RESPONSE
+			Map<String,String> params = new HashMap<String,String>();
+			params.put("type", type.toString());
+			params.put("autoMapping", String.valueOf(bAutoMapping));
+			String response = Util.sendRequest(session, "POST","api/assay/kitEncAnalysis",params,gson.toJson(candidateMap));
+			
+			if(response != null) {
+				list =  gson.fromJson(response, new TypeToken<List<KitEncAnalysis>>(){}.getType());
+			}			
+		} 
+		catch(RuntimeException e) {
+			throw e;
+		} 
+		catch (Exception e1) {
+			e1.printStackTrace();
+			logger.error(e1.getMessage(),e1);
+		}
+		
+		return list;
 	}
 }
