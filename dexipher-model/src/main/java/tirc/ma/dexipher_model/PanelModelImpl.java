@@ -101,7 +101,8 @@ public class PanelModelImpl implements PanelModel {
 	@Transactional
 	//@AuthorityObjectDelete(type="Panel")
 	public void delete(Session session, String panelID ) {
-		Panel panel = panelDAO.findByPK( Panel.class, panelID ) ;
+		//#607 - 建立Protocol中與建立protocol中都可以刪panel, 且刪除後,建立中的protocol仍可建檔成功,但定性中己輸入的formula會變成空的, 定量中建立的濃度也會消失
+		Panel panel = findByID(session, panelID ) ;
 		if ( panel == null )
 			return ;
 		if ( panel.getStatus() == EPanelStatus.READ_ONLY )

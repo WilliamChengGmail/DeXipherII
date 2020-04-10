@@ -454,11 +454,8 @@ public class ServerManager {
 		});
 	}
 
-	public Observable<Boolean> rxdeletePanel(String ID) {
-		return Observable.fromCallable(()-> {
-			panelModel.delete(loginUserSession, ID );
-			return true;
-		});
+	public void deletePanel(String panelId) {
+		panelModel.delete(loginUserSession, panelId );
 	}
 
 	public Observable<Boolean> rxNameExistPanel(String name) {

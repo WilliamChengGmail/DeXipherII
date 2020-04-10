@@ -26,6 +26,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TreeTableCell;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
 import tirc.ma.dexipher2.tools.AssayConvUtil;
@@ -269,23 +270,17 @@ public class PanelController extends WorkspaceController {
     
     private void registDeleteBtn() {
     	JavaFxObservable.actionEventsOf(btn_delete)
-    	.observeOn(JavaFxScheduler.platform())
-    	.flatMap(resp->{
+    	.doOnNext(ae->{
     		if(!tb_data.getSelectionModel().isEmpty()) {
+    			int idx = tb_data.getSelectionModel().getSelectedIndex();
     			String id_tmp = tb_data.getSelectionModel().getSelectedItem().getID();
     			ID_CacheList.remove(id_tmp);
-    			return server.rxdeletePanel(id_tmp).subscribeOn(Schedulers.io());
-    		}
-    		else {
-    			return Observable.empty();
-    		}
-    	})
-    	.doOnNext((ae)->{
-    		if((!tb_data.getSelectionModel().isEmpty())&&(ae)) {
-    			int idx = tb_data.getSelectionModel().getSelectedIndex();
+    			server.deletePanel(id_tmp);
     			PanelRecordList.remove(idx);
     		}
     	})
+    	.doOnError(ex->DeXipherUtil.logAndShowErrorDialog(logger, "failed to delete panel", ex))
+    	.retry()
 		.subscribe();
     }
     

@@ -58,6 +58,7 @@ import tirc.ma.dexipher2.views.StatusBarHelper;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.calib.CalibrationEncDecode;
 import tirc.ma.dexipher2.views.StatusBarHelper.MessageLevel;
+import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 import tirc.ma.dexipher_config.DeXipherSettings;
 import tirc.ma.dexipher_config.VersionInfo;
 import tirc.ma.dexipher_config.VersionInfo.Item;
@@ -543,6 +544,8 @@ public class CalibProcessController {
 		JavaFxObservable.actionEventsOf(backBtn)
 		.subscribe(ae->{
 			this.closeCalibPage();
+			//#608 - 請修正為回到 Caibration頁
+			UICoordinator.getInstance().switchWorkspace(WorkspaceID.CALIBRATION, null);
 		});
 	}
 

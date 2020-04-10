@@ -439,7 +439,10 @@ public class Panel_edit2Controller implements IChildWindowContent {
 			Name_ExistFlag = true;
 		}
     	
-    	btn_save.setDisable(!Name_ExistFlag);
+    	// fix save button not disabled in view mode.
+    	if (WorkMode.View!=this.editWorkMode) {
+    		btn_save.setDisable(!Name_ExistFlag);
+    	}
     }
     
     //
