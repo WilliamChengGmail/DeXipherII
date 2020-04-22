@@ -53,12 +53,14 @@ import tirc.ma.dexipher2.views.wm.ChildWindow;
 import tirc.ma.dexipher2.views.wm.IChildWindowContent;
 import tirc.ma.dexipher2.views.wm.Workspace;
 import tirc.ma.dexipher_config.DeXipherSettings;
+import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.EWellScope;
 import tirc.ma.dexipher_model.Panel;
 import tirc.ma.dexipher_model.PanelBead;
 import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.ProtocolBeadDef;
+import tirc.ma.dexipher_model.DexipherModelException.Reason;
 
 public class ProtocolDetailController implements IChildWindowContent {
 	
@@ -430,6 +432,11 @@ public class ProtocolDetailController implements IChildWindowContent {
 				protocol.setId(UUID.randomUUID().toString());
 				protocol.setProtocolType(type);
 				server.createProtocol(protocol);
+
+				//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+				boolean locked = server.lock(protocol.getId());
+				logger.info("lock the resource({}), result:{}",protocol.getId(), locked);
+
 				result.isNew = true;
 				dataCreated = true;
 			} else {
@@ -764,6 +771,15 @@ public class ProtocolDetailController implements IChildWindowContent {
 		
 		//#547 - [Protocol] 編輯protocol時，目前點擊”Save”選項會直接關掉視窗，改成只儲存變更，點”X”才關閉視窗
 		if (null != this.saveResult) this.saveSubject.onNext(this.saveResult);
+		
+		//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+		ServerManager server = UICoordinator.getInstance().getServerManager();
+		
+		if (null!=protocol.getId()) {
+			boolean result = server.unlock(this.protocol.getId());
+			logger.info("unlock the resource({}), result:{}",protocol.getId(), result);
+		}
+		
 		return 0;
 	}
 

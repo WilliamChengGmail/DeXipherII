@@ -23,6 +23,7 @@ import tirc.ma.dexipher_model.DexipherModelException.Reason;
 public class AuthorityObjectCreatorImpl implements AuthorityObjectCreator {
 	private static final Logger logger = LoggerFactory.getLogger(AuthorityObjectCreatorImpl.class) ;
 	@Autowired	private AccountModel accountModel ;
+	@Autowired	private LockModel lockModel ;
 
 	@Transactional
 	@Around("@annotation(AuthorityObjectCreate)")
@@ -96,6 +97,20 @@ public class AuthorityObjectCreatorImpl implements AuthorityObjectCreator {
     	if (session == null ) {
     		throw new DexipherModelException(Reason.SESSION_ERROR, "session is null");
     	}
+    	
+    	//#609 Sync Lock
+    	if(type.equals("Protocol")) {
+    		String id = null;
+    		
+    		if(action == EAction.DELETE)
+    			id = (String) pjp.getArgs()[1];
+    		else
+    			id = ((Protocol)pjp.getArgs()[1]).getId();
+
+    		if(!lockModel.isExecutable(session, id))
+    			throw new DexipherModelException(Reason.LOCK_ERROR, id);
+    	}
+    	
     	//ALLDATA Pass
     	boolean bAllDATA = false;
     	if ( session.getGrantedDataRoles() != null ) {

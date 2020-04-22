@@ -81,6 +81,7 @@ public class DeXipher2Application extends Application {
 		
 		loginStage = stage;
 		
+		
 
 		LoginController controller = LoginController.create();
 		Pane pane = controller.getRootPane();
@@ -109,6 +110,9 @@ public class DeXipher2Application extends Application {
 				loginStage.close();
 			}
 		});
+		
+		//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+		UICoordinator.getInstance().getServerManager().stopKeepalive();
 
 	}
 	
@@ -186,6 +190,11 @@ public class DeXipher2Application extends Application {
 	        
 	        //#472 - [CR20190417-2.7.2] 新增 計算機畫面，可使用小算盤功能輸入相關運算
 	        UICoordinator.getInstance().subscribeFocusOwnerChangedEvent();
+
+        	//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+	        if (LoginResult.NORMAL==launchMode) {
+	        	UICoordinator.getInstance().getServerManager().startKeepalive();
+	        }
 	}
 		
 	private static SplashScreen showSplashScreen() {

@@ -36,7 +36,8 @@ public class DexipherModelException extends RuntimeException{
 		SERVER_ERROR("Server error. (status:{0},error:{1},message:{2})"),
 		SPECIMEN_ID_EMPTY("Specimen id is empty."),
 		DELETE_ASSAY_ERROR("Delete assay error. {0}"),
-		CHANGE_PERMISSION_ERROR("User can't change assay permission before confirm.");
+		CHANGE_PERMISSION_ERROR("User can't change assay permission before confirm."),
+		LOCK_ERROR("Action can't be executed, because the object with id {0} is locked");
 		
 		private String messageFormat;
 		

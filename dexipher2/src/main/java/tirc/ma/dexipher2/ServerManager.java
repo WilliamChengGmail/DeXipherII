@@ -10,18 +10,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.google.gson.Gson;
-
 import io.reactivex.Observable;
+import io.reactivex.disposables.Disposable;
 import tirc.authority.DataObject;
 import tirc.authority.Session;
-import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.panel.PanelInfo;
 import tirc.ma.dexipher_model.AccountModel;
 import tirc.ma.dexipher_model.Assay;
@@ -44,13 +43,13 @@ import tirc.ma.dexipher_model.ELogType;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.ERecognitionVersion;
-import tirc.ma.dexipher_model.ESourceType;
 import tirc.ma.dexipher_model.FunctionPrivilege;
 import tirc.ma.dexipher_model.KitEnc;
 import tirc.ma.dexipher_model.KitEncAnalysis;
 import tirc.ma.dexipher_model.KitEncCandidate;
 import tirc.ma.dexipher_model.KitEncMappingSummary;
 import tirc.ma.dexipher_model.KitEncModel;
+import tirc.ma.dexipher_model.LockModel;
 import tirc.ma.dexipher_model.Log;
 import tirc.ma.dexipher_model.LogModel;
 import tirc.ma.dexipher_model.Nickname;
@@ -97,6 +96,9 @@ public class ServerManager {
 	private KitEncModel kitEncModel ;
 	@Autowired
 	private LogModel logModel;
+	
+	@Autowired
+	private LockModel lockModel;
 
 
 	private User loginUser;
@@ -849,4 +851,39 @@ public class ServerManager {
 		return logModel.getServerInfo();
 	}
 	
+	//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+	//=================================================
+	//
+	// Lock APIs
+	// 
+	//=================================================		
+	private Disposable dispKeepalive;
+	public void startKeepalive() {
+		logger.info("startKeepalive");
+
+		if (null!=dispKeepalive && !dispKeepalive.isDisposed()) {
+			dispKeepalive.dispose();
+		}
+		
+		dispKeepalive = Observable.interval(10, TimeUnit.SECONDS)
+		.doOnNext(n->{
+			lockModel.alive(loginUserSession);
+		})
+		.retry()
+		.subscribe();
+	}
+	public void stopKeepalive() {
+		logger.info("stopKeepalive");
+		
+		if (null!=dispKeepalive && !dispKeepalive.isDisposed()) {
+			dispKeepalive.dispose();
+		}		
+	}
+	public boolean lock(String id) {
+		return lockModel.lock(loginUserSession, id);
+	}
+	public boolean unlock(String id) {
+		return lockModel.unlock(loginUserSession, id);
+	}
+
 }

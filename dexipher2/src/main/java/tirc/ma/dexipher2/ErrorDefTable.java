@@ -236,6 +236,13 @@ public class ErrorDefTable {
 				70038,
 				"data error({0}), failed to delete an assay({1})",
 				"error.model.delete_assay_error"));
+
+		//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+		add(new ErrorDef(DexipherModelException.class.getName(), 
+				DexipherModelException.Reason.LOCK_ERROR.name(),
+				70039,
+				"data error({0}), the resource is locked by another user",
+				"error.model.lock_error"));
 		 
 		//======================================
 		//

@@ -25,7 +25,8 @@
 	<bean id="panelModel" class="tirc.ma.dexipher_model.PanelModelImpl"/>
 	<bean id="piMaskModel" class="tirc.ma.dexipher_model.PiMaskModelImpl"/>
 	<bean id="sessionModel" class="tirc.authority.SessionModelImpl"/>
-
+	<bean id="lockModel" class="tirc.ma.dexipher_model.LockModelImpl"/>
+	
 	<!-- DAO -->
     <bean id="dataSourceBean" class="tirc.ma.dexipher_model.DataSourceBean"/>
     

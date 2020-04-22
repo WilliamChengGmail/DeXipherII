@@ -38,6 +38,7 @@ import tirc.ma.dexipher2.ErrorDefTable;
 import tirc.ma.dexipher2.ErrorMessage;
 import tirc.ma.dexipher2.I18N;
 import tirc.ma.dexipher2.ServerManager;
+import tirc.ma.dexipher2.DeXipherUtil;
 import tirc.ma.dexipher2.ErrorDef.ErrorType;
 import tirc.ma.dexipher2.tools.AssayIO;
 import tirc.ma.dexipher2.tools.DialogUtil;
@@ -47,11 +48,13 @@ import tirc.ma.dexipher2.views.panel.PanelRecord;
 import tirc.ma.dexipher2.views.protocol.ProtocolDetailController.ProtocolSaveResult;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
 import tirc.ma.dexipher_config.DeXipherSettings;
+import tirc.ma.dexipher_model.DexipherModelException;
 import tirc.ma.dexipher_model.EPrivilege;
 import tirc.ma.dexipher_model.EProtocolStatus;
 import tirc.ma.dexipher_model.EProtocolType;
 import tirc.ma.dexipher_model.Protocol;
 import tirc.ma.dexipher_model.ProtocolAbstract;
+import tirc.ma.dexipher_model.DexipherModelException.Reason;
 import tirc.tool.rdbasst.ObjectConverter;
 
 public class ProtocolController extends WorkspaceController  {
@@ -311,6 +314,19 @@ public class ProtocolController extends WorkspaceController  {
 		.map(ae->Optional.ofNullable(protocolTable.getSelectionModel().selectedItemProperty()))
 		.filter(optional->optional.isPresent())
 		.map(optional->optional.get().get())
+		//#609 - PROTOCOL文件鎖定機制，不允同時編輯同一份PROTOCOL文件
+		.filter(item->{
+			if (editable) {  //in edit mode, try to lock the resource 
+				boolean locked = server.lock(item.getProtocol().getId());
+				logger.info("lock the resource({}), result:{}",item.getProtocol().getId(), locked);
+				if (!locked) {
+					DexipherModelException ex = new DexipherModelException(Reason.LOCK_ERROR);
+					DeXipherUtil.logAndShowErrorDialog(logger, "failed to lock the resource", ex);
+				}
+				return locked;
+			}
+			return true;
+		})
 		.observeOn(Schedulers.io())
 		.map(item->ProtocolEditorFactory.getProtocolExtData(item, server))
 		.observeOn(JavaFxScheduler.platform())
@@ -330,7 +346,7 @@ public class ProtocolController extends WorkspaceController  {
 	
 	private void protocolEditor_onSaved(ProtocolSaveResult data) {
 		ServerManager server = UICoordinator.getInstance().getServerManager();
-
+		
 		Observable.just(data)
 		.observeOn(Schedulers.io())		
 		.map(result->{

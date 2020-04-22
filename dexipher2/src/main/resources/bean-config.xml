@@ -138,5 +138,6 @@
 	<bean id="panelModel" class="tirc.ma.dexipher_adapter.PanelAdapterModelImpl"/>
 	<bean id="piMaskModel" class="tirc.ma.dexipher_adapter.PiMaskAdapterModelImpl"/>
 	<bean id="logModel" class="tirc.ma.dexipher_adapter.LogAdapterModelImpl"/>
+	<bean id="lockModel" class="tirc.ma.dexipher_adapter.LockAdapterModelImpl"/>
 
 </beans>
