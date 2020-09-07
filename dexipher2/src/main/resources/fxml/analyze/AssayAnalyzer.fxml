@@ -38,11 +38,11 @@
                   </Label>
                   <VBox fx:id="buttonPane" alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="10.0" GridPane.columnIndex="1" GridPane.rowSpan="4">
                      <children>
-                        <JFXButton fx:id="btnCtrl" alignment="CENTER" mnemonicParsing="false" prefHeight="42.0" prefWidth="140.0" styleClass="basic-button" text="Run" />
+                        <JFXButton fx:id="btnCtrl" alignment="CENTER" mnemonicParsing="false" prefHeight="42.0" prefWidth="136.0" styleClass="basic-button" text="Run" />
                         <AnchorPane>
                            <children>
                               <JFXButton fx:id="btnRawData" mnemonicParsing="false" prefHeight="42.0" prefWidth="100.0" styleClass="basic-button" text="Raw Data" visible="false" AnchorPane.rightAnchor="0.0" />
-                              <JFXButton fx:id="editBtn" mnemonicParsing="false" prefHeight="42.0" prefWidth="140.0" styleClass="basic-button" text="Edit/Back" AnchorPane.rightAnchor="0.0" />
+                              <JFXButton fx:id="editBtn" mnemonicParsing="false" prefHeight="42.0" prefWidth="136.0" styleClass="basic-button" text="Edit/Back" AnchorPane.rightAnchor="0.0" />
                            </children>
                         </AnchorPane>
                      </children>

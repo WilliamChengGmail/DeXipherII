@@ -11,9 +11,8 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="login-bg" fx:id="root_pane" prefHeight="400.0" prefWidth="800.0" stylesheets="@../css/dexipher2.css" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.LoginController">
+<AnchorPane id="login-bg" fx:id="root_pane" prefHeight="400.0" prefWidth="800.0" stylesheets="@../css/dexipher2.css" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="tirc.ma.dexipher2.views.LoginController">
    <children>
-      <Label fx:id="lb_version" textFill="#58595b" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="10.0" />
       <VBox layoutY="340.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
          <children>
             <HBox alignment="CENTER_RIGHT" prefHeight="50.0" spacing="10.0">
@@ -25,20 +24,23 @@
                   <JFXButton fx:id="login_button" prefHeight="42.0" prefWidth="125.0" styleClass="login-button" text="Login">
                      <HBox.margin>
                         <Insets />
-                     </HBox.margin></JFXButton>
+                     </HBox.margin>
+                  </JFXButton>
                </children>
                <padding>
                   <Insets left="20.0" right="20.0" />
                </padding>
             </HBox>
-            <Label fx:id="login_status" alignment="BOTTOM_LEFT" minHeight="30.0" wrapText="true">
-               <VBox.margin>
-                  <Insets left="20.0" right="20.0" />
-               </VBox.margin>
-               <padding>
-                  <Insets bottom="5.0" />
-               </padding>
-            </Label>
+            <Pane prefHeight="34.0" prefWidth="800.0">
+               <children>
+                  <Label fx:id="lb_version" alignment="CENTER_RIGHT" layoutX="606.0" layoutY="7.0" prefHeight="21.0" prefWidth="178.0" textFill="GREY" />
+                  <Label fx:id="login_status" contentDisplay="RIGHT" layoutX="23.0" layoutY="7.0" minHeight="19.0" prefHeight="21.0" prefWidth="462.0" wrapText="true">
+                     <padding>
+                        <Insets bottom="5.0" />
+                     </padding>
+                  </Label>
+               </children>
+            </Pane>
          </children>
       </VBox>
       <JFXButton fx:id="close_button" alignment="CENTER" prefHeight="32.0" prefWidth="32.0" styleClass="close-button" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="10.0" />
