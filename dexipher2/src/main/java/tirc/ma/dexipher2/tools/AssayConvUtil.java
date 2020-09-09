@@ -464,9 +464,13 @@ public class AssayConvUtil {
     
     //#597 - CR20200206 - 修改定性畫面，NC/PC必需配對
     public static boolean isLegalQualityAssay(List<AssaySample> samples) {
+	
     	int pcCount = 0;
     	int ncCount = 0;
-    	
+    	/* 切換 取消PC/NC檢查  for Sars-Cov2  Kit 取消PC/NC  - 2020/09/07
+		return true;
+		/*/  
+		//保持檢查
 		for (int i=0; i<samples.size(); i++) {
 			AssaySample sample = samples.get(i);
 			EAssayWellType type = sample.getWellType();
@@ -483,7 +487,7 @@ public class AssayConvUtil {
 		if ((0==pcCount)||(0==ncCount)) {
 			return false;
 		}
-		
     	return (pcCount==ncCount);
+		/**/
     }
 }
