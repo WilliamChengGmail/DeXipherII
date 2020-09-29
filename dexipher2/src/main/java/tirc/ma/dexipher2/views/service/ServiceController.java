@@ -5,6 +5,7 @@ import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.reactivex.rxjavafx.schedulers.JavaFxScheduler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Tab;
@@ -13,6 +14,7 @@ import javafx.scene.layout.Pane;
 import tirc.ma.dexipher2.views.UICoordinator;
 import tirc.ma.dexipher2.views.UICoordinator.WorkspaceID;
 import tirc.ma.dexipher2.views.wm.WorkspaceController;
+import tirc.ma.reader.ReaderManager.EnableState;
 
 public class ServiceController extends WorkspaceController {
 
@@ -34,6 +36,12 @@ public class ServiceController extends WorkspaceController {
     	rootPane.getStyleClass().add("custom-tab-pane");
     	
     	init_basicTab();
+    	
+    }
+    
+    //edit by felix sun
+    protected void finalize() {
+    	
     	
     }
     
