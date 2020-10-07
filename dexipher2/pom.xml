@@ -9,7 +9,7 @@
 	<packaging>jar</packaging>
 
 	<name>DeXipher2</name>
-	<description>DeXipher2 Application</description>
+	<description>DeXipher Application 10/05/2020</description>
 
 	<parent>
 		<groupId>org.springframework.boot</groupId>

@@ -53,6 +53,7 @@ Source: "{#PreinstallPath}\jre-8u171-windows-i586.exe"; DestDir: "{tmp}"; DestNa
 Source: "{#PreinstallPath}\AVTGigETL_Win64.msi"; DestDir: "{tmp}"; DestName: "AVTGigETLInstall.msi"; Check: IsWin64;
 Source: "{#PreinstallPath}\AVTGigETL_Win32.msi"; DestDir: "{tmp}"; DestName: "AVTGigETLInstall.msi"; Check: (NOT IsWin64);
 Source: "{#PreinstallPath}\vcredist_x64.exe"; DestDir: "{tmp}"; DestName: "vcredist_x64.exe"; Check: IsWin64 AND VCRedistNeedsInstall();
+Source: "{#PreinstallPath}\AcroRdrDC1801120035_en_US.exe"; DestDir: "{tmp}"; DestName: "AcroRdrDC.exe"; 
 Source: "{#SourcePath}\run.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; #576 - �[�J�w���w�qAPP�{���A�bRUO�w�q�˵��ɥi�I�s���{��
@@ -68,6 +69,7 @@ Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFil
 Filename: "msiexec.exe"; Parameters: "/i ""{tmp}\AVTGigETLInstall.msi"" /qb"; WorkingDir: {tmp};
 Filename: "{tmp}\JREInstall.exe"; Check: InstallJava();
 Filename: "{tmp}\vcredist_x64.exe";  Check: VCRedistNeedsInstall();
+Filename: "{tmp}\AcroRdrDC.exe";
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: shellexec postinstall skipifsilent
 
 [Code]

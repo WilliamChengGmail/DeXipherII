@@ -467,7 +467,7 @@ public class AssayConvUtil {
 	
     	int pcCount = 0;
     	int ncCount = 0;
-    	/* 切換 取消PC/NC檢查  for Sars-Cov2  Kit 取消PC/NC  - 2020/09/07
+    	// 切換 取消PC/NC檢查  for Sars-Cov2  Kit 取消PC/NC  - 2020/10/05
 		return true;
 		/*/  
 		//保持檢查

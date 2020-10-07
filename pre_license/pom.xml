@@ -4,7 +4,7 @@
 
 	<groupId>tirc.ma</groupId>
 	<artifactId>dexipher-prelicense</artifactId>
-	<version>0.3.0</version>
+	<version>1.0.3.0</version>
 
 	<name>dexipher-prelicense</name>
 	<url>http://maven.apache.org</url>
