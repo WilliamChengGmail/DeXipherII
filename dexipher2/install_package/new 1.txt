@@ -1,0 +1,23 @@
+//show disk info
+if(this.fittingSelectedDisk!=null) {
+	int idnum=this.fittingSelectedDisk.code;
+	this.lblDiskInfo.Text = idnum.ToString();
+	if (this.idDic != null)
+	{
+		//Get code array
+		string strCodeArr = "";
+		bool[] codeBits = this.fittingSelectedDisk.getCodeBits();
+		if (codeBits != null && codeBits.Length > 0)
+		{
+			for (int i = 0; i < codeBits.Length; ++i)
+			{
+				strCodeArr += (codeBits[i]) ? "1" : "0";
+			}
+		}
+		
+
+		string idCode = this.idDic.getID(idnum, false);
+		this.lblDiskInfo.Text += ","+strCodeArr+", Code : " + idCode + " ";
+	}
+	
+}
