@@ -10,6 +10,9 @@
 #define SourcePath "..\..\client"
 #define OutputPath "..\..\output"
 #define MyIconName "app.ico"
+#define JreInstallerName "jre-8u171-windows-x64.exe"
+#define JreInstallerName32 "jre-8u171-windows-i586.exe"
+#define AdobeReaderInstallerName "AcroRdrDC1801120035_en_US.exe"
 
 #define CLOSE_PROGRAM_FILETER "'dexipher2.jar'"
 #define REQUIRE_JAVA_VERSION "'1.8'"
@@ -25,7 +28,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={pf}\{#MyAppPublisher}\{#MyAppName}
+DefaultDirName={autopf}\{#MyAppPublisher}\{#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir={#OutputPath}
 OutputBaseFilename={#MyAppName}_{#MyAppVersion}
@@ -36,7 +39,7 @@ SolidCompression=yes
 ; done in "64-bit mode" on x64, meaning it should use the native
 ; 64-bit Program Files directory and the 64-bit view of the registry.
 ; On all other architectures it will install in "32-bit mode".
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesInstallIn64BitMode=x64compatible
 ; Note: We don't set ProcessorsAllowed because we want this
 ; installation to run on all architectures (including Itanium,
 ; since it's capable of running 32-bit code too).
@@ -48,16 +51,16 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "{#PreinstallPath}\jre-8u171-windows-x64.exe"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: IsWin64 AND InstallJava();
-Source: "{#PreinstallPath}\jre-8u171-windows-i586.exe"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: (NOT IsWin64) AND InstallJava();
+Source: "{#PreinstallPath}\{#JreInstallerName}"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: IsWin64 AND InstallJava();
+Source: "{#PreinstallPath}\{#JreInstallerName32}"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: (NOT IsWin64) AND InstallJava();
 Source: "{#PreinstallPath}\AVTGigETL_Win64.msi"; DestDir: "{tmp}"; DestName: "AVTGigETLInstall.msi"; Check: IsWin64;
 Source: "{#PreinstallPath}\AVTGigETL_Win32.msi"; DestDir: "{tmp}"; DestName: "AVTGigETLInstall.msi"; Check: (NOT IsWin64);
 Source: "{#PreinstallPath}\vcredist_x64.exe"; DestDir: "{tmp}"; DestName: "vcredist_x64.exe"; Check: IsWin64 AND VCRedistNeedsInstall();
-Source: "{#PreinstallPath}\AcroRdrDC1801120035_en_US.exe"; DestDir: "{tmp}"; DestName: "AcroRdrDC.exe"; 
+Source: "{#PreinstallPath}\{#AdobeReaderInstallerName}"; DestDir: "{tmp}"; DestName: "AcroRdrDC.exe"; 
 Source: "{#SourcePath}\run.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; #576 - �[�J�w���w�qAPP�{���A�bRUO�w�q�˵��ɥi�I�s���{��
-Source: "{#PreinstallPath}\Quantitative_APP\*"; DestDir: "{pf}\{#MyAppPublisher}\APPS\Quantitative_APP"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PreinstallPath}\Quantitative_APP\*"; DestDir: "{autopf}\{#MyAppPublisher}\APPS\Quantitative_APP"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]

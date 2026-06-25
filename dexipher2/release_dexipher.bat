@@ -1,5 +1,5 @@
 @ECHO OFF
-SET PATH="C:\Program Files (x86)\Inno Setup 5";%PATH%
+SET PATH="C:\Program Files (x86)\Inno Setup 7";"C:\Program Files (x86)\Inno Setup 6";"C:\Program Files (x86)\Inno Setup 5";%PATH%
 
 SET RELEASE_DIR=..\..\dexipher2_release
 SET CLIENT_DIR=..\dexipher2

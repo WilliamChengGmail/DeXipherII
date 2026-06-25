@@ -11,6 +11,9 @@
 #define SourceDataPath "..\..\server_data"
 #define OutputPath "..\..\output"
 #define MyIconName "pms.ico"
+#define JreInstallerName "jre-8u171-windows-x64.exe"
+#define JreInstallerName32 "jre-8u171-windows-i586.exe"
+#define TomcatInstallerName "apache-tomcat-9.0.7.exe"
 
 #define REQUIRE_JAVA_VERSION "'1.8'"
 [Setup]
@@ -25,7 +28,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={pf}\{#MyAppPublisher}\{#MyAppName}
+DefaultDirName={autopf}\{#MyAppPublisher}\{#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir={#OutputPath}
 OutputBaseFilename={#MyAppName}_{#MyAppVersion}
@@ -37,7 +40,7 @@ SetupLogging=yes
 ; done in "64-bit mode" on x64, meaning it should use the native
 ; 64-bit Program Files directory and the 64-bit view of the registry.
 ; On all other architectures it will install in "32-bit mode".
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesInstallIn64BitMode=x64compatible
 ; Note: We don't set ProcessorsAllowed because we want this
 ; installation to run on all architectures (including Itanium,
 ; since it's capable of running 32-bit code too).
@@ -46,9 +49,9 @@ ArchitecturesInstallIn64BitMode=x64
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "{#PreinstallPath}\jre-8u171-windows-x64.exe"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: IsWin64 AND InstallJava();
-Source: "{#PreinstallPath}\jre-8u171-windows-i586.exe"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: (NOT IsWin64) AND InstallJava();
-Source: "{#PreinstallPath}\apache-tomcat-9.0.7.exe"; DestDir: "{tmp}"; DestName: "apache-tomcat-9.0.7.exe"; Check: (NOT isTomcatInstalled());
+Source: "{#PreinstallPath}\{#JreInstallerName}"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: IsWin64 AND InstallJava();
+Source: "{#PreinstallPath}\{#JreInstallerName32}"; DestDir: "{tmp}"; DestName: "JREInstall.exe"; Check: (NOT IsWin64) AND InstallJava();
+Source: "{#PreinstallPath}\{#TomcatInstallerName}"; DestDir: "{tmp}"; DestName: "{#TomcatInstallerName}"; Check: (NOT isTomcatInstalled());
 Source: "{#PreinstallPath}\vc_redist.x64.exe"; DestDir: "{tmp}"; DestName: "vc_redist.x64.exe"; Check: IsWin64 AND VCRedistNeedsInstall2();
 Source: "{#PreinstallPath}\vcredist_2013_x64.exe"; DestDir: "{tmp}"; DestName: "vcredist_2013_x64.exe"; Check: IsWin64 AND VCRedistNeedsInstall2013();
 Source: "{#PreinstallPath}\ReplaceStr.exe"; DestDir: "{tmp}"; DestName: "ReplaceStr.exe";
@@ -66,7 +69,7 @@ Name: "{commonprograms}\{#MyAppPublisher}\{cm:UninstallProgram,{#MyAppName}}"; F
 
 [Run]
 Filename: "{tmp}\JREInstall.exe"; Check: InstallJava();
-Filename: "{tmp}\apache-tomcat-9.0.7.exe"; Parameters: "/S"; Check: (NOT isTomcatInstalled());
+Filename: "{tmp}\{#TomcatInstallerName}"; Parameters: "/S"; Check: (NOT isTomcatInstalled());
 Filename: "{tmp}\vcredist_2013_x64.exe";  Check: VCRedistNeedsInstall2013();
 Filename: "{tmp}\vc_redist.x64.exe";  Check: VCRedistNeedsInstall2();
 Filename: "{sd}\d2sql\installSQLServer.bat"; Flags: runhidden;
